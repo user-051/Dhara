@@ -1,0 +1,20 @@
+# DHARA (SIH26074) - Agrometeorological Weather Downscaling
+# Backend and Machine Learning Dependencies
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+sqlalchemy>=2.0.30
+geoalchemy2>=0.15.0
+psycopg[binary]>=3.2.0
+geopandas>=1.0.0
+shapely>=2.0.0
+rasterio>=1.3.0
+scikit-learn>=1.5.0
+xgboost>=2.1.0
+numpy>=1.26.0
+pandas>=2.2.0
+httpx>=0.27.0
+requests>=2.32.0
+pytest>=8.3.0
