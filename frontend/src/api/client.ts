@@ -6,7 +6,7 @@ import {
 } from '../types';
 import { DEMO_DATE_ISO } from '../utils/dateUtils';
 
-const API_BASE = 'http://127.0.0.1:8000';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
 
 // Global Demo Cache Status Tracker
 let demoCacheActive = false;
@@ -167,15 +167,21 @@ const MOCK_MODEL_METRICS: Record<string, ModelMetricEntry> = {
 
 let cachedGeoJson: any = null;
 
-export async function fetchHealth(): Promise<SystemHealth> {
+// Helper to perform safe API fetches, returning null if API_BASE is empty (e.g. on production Vercel without backend URL)
+async function fetchFromApi(path: string, timeoutMs: number = 3000): Promise<Response | null> {
+  if (!API_BASE) return null;
   try {
-    const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) {
-      demoCacheActive = false;
-      return await res.json();
-    }
+    return await fetch(`${API_BASE}${path}`, { signal: AbortSignal.timeout(timeoutMs) });
   } catch (err) {
-    demoCacheActive = true;
+    return null;
+  }
+}
+
+export async function fetchHealth(): Promise<SystemHealth> {
+  const res = await fetchFromApi('/health', 3000);
+  if (res && res.ok) {
+    demoCacheActive = false;
+    return await res.json();
   }
   demoCacheActive = true;
   return {
@@ -192,12 +198,9 @@ export async function fetchHealth(): Promise<SystemHealth> {
 }
 
 export async function fetchDatasetStatus(): Promise<DatasetStatus> {
-  try {
-    const res = await fetch(`${API_BASE}/datasets/status`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) return await res.json();
-  } catch (err) {
-    demoCacheActive = true;
-  }
+  const res = await fetchFromApi('/datasets/status', 3000);
+  if (res && res.ok) return await res.json();
+  demoCacheActive = true;
   return {
     manifest_version: 'v1.0.0',
     system_name: 'DHARA Agromet Operational Datasets',
@@ -215,54 +218,42 @@ export async function fetchDatasetStatus(): Promise<DatasetStatus> {
 }
 
 export async function fetchStates(): Promise<StateItem[]> {
-  try {
-    const res = await fetch(`${API_BASE}/states`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch (err) {
-    demoCacheActive = true;
+  const res = await fetchFromApi('/states', 3000);
+  if (res && res.ok) {
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) return data;
   }
+  demoCacheActive = true;
   return MOCK_STATES;
 }
 
 export async function fetchDistricts(stateId: number): Promise<DistrictItem[]> {
-  try {
-    const res = await fetch(`${API_BASE}/districts/${stateId}`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch (err) {
-    demoCacheActive = true;
+  const res = await fetchFromApi(`/districts/${stateId}`, 3000);
+  if (res && res.ok) {
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) return data;
   }
+  demoCacheActive = true;
   return MOCK_DISTRICTS;
 }
 
 export async function fetchBlocks(districtId: number): Promise<BlockItem[]> {
-  try {
-    const res = await fetch(`${API_BASE}/blocks/${districtId}`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch (err) {
-    demoCacheActive = true;
+  const res = await fetchFromApi(`/blocks/${districtId}`, 3000);
+  if (res && res.ok) {
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) return data;
   }
+  demoCacheActive = true;
   return districtId === 2 || districtId === 586 ? MOCK_BLOCKS_SOUTH : MOCK_BLOCKS_NORTH;
 }
 
 export async function fetchPanchayats(blockId: number): Promise<PanchayatItem[]> {
-  try {
-    const res = await fetch(`${API_BASE}/panchayats/${blockId}`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch (err) {
-    demoCacheActive = true;
+  const res = await fetchFromApi(`/panchayats/${blockId}`, 3000);
+  if (res && res.ok) {
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) return data;
   }
+  demoCacheActive = true;
 
   // Load GeoJSON to dynamically extract all Panchayats for block
   const geo = await fetchPanchayatsGeoJson();
@@ -315,12 +306,9 @@ export async function fetchPanchayats(blockId: number): Promise<PanchayatItem[]>
 }
 
 export async function fetchForecastComparison(lgdCode: string): Promise<ForecastComparison> {
-  try {
-    const res = await fetch(`${API_BASE}/forecast/${lgdCode}/comparison`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) return await res.json();
-  } catch (err) {
-    demoCacheActive = true;
-  }
+  const res = await fetchFromApi(`/forecast/${lgdCode}/comparison`, 3000);
+  if (res && res.ok) return await res.json();
+  demoCacheActive = true;
 
   // Look up Panchayat details from cached GeoJSON
   let pName = 'Morjim';
@@ -421,12 +409,9 @@ export async function fetchForecastComparison(lgdCode: string): Promise<Forecast
 }
 
 export async function fetchShapExplanation(lgdCode: string, variable: string = 'temperature_max'): Promise<ShapExplanation> {
-  try {
-    const res = await fetch(`${API_BASE}/model/explanations/${lgdCode}?variable=${variable}`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) return await res.json();
-  } catch (err) {
-    demoCacheActive = true;
-  }
+  const res = await fetchFromApi(`/model/explanations/${lgdCode}?variable=${variable}`, 3000);
+  if (res && res.ok) return await res.json();
+  demoCacheActive = true;
 
   return {
     lgd_code: lgdCode,
@@ -452,12 +437,9 @@ export async function fetchShapExplanation(lgdCode: string, variable: string = '
 }
 
 export async function fetchReliability(lgdCode: string): Promise<ReliabilityData> {
-  try {
-    const res = await fetch(`${API_BASE}/forecast/${lgdCode}/reliability`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) return await res.json();
-  } catch (err) {
-    demoCacheActive = true;
-  }
+  const res = await fetchFromApi(`/forecast/${lgdCode}/reliability`, 3000);
+  if (res && res.ok) return await res.json();
+  demoCacheActive = true;
 
   return {
     lgd_code: lgdCode,
@@ -472,12 +454,9 @@ export async function fetchReliability(lgdCode: string): Promise<ReliabilityData
 }
 
 export async function fetchAdvisory(lgdCode: string): Promise<AdvisoryData> {
-  try {
-    const res = await fetch(`${API_BASE}/advisory/${lgdCode}`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) return await res.json();
-  } catch (err) {
-    demoCacheActive = true;
-  }
+  const res = await fetchFromApi(`/advisory/${lgdCode}`, 3000);
+  if (res && res.ok) return await res.json();
+  demoCacheActive = true;
 
   return {
     lgd_code: lgdCode,
@@ -510,15 +489,12 @@ export async function fetchAdvisory(lgdCode: string): Promise<AdvisoryData> {
 }
 
 export async function fetchObservationGaps(): Promise<ObservationGap[]> {
-  try {
-    const res = await fetch(`${API_BASE}/observation-gaps`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch (err) {
-    demoCacheActive = true;
+  const res = await fetchFromApi('/observation-gaps', 3000);
+  if (res && res.ok) {
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) return data;
   }
+  demoCacheActive = true;
 
   return [
     {
@@ -538,15 +514,12 @@ export async function fetchObservationGaps(): Promise<ObservationGap[]> {
 }
 
 export async function fetchModelMetrics(): Promise<Record<string, ModelMetricEntry>> {
-  try {
-    const res = await fetch(`${API_BASE}/model/metrics`, { signal: AbortSignal.timeout(3000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && Object.keys(data).length > 0) return data;
-    }
-  } catch (err) {
-    demoCacheActive = true;
+  const res = await fetchFromApi('/model/metrics', 3000);
+  if (res && res.ok) {
+    const data = await res.json();
+    if (data && Object.keys(data).length > 0) return data;
   }
+  demoCacheActive = true;
 
   return MOCK_MODEL_METRICS;
 }
@@ -554,26 +527,22 @@ export async function fetchModelMetrics(): Promise<Record<string, ModelMetricEnt
 export async function fetchPanchayatsGeoJson(): Promise<any> {
   if (cachedGeoJson) return cachedGeoJson;
   
-  // 1. Try backend API first
-  try {
-    const res = await fetch(`${API_BASE}/geojson/panchayats`, { signal: AbortSignal.timeout(8000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.features && data.features.length > 10) {
-        cachedGeoJson = data;
-        demoCacheActive = false;
-        return cachedGeoJson;
-      }
+  // 1. Try backend API first (if API_BASE configured)
+  const res = await fetchFromApi('/geojson/panchayats', 8000);
+  if (res && res.ok) {
+    const data = await res.json();
+    if (data && data.features && data.features.length > 10) {
+      cachedGeoJson = data;
+      demoCacheActive = false;
+      return cachedGeoJson;
     }
-  } catch (err) {
-    console.warn('Backend GeoJSON fetch fallback, trying local static master:', err);
   }
 
   // 2. Try static public master GeoJSON (All 402 Goa Panchayats)
   try {
-    const res = await fetch('/panchayats_master.geojson');
-    if (res.ok) {
-      const data = await res.json();
+    const resStatic = await fetch('/panchayats_master.geojson');
+    if (resStatic.ok) {
+      const data = await resStatic.json();
       if (data && data.features && data.features.length > 0) {
         cachedGeoJson = data;
         demoCacheActive = true;
@@ -588,3 +557,4 @@ export async function fetchPanchayatsGeoJson(): Promise<any> {
   demoCacheActive = true;
   return cachedGeoJson;
 }
+
