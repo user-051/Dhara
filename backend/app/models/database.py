@@ -148,10 +148,32 @@ class DatasetRegistry(Base):
     last_verified_at = Column(DateTime, default=datetime.utcnow)
 
 # Engine & Session Setup
-engine = create_engine(
-    settings.DATABASE_URL,
-    connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
-)
+def create_db_engine(db_url: str):
+    connect_args = {"check_same_thread": False} if "sqlite" in db_url else {}
+    return create_engine(db_url, connect_args=connect_args, pool_pre_ping=True)
+
+def get_active_engine():
+    """
+    Attempts to initialize primary DATABASE_URL (e.g., PostgreSQL/Supabase).
+    Falls back to SQLITE_DATABASE_URL if primary connection fails or is unreachable.
+    """
+    primary_url = settings.DATABASE_URL
+    sqlite_url = getattr(settings, "SQLITE_DATABASE_URL", "sqlite:///./data/dhara.db")
+    
+    if "postgresql" in primary_url:
+        try:
+            eng = create_db_engine(primary_url)
+            with eng.connect() as conn:
+                pass
+            print(f"Connected to primary PostgreSQL database: {primary_url.split('@')[-1] if '@' in primary_url else primary_url}")
+            return eng
+        except Exception as e:
+            print(f"[DHARA DB] Warning: Primary PostgreSQL unavailable ({e}). Falling back to local SQLite.")
+            return create_db_engine(sqlite_url)
+    else:
+        return create_db_engine(primary_url)
+
+engine = get_active_engine()
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 def init_db():

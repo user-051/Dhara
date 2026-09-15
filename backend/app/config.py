@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     
     # Database
     DATABASE_URL: str = "sqlite:///./data/dhara.db"
+    SQLITE_DATABASE_URL: str = "sqlite:///./data/dhara.db"
     
     # Official IMD MausamGram API Credentials
     IMD_API_BASE_URL: str = "https://api.imd.gov.in"
