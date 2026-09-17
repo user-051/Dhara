@@ -145,7 +145,20 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'Potato (Aloo)',
     cashew: 'Cashew',
     jute: 'Jute (Golden Fibre)',
-    brinjal: 'Brinjal (Begun)'
+    brinjal: 'Brinjal (Begun)',
+
+    // Local Agromet Suite
+    local_staple: 'Local Staple',
+    soil_profile: 'Soil & Terrain Profile',
+    soil_classification: 'Soil Classification',
+    elevation_relief: 'Elevation & Relief',
+    moisture_drainage_tip: 'Drainage & Moisture Capacity',
+    pest_disease_risk: 'Pest & Disease Risk',
+    pest_risk_high: 'High Pest Risk',
+    pest_risk_mod: 'Moderate Alert',
+    pest_risk_low: 'Low Risk',
+    extreme_weather_warning: 'Extreme Weather Warning',
+    dismiss_alert: 'Dismiss'
   },
 
   'hi-IN': {
@@ -275,7 +288,20 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'आलू',
     cashew: 'काजू',
     jute: 'पटसन / जूट (Pat)',
-    brinjal: 'बैंगन (Brinjal)'
+    brinjal: 'बैंगन (Brinjal)',
+
+    // Local Agromet Suite
+    local_staple: 'स्थानीय मुख्य',
+    soil_profile: 'मृदा एवं स्थलाकृति प्रोफ़ाइल',
+    soil_classification: 'मिट्टी का वर्गीकरण',
+    elevation_relief: 'ऊंचाई एवं राहत',
+    moisture_drainage_tip: 'जल निकासी एवं नमी क्षमता',
+    pest_disease_risk: 'कीट एवं रोग जोखिम',
+    pest_risk_high: 'उच्च कीट जोखिम',
+    pest_risk_mod: 'मध्यम चेतावनी',
+    pest_risk_low: 'कम जोखिम',
+    extreme_weather_warning: 'चरम मौसम चेतावनी',
+    dismiss_alert: 'खारिज करें'
   },
 
   'bn-IN': {
@@ -405,7 +431,20 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'আলু',
     cashew: 'কাজুবাদাম',
     jute: 'পাট (সোনালী আঁশ)',
-    brinjal: 'বেগুন (মুক্তকেশী)'
+    brinjal: 'বেগুন (মুক্তকেশী)',
+
+    // Local Agromet Suite
+    local_staple: 'স্থানীয় প্রধান',
+    soil_profile: 'মাটি ও ভূপ্রকৃতি প্রোফাইল',
+    soil_classification: 'মাটির শ্রেণীবিভাগ',
+    elevation_relief: 'উচ্চতা ও ভূপ্রকৃতি',
+    moisture_drainage_tip: 'জল নিষ্কাশন ও ধারণ ক্ষমতা',
+    pest_disease_risk: 'বালাই ও রোগ ঝুঁকি',
+    pest_risk_high: 'উচ্চ বালাই ঝুঁকি',
+    pest_risk_mod: 'মাঝারি সতর্কতা',
+    pest_risk_low: 'কম ঝুঁকি',
+    extreme_weather_warning: 'চরম আবহাওয়া সতর্কতা',
+    dismiss_alert: 'বন্ধ করুন'
   },
 
   'pa-IN': {

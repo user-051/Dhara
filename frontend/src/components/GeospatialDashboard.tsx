@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Thermometer, Droplet, Wind, Sprout,
   Sun, CloudRain, CloudSun, CheckCircle2, ShieldAlert, Calendar, AlertTriangle, Flame,
-  MapPin, Navigation, Compass, ChevronDown, Loader2
+  MapPin, Navigation, Compass, ChevronDown, Loader2, X
 } from 'lucide-react';
 import { PanchayatItem } from '../types';
 import { SupportedLanguage, getTranslation, formatDayName, formatDateShort, translateWeatherCondition } from '../utils/i18n';
@@ -38,10 +38,18 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
   const [selectedBlock, setSelectedBlock] = useState<string>('');
   const [selectedPanchayatCode, setSelectedPanchayatCode] = useState<string>('');
   const [isLocating, setIsLocating] = useState<boolean>(false);
+  const [isAlertDismissed, setIsAlertDismissed] = useState<boolean>(false);
 
   const curr = liveWeather?.current;
   const forecast7Day: DailyForecastItem[] = liveWeather?.forecast7Day || [];
   const activeDay = forecast7Day[selectedDayIdx] || forecast7Day[0];
+
+  // Severe weather threshold evaluation
+  const isExtremeRain = (curr?.rainProbability ?? 0) >= 75 || (forecast7Day[0]?.precipitationSum ?? 0) >= 5;
+  const isExtremeWind = (curr?.windSpeed ?? 0) >= 20;
+  const isExtremeHeat = (curr?.temperature ?? 0) >= 38;
+  const isThunderstorm = (curr?.weatherCode ?? 0) >= 95;
+  const hasExtremeWeather = isExtremeRain || isExtremeWind || isExtremeHeat || isThunderstorm;
 
   // Load all 1,650 West Bengal Gram Panchayats on mount
   useEffect(() => {
@@ -50,12 +58,13 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
     }).catch(err => console.error('Failed to load panchayats for cascading dropdown:', err));
   }, []);
 
-  // Synchronize dropdown state with currently selected panchayat
+  // Synchronize dropdown state with currently selected panchayat & reset alert dismissal
   useEffect(() => {
     if (selectedPanchayat) {
       if (selectedPanchayat.district_name) setSelectedDistrict(selectedPanchayat.district_name);
       if (selectedPanchayat.block_name) setSelectedBlock(selectedPanchayat.block_name);
       if (selectedPanchayat.lgd_code) setSelectedPanchayatCode(selectedPanchayat.lgd_code);
+      setIsAlertDismissed(false);
     }
   }, [selectedPanchayat]);
 
@@ -266,6 +275,61 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
     return { favourablePoints, harvestingPoints, riskPoints };
   };
 
+  // Dynamic scientific soil drainage tip based on Panchayat soil type and current rain probability
+  const getSoilDrainageTip = (soilType?: string, rainProb: number = 0, lang: SupportedLanguage = 'en-IN') => {
+    const s = (soilType || '').toLowerCase();
+    const isWet = rainProb >= 50;
+
+    if (s.includes('silt') || s.includes('entisol') || s.includes('alluvium') || s.includes('alluvial')) {
+      if (isWet) {
+        if (lang === 'hi-IN') return 'गांगेय जलोढ़ गाद दोमट (Entisol): उच्च नमी प्रतिधारण। वर्तमान वर्षा के कारण जलभराव का जोखिम है; जड़ों को सड़न से बचाने के लिए जल निकासी नाली खुली रखें।';
+        if (lang === 'bn-IN') return 'গাঙ্গেয় পলি দোআঁশ (Entisol): উচ্চ জলধারণ ক্ষমতা। বর্তমান বৃষ্টির কারণে জমিতে জল জমার ঝুঁকি রয়েছে; শিকড় পচা রোধে নিকাশি নালা পরিষ্কার রাখুন।';
+        return 'Deep Silt Loam (Entisol): High moisture retention capacity. Due to elevated rain probability, maintain open field drainage furrows to prevent root asphyxiation in rabi & vegetable crops.';
+      }
+      if (lang === 'hi-IN') return 'गांगेय जलोढ़ गाद दोमट: इष्टतम जल धारण और पोषक तत्व उपलब्धता। सामान्य सिंचाई और नमी संरक्षण बनाए रखें।';
+      if (lang === 'bn-IN') return 'গাঙ্গেয় পলি দোআঁশ: সর্বোত্তম আর্দ্রতা ও পুষ্টি ধারণক্ষমতা। পরিমিত সেচ ও মাটির আর্দ্রতা বজায় রাখুন।';
+      return 'Deep Silt Loam (Entisol): Optimal moisture retention and nutrient holding capacity. Standard irrigation schedule adequate.';
+    }
+
+    if (s.includes('laterit') || s.includes('red') || s.includes('rarh')) {
+      if (isWet) {
+        if (lang === 'hi-IN') return 'लाल लेटराइट दोमट (राढ़): तीव्र जल रिसाव और सतही अपवाह। वर्षा रुकने के बाद ऊपरी परत सख्त हो सकती है; मल्चिंग सहायक होगी।';
+        if (lang === 'bn-IN') return 'লাল ল্যাটেরাইট দোআঁশ (রাঢ়): দ্রুত জল নিষ্কাশন ও উপরিপৃষ্ঠের ধৌতকরণ। বৃষ্টি থামার পর শক্ত স্তর রোধে মালচিং বজায় রাখুন।';
+        return 'Red Lateritic Loam (Rarh): Rapid percolation and surface runoff. Soil dries rapidly post-rain; apply light surface mulching to prevent crusting.';
+      }
+      if (lang === 'hi-IN') return 'लाल लेटराइट दोमट: कम नमी धारण क्षमता। मिट्टी जल्दी सूखती है; बार-बार हल्की सिंचाई की आवश्यकता होती है।';
+      if (lang === 'bn-IN') return 'লাল ল্যাটেরাইট দোআঁশ: কম আর্দ্রতা ধারণ ক্ষমতা। দ্রুত শুকিয়ে যায়; ঘন ঘন হালকা সেচ প্রয়োজন।';
+      return 'Red Lateritic Loam (Rarh): Lower moisture holding capacity. Prone to rapid dry-out; periodic light micro-irrigation recommended.';
+    }
+
+    if (s.includes('saline') || s.includes('coastal') || s.includes('sundarban')) {
+      if (isWet) {
+        if (lang === 'hi-IN') return 'तटीय लवणीय जलोढ़ (सुंदरबन): अत्यधिक बारिश से सतही लवणता कम होती है, लेकिन खेत में खारे पानी के प्रवेश को रोकने के लिए मेड़ मजबूत रखें।';
+        if (lang === 'bn-IN') return 'উপকূলীয় লবণাক্ত পলি (সুন্দরবন): বৃষ্টিতে উপরিপৃষ্ঠের লবণাক্ততা কমে, তবে নদীর লোনা জলের অনুপ্রবেশ ঠেকাতে আইল বা বাঁধ সুরক্ষিত রাখুন।';
+        return 'Coastal Saline Alluvium: Heavy freshwater rain leaches surface salts. Ensure embankment integrity to prevent brackish tidal backflow into crop fields.';
+      }
+      if (lang === 'hi-IN') return 'तटीय लवणीय जलोढ़: केशिका क्रिया से लवण सतह पर आ सकते हैं। जड़ क्षेत्र में जैविक खाद और गीली घास की मल्चिंग उपयोगी है।';
+      if (lang === 'bn-IN') return 'উপকূলীয় লবণাক্ত পলি: কৈশিক প্রক্রিয়ায় লবণ উপরিভাগে জমা হতে পারে। জৈব সার প্রয়োগ ও মালচিং করুন।';
+      return 'Coastal Saline Alluvium: Monitor electrical conductivity (EC). Use green manure (Dhaincha) and mulching to mitigate capillary salt crusting.';
+    }
+
+    if (s.includes('terai') || s.includes('sandy')) {
+      if (isWet) {
+        if (lang === 'hi-IN') return 'तराई बलुई दोमट: अत्यधिक पारगम्यता। तेज बारिश में यूरिया/नाइट्रोजन का लीचिंग लॉस अधिक होता है; खाद छिड़काव अभी न करें।';
+        if (lang === 'bn-IN') return 'তরাই বেলে দোআঁশ: উচ্চ শোষণ ক্ষমতা। ভারী বৃষ্টিতে নাইট্রোজেন সারের অপচয় বা লিচিং ঘটে; বৃষ্টি চলাকালীন সার প্রয়োগ করবেন না।';
+        return 'Terai Sandy Loam: High percolation rate. Heavy precipitation causes rapid nitrogen leaching; defer urea application until rain subsides.';
+      }
+      if (lang === 'hi-IN') return 'तराई बलुई दोमट: तेजी से जल निकास। नमी बनाए रखने के लिए बार-बार सिंचाई और जैविक खाद की आवश्यकता।';
+      if (lang === 'bn-IN') return 'তরাই বেলে দোআঁশ: দ্রুত জল নিকাশ। আর্দ্রতা ধরে রাখতে ঘন ঘন সেচ ও জৈব সার প্রয়োগ জরুরি।';
+      return 'Terai Sandy Loam: High percolation and aeration. Requires frequent light irrigation and organic mulching to maintain moisture.';
+    }
+
+    // Default Fallback
+    if (lang === 'hi-IN') return 'स्थानीय मृदा प्रोफ़ाइल: संतुलित जल धारण और जल निकासी। मौसम के अनुसार नियमित कृषि क्रियाएं जारी रखें।';
+    if (lang === 'bn-IN') return 'স্থানীয় মাটির বিবরণ: সুষম জল ধারণ ও নিষ্কাশন ক্ষমতা। আবহাওয়া অনুযায়ী স্বাভাবিক পরিচর্যা চালিয়ে যান।';
+    return 'Regional Soil Profile: Balanced drainage and nutrient retention. Maintain routine field moisture management according to crop stage.';
+  };
+
   const activeSummary = getDaySummaryDetails(activeDay, language);
 
   return (
@@ -376,6 +440,65 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
         </div>
       </div>
 
+      {/* EXTREME WEATHER / THUNDERSTORM ALERT BANNER */}
+      {hasExtremeWeather && !isAlertDismissed && (
+        <div className={`w-full p-4 rounded-2xl border transition-all animate-in fade-in slide-in-from-top-2 duration-300 flex items-start justify-between gap-4 shadow-lg ${
+          isExtremeRain || isThunderstorm
+            ? (theme === 'light' ? 'bg-amber-50 border-amber-300 text-amber-950 shadow-amber-900/5' : 'bg-amber-950/40 border-amber-800 text-amber-200 shadow-black/40')
+            : (theme === 'light' ? 'bg-rose-50 border-rose-300 text-rose-950 shadow-rose-900/5' : 'bg-rose-950/40 border-rose-800 text-rose-200 shadow-black/40')
+        }`}>
+          <div className="flex items-start gap-3">
+            <div className={`p-2 rounded-xl shrink-0 mt-0.5 ${
+              isExtremeRain || isThunderstorm
+                ? (theme === 'light' ? 'bg-amber-100 text-amber-700' : 'bg-amber-900/60 text-amber-300')
+                : (theme === 'light' ? 'bg-rose-100 text-rose-700' : 'bg-rose-900/60 text-rose-300')
+            }`}>
+              <AlertTriangle className="w-5 h-5 animate-pulse" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-black uppercase tracking-wider">
+                  {getTranslation(language, 'extreme_weather_warning', 'Extreme Weather Warning')}
+                </span>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-white/70 dark:bg-black/30 border-current">
+                  {selectedPanchayat ? `${selectedPanchayat.name || selectedPanchayat.panchayat_name} GP (${selectedPanchayat.district_name})` : (curr?.locationName || 'West Bengal')}
+                </span>
+              </div>
+              <p className="text-xs mt-1.5 leading-relaxed font-medium">
+                {isExtremeRain || isThunderstorm ? (
+                  language === 'hi-IN'
+                    ? `सक्रिय आंधी-तूफान एवं भारी वर्षा की संभावना (${curr?.rainProbability ?? 85}%, अनुमानित वर्षा ${forecast7Day[0]?.precipitationSum ?? 5} मिमी, हवा ${curr?.windSpeed ?? 15} किमी/घंटा)। त्वरित कृषि सलाह: सभी कीटनाशक छिड़काव व खाद की टॉप-ड्रेसिंग तुरंत रोकें। आलू एवं सब्जी के खेतों में जलभराव रोकने हेतु जल निकासी नालियां खुली रखें।`
+                    : language === 'bn-IN'
+                    ? `সক্রিয় বজ্রবিদ্যুৎ ও ভারী বৃষ্টির সম্ভাবনা (${curr?.rainProbability ?? 85}%, সম্ভাব্য বৃষ্টিপাত ${forecast7Day[0]?.precipitationSum ?? 5} মিমি, বাতাসের গতি ${curr?.windSpeed ?? 15} কিমি/ঘণ্টা)। জরুরি কৃষি পরামর্শ: সমস্ত কীটনাশক স্প্রে ও সার প্রয়োগ অবিলম্বে স্থগিত রাখুন। আলু ও সবজি ক্ষেতে জল জমা রোধে নিকাশি নালা খুলে দিন।`
+                    : `Active thunderstorm and heavy precipitation risk (${curr?.rainProbability ?? 85}% rain probability, ${forecast7Day[0]?.precipitationSum ?? 5}mm expected precipitation, wind ${curr?.windSpeed ?? 15} km/h). Immediate Farm Action: Suspend all foliar spraying and nitrogen top-dressing. Keep field drainage channels cleared to prevent water stagnation in potato, pulse, and vegetable beds.`
+                ) : isExtremeWind ? (
+                  language === 'hi-IN'
+                    ? `तेज हवा की चेतावनी (${curr?.windSpeed ?? 22} किमी/घंटा)। केला, टमाटर और पपीते के पौधों को बांस की खपच्चियों से सहारा दें। दवा बहाव रोकने के लिए छिड़काव टालें।`
+                    : language === 'bn-IN'
+                    ? `ঝড়ো বাতাসের সতর্কতা (${curr?.windSpeed ?? 22} কিমি/ঘণ্টা)। কলা, টমেটো ও পেঁপে গাছে খুঁটি দিয়ে শক্ত বাঁধন দিন। রাসায়নিক উড়ে যাওয়া রোধে স্প্রে স্থগিত রাখুন।`
+                    : `High wind speed warning (${curr?.windSpeed ?? 22} km/h). Provide bamboo staking for banana, tomato, and papaya plants. Avoid foliar spraying to prevent agrochemical drift.`
+                ) : (
+                  language === 'hi-IN'
+                    ? `उच्च तापमान तनाव (${curr?.temperature ?? 39}°C)। सुबह जल्दी या शाम को हल्की सिंचाई करें और नमी बनाए रखने के लिए गीली घास की मल्चिंग करें।`
+                    : language === 'bn-IN'
+                    ? `প্রচণ্ড তাপদাহ সতর্কতা (${curr?.temperature ?? 39}°C)। ভোর বা সন্ধ্যায় হালকা সেচ প্রদান করুন এবং আর্দ্রতা রক্ষায় মালচিং করুন।`
+                    : `High temperature alert (${curr?.temperature ?? 39}°C). Provide light frequent micro-irrigation during early morning/evening. Mulch soil to conserve root-zone moisture.`
+                )}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setIsAlertDismissed(true)}
+            className="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-xs font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
+            title="Dismiss Alert"
+          >
+            <span className="hidden sm:inline text-[11px]">{getTranslation(language, 'dismiss_alert', 'Dismiss')}</span>
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* TWO-COLUMN LAYOUT: Left Column (Crop Sidebar) & Center/Main Column */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
         
@@ -389,6 +512,8 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               selectedCropId={selectedCrop?.id}
               onSelectCrop={(crop) => setSelectedCrop(crop)}
               theme={theme}
+              selectedPanchayat={selectedPanchayat}
+              currentWeather={curr}
             />
           </div>
         </div>
@@ -487,6 +612,78 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1">
                   {getTranslation(language, 'apparent_temp')}: {curr?.apparentTemp ?? 31}°C
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ================= MICROCLIMATE & SOIL PROFILE CARD ================= */}
+          <div className={`rounded-2xl p-5 border shadow-xl backdrop-blur-xl ${
+            theme === 'light' ? 'bg-white/95 border-slate-200 shadow-slate-200/50' : 'bg-slate-900/95 border-slate-800 shadow-black/50'
+          }`}>
+            <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/80 pb-3 mb-4">
+              <div className="flex items-center gap-2">
+                <Compass className="w-4 h-4 text-emerald-500" />
+                <h3 className={`text-xs font-bold uppercase tracking-wider ${theme === 'light' ? 'text-slate-800' : 'text-slate-200'}`}>
+                  {getTranslation(language, 'soil_profile', 'Soil & Terrain Profile')}
+                </h3>
+              </div>
+              <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                theme === 'light' ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-slate-800 text-slate-300 border-slate-700'
+              }`}>
+                {selectedPanchayat ? `${selectedPanchayat.name || selectedPanchayat.panchayat_name} GP` : 'Alluvial Plain'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+              {/* Soil Classification */}
+              <div className={`p-3.5 rounded-xl border ${
+                theme === 'light' ? 'bg-slate-50 border-slate-200/80' : 'bg-slate-950/80 border-slate-800'
+              }`}>
+                <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                  {getTranslation(language, 'soil_classification', 'Soil Classification')}
+                </div>
+                <div className={`text-xs font-bold ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
+                  {selectedPanchayat?.soil_type || 'Gangetic Deep Silt Loam (Entisol)'}
+                </div>
+              </div>
+
+              {/* Elevation & Relief */}
+              <div className={`p-3.5 rounded-xl border ${
+                theme === 'light' ? 'bg-slate-50 border-slate-200/80' : 'bg-slate-950/80 border-slate-800'
+              }`}>
+                <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                  {getTranslation(language, 'elevation_relief', 'Elevation & Relief')}
+                </div>
+                <div className={`text-xs font-bold font-mono ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
+                  {selectedPanchayat?.elevation_m ?? 14} m MSL <span className="text-[10px] font-normal text-slate-500">• Slope: {selectedPanchayat?.slope_deg ?? 1.1}°</span>
+                </div>
+              </div>
+
+              {/* Dominant Crops in GP */}
+              <div className={`p-3.5 rounded-xl border ${
+                theme === 'light' ? 'bg-slate-50 border-slate-200/80' : 'bg-slate-950/80 border-slate-800'
+              }`}>
+                <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                  {getTranslation(language, 'dominant_crops_label', 'Dominant Crops')}
+                </div>
+                <div className={`text-xs font-bold ${theme === 'light' ? 'text-emerald-700' : 'text-emerald-400'}`}>
+                  {selectedPanchayat?.dominant_crop || 'Aman & Boro Paddy, Jute, Potato, Mustard'}
+                </div>
+              </div>
+            </div>
+
+            {/* Scientific Drainage & Water Management Advice */}
+            <div className={`p-3 rounded-xl border text-xs leading-relaxed flex items-start gap-2.5 ${
+              theme === 'light'
+                ? 'bg-emerald-50/50 border-emerald-200/80 text-slate-800'
+                : 'bg-emerald-950/20 border-emerald-900/40 text-slate-200'
+            }`}>
+              <Droplet className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold text-emerald-800 dark:text-emerald-400 mr-1.5">
+                  {getTranslation(language, 'moisture_drainage_tip', 'Drainage & Moisture Capacity')}:
+                </span>
+                <span>{getSoilDrainageTip(selectedPanchayat?.soil_type, curr?.rainProbability ?? 0, language)}</span>
               </div>
             </div>
           </div>
@@ -654,6 +851,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
           language={language}
           currentWeather={curr || null}
           theme={theme}
+          selectedPanchayat={selectedPanchayat}
         />
       )}
 

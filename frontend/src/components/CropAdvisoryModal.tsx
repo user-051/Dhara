@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { X, Volume2, Square, Sprout, Thermometer, Droplet, Wind, ShieldAlert, CheckCircle2, AlertTriangle, ExternalLink } from 'lucide-react';
-import { RegionalCropItem } from './CropSidebar';
+import { X, Volume2, Square, Sprout, Thermometer, Droplet, Wind, ShieldAlert, CheckCircle2, AlertTriangle, ExternalLink, Bug } from 'lucide-react';
+import { RegionalCropItem, calculateCropPestRisk } from './CropSidebar';
 import { SupportedLanguage, getTranslation, speakText, stopSpeaking } from '../utils/i18n';
 import { LiveCurrentWeather } from '../api/openMeteo';
+import { PanchayatItem } from '../types';
 
 interface CropAdvisoryModalProps {
   crop: RegionalCropItem | null;
@@ -10,6 +11,148 @@ interface CropAdvisoryModalProps {
   language: SupportedLanguage;
   currentWeather: LiveCurrentWeather | null;
   theme?: 'light' | 'dark';
+  selectedPanchayat?: PanchayatItem | null;
+}
+
+export function getCropPestManagement(cropKey: string, pestName: string, lang: SupportedLanguage = 'en-IN'): {
+  pathogen: string;
+  triggerCondition: string;
+  preventiveAction: string;
+} {
+  switch (cropKey) {
+    case 'potato':
+      if (lang === 'hi-IN') {
+        return {
+          pathogen: 'आलू का पछेती झुलसा (Phytophthora infestans)',
+          triggerCondition: 'उच्च सापेक्षिक आर्द्रता (≥80%) और 14-25°C तापमान बीजाणुओं के तेजी से प्रसार के लिए अनुकूल हैं।',
+          preventiveAction: 'मौसम बादलों वाला होने से पहले मैंकोजेब 75% WP (2.5 ग्राम/लीटर) या साइमोक्सानिल 8% + मैंकोजेब 64% WP (1.5 ग्राम/लीटर) का छिड़काव करें।'
+        };
+      }
+      if (lang === 'bn-IN') {
+        return {
+          pathogen: 'আলুর নাবি ধসা রোগ (Phytophthora infestans)',
+          triggerCondition: 'বাতাসে উচ্চ আপেক্ষিক আর্দ্রতা (≥৮০%) এবং ১৪-২৫°সে তাপমাত্রা রোগ জীবাণুর দ্রুত বিস্তারের জন্য অনুকূল।',
+          preventiveAction: 'মেঘলা আবহাওয়ার পূর্বাভাস পেলে আগাম ম্যানকোজেব ৭৫% WP (২.৫ গ্রাম/লিটার) অথবা সাইমোক্সানিল ৮% + ম্যানকোজেব ৬৪% WP (১.৫ গ্রাম/লিটার) স্প্রে করুন।'
+        };
+      }
+      return {
+        pathogen: 'Potato Late Blight (Phytophthora infestans)',
+        triggerCondition: 'High relative humidity (≥80%) combined with 14–25°C temperatures accelerates spore sporulation.',
+        preventiveAction: 'Prophylactic spray of Mancozeb 75% WP @ 2.5 g/L water or Cymoxanil 8% + Mancozeb 64% WP @ 1.5 g/L before overcast spells. Avoid excessive nitrogen.'
+      };
+
+    case 'rice':
+      if (lang === 'hi-IN') {
+        return {
+          pathogen: 'धान का भूरा फुदका (BPH) एवं झोंका (Blast)',
+          triggerCondition: 'खेत में अधिक नमी (≥85%) और गर्म आर्द्र मौसम बीपीएच कीट और ब्लास्ट फंगस को बढ़ावा देता है।',
+          preventiveAction: 'खेत में पानी का स्तर 2-3 सेमी रखें; ब्लास्ट के लिए ट्राइसाइक्लाजोल 75% WP (0.6 ग्राम/लीटर) या बीपीएच के लिए पाइमेट्रोज़िन 50% WDG (0.6 ग्राम/लीटर) का तने पर छिड़काव करें।'
+        };
+      }
+      if (lang === 'bn-IN') {
+        return {
+          pathogen: 'ধানের বাদামী গাছফড়িং (BPH) ও ব্লাস্ট রোগ',
+          triggerCondition: 'ক্যানোপিতে উচ্চ আর্দ্রতা (≥৮৫%) এবং উষ্ণ আবহাওয়া ব্লাস্ট জীবাণু ও গাছফড়িং বৃদ্ধির অনুকূল।',
+          preventiveAction: 'জমিতে জল জমিয়ে রাখবেন না; ব্লাস্টের জন্য ট্রাইসাইক্লাজোল ৭৫% WP (০.৬ গ্রাম/লিটার) অথবা গাছফড়িং দমনে পামেট্রোজিন ৫০% WDG (০.৬ গ্রাম/লিটার) গাছের গোড়ায় স্প্রে করুন।'
+        };
+      }
+      return {
+        pathogen: 'Brown Plant Hopper (BPH) & Rice Blast',
+        triggerCondition: 'High microclimate canopy humidity (≥85%) with warm days promotes BPH colonies and fungal blast lesions.',
+        preventiveAction: 'Maintain thin water layer (2–3 cm). Apply Tricyclazole 75% WP @ 0.6 g/L for blast or Pymetrozine 50% WDG @ 0.6 g/L targeting lower plant bases.'
+      };
+
+    case 'mustard':
+      if (lang === 'hi-IN') {
+        return {
+          pathogen: 'सरसों का माहू / चेपा (Mustard Aphid)',
+          triggerCondition: 'बादल छाए रहने और आर्द्र मौसम में कोमल फूलों पर माहू की संख्या तेजी से बढ़ती है।',
+          preventiveAction: 'नीम तेल (3000 ppm) @ 3 मिली/लीटर या थायामेथोक्सम 25% WG @ 0.2 ग्राम/लीटर का सीमावर्ती कतारों पर सुबह छिड़काव करें।'
+        };
+      }
+      if (lang === 'bn-IN') {
+        return {
+          pathogen: 'সরিষার জাবপোকা (Mustard Aphid)',
+          triggerCondition: 'মেঘলা ও আর্দ্র আবহাওয়ায় সরিষার ডগা ও ফুলে জাবপোকার দ্রুত বংশবৃদ্ধি ঘটে।',
+          preventiveAction: 'নিম তেল (৩০০০ ppm) ৩ মিলি/লিটার অথবা থায়ামেথোক্সাম ২৫% WG ০.২ গ্রাম/লিটার ভোরে স্প্রে করুন।'
+        };
+      }
+      return {
+        pathogen: 'Mustard Aphid (Lipaphis erysimi)',
+        triggerCondition: 'Overcast, humid canopy conditions stimulate rapid aphid colony expansion on tender inflorescences.',
+        preventiveAction: 'Spray Neem Seed Kernel Extract (NSKE 5%) or Thiamethoxam 25% WG @ 0.2 g/L on border rows during calm morning hours.'
+      };
+
+    case 'jute':
+      if (lang === 'hi-IN') {
+        return {
+          pathogen: 'पटसन का तना सड़न (Stem Rot)',
+          triggerCondition: 'खेत में पानी ठहरने और उच्च उमस से फफूंद का तने पर संक्रमण होता है।',
+          preventiveAction: 'खेत से अतिरिक्त पानी निकालें। कार्बेन्डाजिम 50% WP @ 1 ग्राम/लीटर या ट्राइकोडर्मा विरिडी का प्रयोग करें।'
+        };
+      }
+      if (lang === 'bn-IN') {
+        return {
+          pathogen: 'পাটের কাণ্ড পচা রোগ (Stem Rot)',
+          triggerCondition: 'জমিতে অতিরিক্ত জল জমা ও স্যাঁতসেঁতে আবহাওয়ায় কাণ্ডের গোড়ায় ছত্রাক আক্রমণ করে।',
+          preventiveAction: 'নিকাশি নালা দিয়ে জল সরিয়ে দিন। কার্বেনডাজিম ৫০% WP ১ গ্রাম/লিটার স্প্রে করুন অথবা ট্রাইকোডার্মা প্রয়োগ করুন।'
+        };
+      }
+      return {
+        pathogen: 'Jute Stem Rot (Macrophomina phaseolina)',
+        triggerCondition: 'Standing field moisture and ambient humidity promote collar rot and semilooper attack.',
+        preventiveAction: 'Keep inter-row drainage clear. Spray Carbendazim 50% WP @ 1 g/L or soil application of Trichoderma viride @ 4 g/kg seed.'
+      };
+
+    case 'tomato':
+      if (lang === 'hi-IN') {
+        return {
+          pathogen: 'टमाटर का अगेती झुलसा एवं फल सड़न',
+          triggerCondition: 'पत्तियों पर लगातार 8 घंटे से अधिक नमी रहने पर फफूंद के धब्बे बनते हैं।',
+          preventiveAction: 'क्लोरोथैलोनिल 75% WP @ 2 ग्राम/लीटर या कॉपर ऑक्सीक्लोराइड @ 2.5 ग्राम/लीटर का छिड़काव करें। निचली रोगग्रस्त पत्तियां हटा दें।'
+        };
+      }
+      if (lang === 'bn-IN') {
+        return {
+          pathogen: 'টমেটোর আর্লি ব্লাইট ও ফল পচা',
+          triggerCondition: 'পাতায় দীর্ঘক্ষণ জল জমে থাকলে ফাঙ্গাল স্পট ও পাতা ঝলসে যাওয়ার ঝুঁকি বাড়ে।',
+          preventiveAction: 'ক্লোরোথ্যালোনিল ৭৫% WP ২ গ্রাম/লিটার বা কপার অক্সিক্লোরাইড ২.৫ গ্রাম/লিটার স্প্রে করুন।'
+        };
+      }
+      return {
+        pathogen: 'Tomato Early Blight & Fruit Rot',
+        triggerCondition: 'Prolonged leaf wetness duration (>8 hours) promotes Alternaria target-spot fungal lesions.',
+        preventiveAction: 'Spray Chlorothalonil 75% WP @ 2 g/L or Copper Oxychloride 50% WP @ 2.5 g/L. Prune lower infected leaves.'
+      };
+
+    case 'brinjal':
+      if (lang === 'hi-IN') {
+        return {
+          pathogen: 'बैंगन का फल एवं तना छेदक (Shoot & Fruit Borer)',
+          triggerCondition: 'गर्म और उमस भरी शामों में कीट के पतंगे बढ़ते हैं और सूंडी तने में छेद करती है।',
+          preventiveAction: 'मुरझाए हुए तनों को काटकर नष्ट करें। प्रति एकड़ 8-10 फेरोमोन ट्रैप लगाएं; इमामेक्टिन बेंजोएट 5% SG @ 0.4 ग्राम/लीटर का छिड़काव करें।'
+        };
+      }
+      if (lang === 'bn-IN') {
+        return {
+          pathogen: 'বেগুনের ডগা ও ফল ছিদ্রকারী পোকা',
+          triggerCondition: 'উষ্ণ ও আর্দ্র আবহাওয়ায় পোকার উপদ্রব বাড়ে এবং ডগায় সুড়ঙ্গ তৈরি করে।',
+          preventiveAction: 'আক্রান্ত ডগা কেটে মাটির নিচে পুঁতে ফেলুন। বিঘাপ্রতি ৪টি ফেরোমোন ফাঁদ পাতুন এবং ইমামেকটিন বেনজোয়েট ৫% SG ০.৪ গ্রাম/লিটার স্প্রে করুন।'
+        };
+      }
+      return {
+        pathogen: 'Brinjal Shoot & Fruit Borer (Leucinodes orbonalis)',
+        triggerCondition: 'Warm, humid evening conditions accelerate borer oviposition and larval tunneling into terminal shoots.',
+        preventiveAction: 'Clip off and bury wilted shoots. Install 8–10 pheromone traps/acre. Spray Emamectin Benzoate 5% SG @ 0.4 g/L if infestation exceeds 5%.'
+      };
+
+    default:
+      return {
+        pathogen: pestName || 'General Foliar Pests',
+        triggerCondition: 'Standard seasonal microclimate conditions.',
+        preventiveAction: 'Conduct weekly field scouting; use yellow sticky traps and balanced fertilization.'
+      };
+  }
 }
 
 export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
@@ -17,7 +160,8 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
   onClose,
   language,
   currentWeather,
-  theme = 'dark'
+  theme = 'dark',
+  selectedPanchayat
 }) => {
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
 
@@ -38,6 +182,10 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
   const wind = currentWeather?.windSpeed ?? 11;
   const humidity = currentWeather?.humidity ?? 78;
   const isSprayFavourable = currentWeather?.isSprayFavourable ?? true;
+
+  // Calculate scientific pest & disease risk according to ICAR / BCKV epidemiological model
+  const pestInfo = calculateCropPestRisk(crop.key, temp, humidity, rainProb);
+  const pestManagement = getCropPestManagement(crop.key, pestInfo.pestName, language);
 
   let advisoryBody = '';
   let sprayRecommendation = '';
@@ -88,10 +236,10 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
   }
 
   const fullSpokenText = language === 'hi-IN'
-    ? `${translatedCropName} कृषि सलाह: तापमान ${temp} डिग्री सेल्सियस है, वर्षा की संभावना ${rainProb} प्रतिशत, हवा की गति ${wind} किलोमीटर प्रति घंटा है। ${advisoryBody} ${sprayRecommendation}`
+    ? `${translatedCropName} कृषि सलाह: तापमान ${temp} डिग्री सेल्सियस है, वर्षा की संभावना ${rainProb} प्रतिशत, हवा की गति ${wind} किलोमीटर प्रति घंटा है। ${advisoryBody} ${sprayRecommendation} कीट चेतावनी: ${pestManagement.pathogen}। ${pestManagement.preventiveAction}`
     : language === 'bn-IN'
-    ? `${translatedCropName} কৃষি পরামর্শ: তাপমাত্রা ${temp} ডিগ্রি সেলসিয়াস, বৃষ্টির সম্ভাবনা ${rainProb} শতাংশ, বাতাসের গতি ${wind} কিলোমিটার প্রতি ঘণ্টা। ${advisoryBody} ${sprayRecommendation}`
-    : `${translatedCropName} Advisory for ${currentWeather?.locationName || 'Local Panchayat'}. Temperature is ${temp} degrees Celsius, rain probability ${rainProb} percent, wind speed ${wind} kilometers per hour. ${advisoryBody} ${sprayRecommendation}`;
+    ? `${translatedCropName} কৃষি পরামর্শ: তাপমাত্রা ${temp} ডিগ্রি সেলসিয়াস, বৃষ্টির সম্ভাবনা ${rainProb} শতাংশ, বাতাসের গতি ${wind} কিলোমিটার প্রতি ঘণ্টা। ${advisoryBody} ${sprayRecommendation} বালাই সতর্কতা: ${pestManagement.pathogen}। ${pestManagement.preventiveAction}`
+    : `${translatedCropName} Advisory for ${currentWeather?.locationName || 'Local Panchayat'}. Temperature is ${temp} degrees Celsius, rain probability ${rainProb} percent, wind speed ${wind} kilometers per hour. ${advisoryBody} ${sprayRecommendation} Pest Alert: ${pestManagement.pathogen}. ${pestManagement.preventiveAction}`;
 
   const handlePlayVoice = () => {
     if (isPlayingAudio) {
@@ -263,6 +411,70 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
               </p>
             </div>
           </div>
+
+          {/* Weather-Driven Pathogen & Pest Early Warning (ICAR / BCKV Protocol) */}
+          <div className={`p-3.5 rounded-xl border space-y-2 ${
+            pestInfo.level === 'HIGH'
+              ? (theme === 'light' ? 'bg-rose-50/80 border-rose-200' : 'bg-rose-950/30 border-rose-900/60')
+              : pestInfo.level === 'MODERATE'
+              ? (theme === 'light' ? 'bg-amber-50/80 border-amber-200' : 'bg-amber-950/30 border-amber-900/60')
+              : (theme === 'light' ? 'bg-slate-50 border-slate-200' : 'bg-slate-950/40 border-slate-800')
+          }`}>
+            <div className="flex items-center justify-between">
+              <span className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                theme === 'light' ? 'text-slate-900' : 'text-slate-200'
+              }`}>
+                <Bug className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                {getTranslation(language, 'pest_disease_risk', 'Pest & Disease Risk')}
+              </span>
+              <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
+                pestInfo.level === 'HIGH'
+                  ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800'
+                  : pestInfo.level === 'MODERATE'
+                  ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800'
+                  : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+              }`}>
+                {pestInfo.level === 'HIGH' ? getTranslation(language, 'pest_risk_high') : pestInfo.level === 'MODERATE' ? getTranslation(language, 'pest_risk_mod') : getTranslation(language, 'pest_risk_low')}
+              </span>
+            </div>
+
+            <div>
+              <div className={`text-xs font-bold ${
+                theme === 'light' ? 'text-slate-900' : 'text-white'
+              }`}>
+                {pestManagement.pathogen}
+              </div>
+              <div className={`text-[11px] leading-relaxed mt-1 ${
+                theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+              }`}>
+                <span className="font-semibold">{getTranslation(language, 'trigger', 'Trigger')}: </span>
+                {pestManagement.triggerCondition}
+              </div>
+              <div className={`text-[11px] leading-relaxed mt-1 font-medium ${
+                theme === 'light' ? 'text-slate-800' : 'text-slate-200'
+              }`}>
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400">{getTranslation(language, 'prevention', 'Action')}: </span>
+                {pestManagement.preventiveAction}
+              </div>
+            </div>
+          </div>
+
+          {/* Local Panchayat Agronomic Context Note */}
+          {selectedPanchayat && (
+            <div className={`p-2.5 rounded-lg border text-[11px] flex items-center justify-between flex-wrap gap-2 ${
+              theme === 'light' ? 'bg-slate-50 border-slate-200 text-slate-600' : 'bg-slate-950/60 border-slate-800 text-slate-400'
+            }`}>
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  {selectedPanchayat.name || selectedPanchayat.panchayat_name} GP:
+                </span>
+                <span>{selectedPanchayat.soil_type || 'Alluvial Loam'}</span>
+              </div>
+              <div className="font-mono text-[10px]">
+                {selectedPanchayat.elevation_m ? `${selectedPanchayat.elevation_m}m MSL` : ''}
+              </div>
+            </div>
+          )}
 
         </div>
 
