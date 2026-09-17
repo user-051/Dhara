@@ -209,11 +209,32 @@ const MOCK_MODEL_METRICS: Record<string, ModelMetricEntry> = {
 
 let cachedGeoJson: any = null;
 
+// Safe JSON parser that guards against HTML SPA catch-all fallbacks (e.g. Vercel index.html)
+async function safeJsonParse<T = any>(res: Response | null): Promise<T | null> {
+  if (!res || !res.ok) return null;
+  try {
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 // Helper to perform safe API fetches with automatic timeout and fallback
 async function fetchFromApi(path: string, timeoutMs: number = 3000): Promise<Response | null> {
-  const url = API_BASE ? `${API_BASE}${path}` : path;
+  // If no backend API URL is configured (e.g. pure static hosting on Vercel),
+  // do not query relative API routes that would get intercepted by the SPA index.html rewrite.
+  if (!API_BASE) {
+    return null;
+  }
+  const url = `${API_BASE}${path}`;
   try {
-    return await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) return null;
+    return res;
   } catch {
     return null;
   }
@@ -221,9 +242,10 @@ async function fetchFromApi(path: string, timeoutMs: number = 3000): Promise<Res
 
 export async function fetchHealth(): Promise<SystemHealth> {
   const res = await fetchFromApi('/health', 3000);
-  if (res && res.ok) {
+  const data = await safeJsonParse<SystemHealth>(res);
+  if (data && data.status) {
     demoCacheActive = false;
-    return await res.json();
+    return data;
   }
   demoCacheActive = true;
   return {
@@ -241,7 +263,8 @@ export async function fetchHealth(): Promise<SystemHealth> {
 
 export async function fetchDatasetStatus(): Promise<DatasetStatus> {
   const res = await fetchFromApi('/datasets/status', 3000);
-  if (res && res.ok) return await res.json();
+  const data = await safeJsonParse<DatasetStatus>(res);
+  if (data && data.manifest_version) return data;
   demoCacheActive = true;
   return {
     manifest_version: 'v1.0.0',
@@ -261,30 +284,24 @@ export async function fetchDatasetStatus(): Promise<DatasetStatus> {
 
 export async function fetchStates(): Promise<StateItem[]> {
   const res = await fetchFromApi('/states', 3000);
-  if (res && res.ok) {
-    const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) return data;
-  }
+  const data = await safeJsonParse<StateItem[]>(res);
+  if (Array.isArray(data) && data.length > 0) return data;
   demoCacheActive = true;
   return MOCK_STATES;
 }
 
 export async function fetchDistricts(stateId: number): Promise<DistrictItem[]> {
   const res = await fetchFromApi(`/districts/${stateId}`, 3000);
-  if (res && res.ok) {
-    const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) return data;
-  }
+  const data = await safeJsonParse<DistrictItem[]>(res);
+  if (Array.isArray(data) && data.length > 0) return data;
   demoCacheActive = true;
   return MOCK_DISTRICTS;
 }
 
 export async function fetchBlocks(districtId: number): Promise<BlockItem[]> {
   const res = await fetchFromApi(`/blocks/${districtId}`, 3000);
-  if (res && res.ok) {
-    const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) return data;
-  }
+  const data = await safeJsonParse<BlockItem[]>(res);
+  if (Array.isArray(data) && data.length > 0) return data;
   demoCacheActive = true;
   
   // Try dynamic blocks GeoJSON extraction
@@ -313,10 +330,8 @@ export async function fetchBlocks(districtId: number): Promise<BlockItem[]> {
 
 export async function fetchPanchayats(blockId: number): Promise<PanchayatItem[]> {
   const res = await fetchFromApi(`/panchayats/${blockId}`, 3000);
-  if (res && res.ok) {
-    const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) return data;
-  }
+  const data = await safeJsonParse<PanchayatItem[]>(res);
+  if (Array.isArray(data) && data.length > 0) return data;
   demoCacheActive = true;
 
   // Load GeoJSON to dynamically extract all Panchayats for block
@@ -360,7 +375,8 @@ export async function fetchPanchayats(blockId: number): Promise<PanchayatItem[]>
 
 export async function fetchForecastComparison(lgdCode: string): Promise<ForecastComparison> {
   const res = await fetchFromApi(`/forecast/${lgdCode}/comparison`, 3000);
-  if (res && res.ok) return await res.json();
+  const data = await safeJsonParse<ForecastComparison>(res);
+  if (data && data.variables) return data;
   demoCacheActive = true;
 
   // Look up Panchayat details from cached GeoJSON
@@ -463,7 +479,8 @@ export async function fetchForecastComparison(lgdCode: string): Promise<Forecast
 
 export async function fetchShapExplanation(lgdCode: string, variable: string = 'temperature_max'): Promise<ShapExplanation> {
   const res = await fetchFromApi(`/model/explanations/${lgdCode}?variable=${variable}`, 3000);
-  if (res && res.ok) return await res.json();
+  const data = await safeJsonParse<ShapExplanation>(res);
+  if (data && data.variable_name) return data;
   demoCacheActive = true;
 
   return {
@@ -491,7 +508,8 @@ export async function fetchShapExplanation(lgdCode: string, variable: string = '
 
 export async function fetchReliability(lgdCode: string): Promise<ReliabilityData> {
   const res = await fetchFromApi(`/forecast/${lgdCode}/reliability`, 3000);
-  if (res && res.ok) return await res.json();
+  const data = await safeJsonParse<ReliabilityData>(res);
+  if (data && data.reliability_level) return data;
   demoCacheActive = true;
 
   return {
@@ -508,7 +526,8 @@ export async function fetchReliability(lgdCode: string): Promise<ReliabilityData
 
 export async function fetchAdvisory(lgdCode: string): Promise<AdvisoryData> {
   const res = await fetchFromApi(`/advisory/${lgdCode}`, 3000);
-  if (res && res.ok) return await res.json();
+  const data = await safeJsonParse<AdvisoryData>(res);
+  if (data && data.dominant_cropping_system) return data;
   demoCacheActive = true;
 
   return {
@@ -543,10 +562,8 @@ export async function fetchAdvisory(lgdCode: string): Promise<AdvisoryData> {
 
 export async function fetchObservationGaps(): Promise<ObservationGap[]> {
   const res = await fetchFromApi('/observation-gaps', 3000);
-  if (res && res.ok) {
-    const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) return data;
-  }
+  const data = await safeJsonParse<ObservationGap[]>(res);
+  if (Array.isArray(data) && data.length > 0) return data;
   demoCacheActive = true;
 
   return [
@@ -568,10 +585,8 @@ export async function fetchObservationGaps(): Promise<ObservationGap[]> {
 
 export async function fetchModelMetrics(): Promise<Record<string, ModelMetricEntry>> {
   const res = await fetchFromApi('/model/metrics', 3000);
-  if (res && res.ok) {
-    const data = await res.json();
-    if (data && Object.keys(data).length > 0) return data;
-  }
+  const data = await safeJsonParse<Record<string, ModelMetricEntry>>(res);
+  if (data && Object.keys(data).length > 0) return data;
   demoCacheActive = true;
 
   return MOCK_MODEL_METRICS;
@@ -582,30 +597,32 @@ let cachedBlocksGeoJson: any = null;
 export async function fetchBlocksGeoJson(): Promise<any> {
   if (cachedBlocksGeoJson) return cachedBlocksGeoJson;
 
-  // 1. Try backend API first
-  const res = await fetchFromApi('/geojson/blocks', 8000);
-  if (res && res.ok) {
-    const data = await res.json();
-    if (data && data.features && data.features.length > 10) {
-      cachedBlocksGeoJson = data;
-      demoCacheActive = false;
-      return cachedBlocksGeoJson;
-    }
-  }
-
-  // 2. Try static public master GeoJSON (West Bengal 347 Blocks)
+  // 1. Static public master GeoJSON (West Bengal 347 Blocks - ultra-fast & offline reliable)
   try {
     const resStatic = await fetch('/west_bengal_blocks.geojson');
-    if (resStatic.ok) {
-      const data = await resStatic.json();
-      if (data && data.features && data.features.length > 0) {
-        cachedBlocksGeoJson = data;
-        demoCacheActive = true;
-        return cachedBlocksGeoJson;
-      }
+    const data = await safeJsonParse(resStatic);
+    if (data && data.features && data.features.length > 0) {
+      cachedBlocksGeoJson = data;
+      demoCacheActive = true;
+      return cachedBlocksGeoJson;
     }
   } catch (err) {
     console.warn('Public blocks GeoJSON fallback error:', err);
+  }
+
+  // 2. Try backend API if API_BASE is configured
+  if (API_BASE) {
+    try {
+      const res = await fetchFromApi('/geojson/blocks', 8000);
+      const data = await safeJsonParse(res);
+      if (data && data.features && data.features.length > 10) {
+        cachedBlocksGeoJson = data;
+        demoCacheActive = false;
+        return cachedBlocksGeoJson;
+      }
+    } catch (err) {
+      console.warn('Backend blocks GeoJSON error:', err);
+    }
   }
 
   return cachedBlocksGeoJson;
@@ -614,30 +631,32 @@ export async function fetchBlocksGeoJson(): Promise<any> {
 export async function fetchPanchayatsGeoJson(): Promise<any> {
   if (cachedGeoJson) return cachedGeoJson;
   
-  // 1. Try backend API first (if API_BASE configured)
-  const res = await fetchFromApi('/geojson/panchayats', 8000);
-  if (res && res.ok) {
-    const data = await res.json();
-    if (data && data.features && data.features.length > 10) {
-      cachedGeoJson = data;
-      demoCacheActive = false;
-      return cachedGeoJson;
-    }
-  }
-
-  // 2. Try static public master GeoJSON (West Bengal Gram Panchayats)
+  // 1. Static public master GeoJSON (All 1,650 West Bengal Gram Panchayats - bundled and instant)
   try {
     const resStatic = await fetch('/west_bengal_panchayats.geojson');
-    if (resStatic.ok) {
-      const data = await resStatic.json();
-      if (data && data.features && data.features.length > 0) {
-        cachedGeoJson = data;
-        demoCacheActive = true;
-        return cachedGeoJson;
-      }
+    const data = await safeJsonParse(resStatic);
+    if (data && data.features && data.features.length > 0) {
+      cachedGeoJson = data;
+      demoCacheActive = true;
+      return cachedGeoJson;
     }
   } catch (err) {
-    console.warn('Public panchayats GeoJSON fallback error:', err);
+    console.warn('Public panchayats GeoJSON load error:', err);
+  }
+
+  // 2. Try backend API if API_BASE is configured
+  if (API_BASE) {
+    try {
+      const res = await fetchFromApi('/geojson/panchayats', 8000);
+      const data = await safeJsonParse(res);
+      if (data && data.features && data.features.length > 10) {
+        cachedGeoJson = data;
+        demoCacheActive = false;
+        return cachedGeoJson;
+      }
+    } catch (err) {
+      console.warn('Backend panchayats GeoJSON error:', err);
+    }
   }
 
   // 3. Fallback GeoJSON
@@ -652,8 +671,9 @@ export async function fetchImdStationForecast(stationId?: string, blockName?: st
   const path = `/imd/station-forecast?${params.toString()}`;
   
   const res = await fetchFromApi(path, 5000);
-  if (res && res.ok) {
-    return await res.json();
+  const data = await safeJsonParse(res);
+  if (data && data.success) {
+    return data;
   }
   return {
     success: true,
@@ -672,8 +692,9 @@ export async function fetchImdStationForecast(stationId?: string, blockName?: st
 
 export async function searchImdStations(query: string = "West Bengal"): Promise<any[]> {
   const res = await fetchFromApi(`/imd/stations?query=${encodeURIComponent(query)}`, 4000);
-  if (res && res.ok) {
-    return await res.json();
+  const data = await safeJsonParse<any[]>(res);
+  if (Array.isArray(data) && data.length > 0) {
+    return data;
   }
   return [
     { station_id: "42807", station: "Kolkata (Alipore)" },
@@ -689,8 +710,9 @@ export async function searchImdStations(query: string = "West Bengal"): Promise<
 
 export async function fetchImdAlerts(region: string = "West Bengal"): Promise<any[]> {
   const res = await fetchFromApi(`/imd/alerts?region=${encodeURIComponent(region)}`, 5000);
-  if (res && res.ok) {
-    return await res.json();
+  const data = await safeJsonParse<any[]>(res);
+  if (Array.isArray(data) && data.length > 0) {
+    return data;
   }
   return [];
 }

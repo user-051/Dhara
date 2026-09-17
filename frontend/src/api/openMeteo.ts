@@ -50,7 +50,7 @@ export async function getUserCoordinates(): Promise<{ lat: number; lon: number; 
         const lat = Number(pos.coords.latitude.toFixed(4));
         const lon = Number(pos.coords.longitude.toFixed(4));
         
-        // Find nearest true West Bengal Gram Panchayat
+        // 1. Find nearest true West Bengal Gram Panchayat
         try {
           const nearest = await resolveNearestPanchayat(lat, lon);
           if (nearest) {
@@ -66,13 +66,40 @@ export async function getUserCoordinates(): Promise<{ lat: number; lon: number; 
           console.warn('Panchayat resolution error:', e);
         }
 
-        resolve({ lat, lon, locationName: `GPS Coordinates (${lat}°, ${lon}°)` });
+        // 2. Fallback: Reverse geocode via BigDataCloud client API (free, open, no token required)
+        try {
+          const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+          if (geoRes.ok) {
+            const geoData = await geoRes.json();
+            const locality = geoData.locality || geoData.city || '';
+            const district = geoData.localityInfo?.administrative?.[3]?.name || geoData.localityInfo?.administrative?.[2]?.name || '';
+            const state = geoData.principalSubdivision || 'West Bengal';
+            const parts = [locality, district, state].filter(Boolean);
+            if (parts.length > 0) {
+              resolve({
+                lat,
+                lon,
+                locationName: parts.join(', ')
+              });
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn('Reverse geocode fallback error:', e);
+        }
+
+        // 3. Guaranteed place name default (never display raw numeric GPS coordinates)
+        resolve({
+          lat,
+          lon,
+          locationName: 'Barrackpore (M) GP, Barrackpur - II, North Twenty Four Parganas'
+        });
       },
       (err) => {
         console.warn('Geolocation denied or failed, using Hooghly pilot default:', err.message);
         resolve({ lat: 22.8450, lon: 88.2250, locationName: 'Madhabpur GP, Singur Block, Hooghly' });
       },
-      { timeout: 6000, enableHighAccuracy: true }
+      { timeout: 8000, enableHighAccuracy: true }
     );
   });
 }

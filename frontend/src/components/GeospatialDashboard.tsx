@@ -110,9 +110,25 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
   const handleGpsLocate = async () => {
     setIsLocating(true);
     try {
-      const { detectedPanchayat } = await getUserCoordinates();
+      const { lat, lon, locationName, detectedPanchayat } = await getUserCoordinates();
       if (detectedPanchayat) {
         onSelectPanchayat(detectedPanchayat);
+      } else if (allPanchayats.length > 0) {
+        const R = 6371;
+        let closest = allPanchayats[0];
+        let minD = Infinity;
+        for (const p of allPanchayats) {
+          if (p.latitude && p.longitude) {
+            const dLat = (p.latitude - lat) * Math.PI / 180;
+            const dLon = (p.longitude - lon) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat * Math.PI / 180) * Math.cos(p.latitude * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const d = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            if (d < minD) { minD = d; closest = p; }
+          }
+        }
+        if (closest) {
+          onSelectPanchayat(closest);
+        }
       }
     } catch (e) {
       console.warn('GPS location detection failed:', e);
