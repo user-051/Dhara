@@ -107,7 +107,43 @@ body {
   border: 1px solid rgba(16, 185, 129, 0.3) !important;
 }
 
+/* Leaflet Map Tooltips & Badges */
+.panchayat-center-label {
+  background: rgba(15, 23, 42, 0.90) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+  padding: 3px 8px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  text-align: center !important;
+}
+
+.panchayat-center-label::before {
+  display: none !important;
+}
+
+.block-map-tooltip, .panchayat-map-tooltip {
+  background: rgba(15, 23, 42, 0.95) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(16, 185, 129, 0.5) !important;
+  border-radius: 10px !important;
+  color: #f8fafc !important;
+  padding: 8px 12px !important;
+  font-size: 11px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7) !important;
+}
+
+.block-map-tooltip::before, .panchayat-map-tooltip::before {
+  border-top-color: rgba(15, 23, 42, 0.95) !important;
+}
+
 /* Utility Class for Cursor Pointer on Interactive Elements */
 button, a, select, [role="button"] {
   cursor: pointer !important;
 }
+

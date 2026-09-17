@@ -23,6 +23,18 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [currentZoom, setCurrentZoom] = useState<number>(7.5);
 
+  const hierarchyLevelRef = useRef<'BLOCK' | 'PANCHAYAT'>('BLOCK');
+  const selectedBlockNameRef = useRef<string | null>(null);
+
+  // Keep refs in sync with state
+  useEffect(() => {
+    hierarchyLevelRef.current = hierarchyLevel;
+  }, [hierarchyLevel]);
+
+  useEffect(() => {
+    selectedBlockNameRef.current = selectedBlockName;
+  }, [selectedBlockName]);
+
   // Load both West Bengal CD Blocks and Gram Panchayats GeoJSONs
   useEffect(() => {
     let mounted = true;
@@ -36,7 +48,8 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
       setLoading(false);
     }).catch(err => {
       console.error('Failed to load West Bengal GeoJSON layers:', err);
-      if (mounted) setLoading(false);
+      if (!mounted) return;
+      setLoading(false);
     });
 
     return () => {
@@ -74,11 +87,15 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
     map.on('zoomend', () => {
       const z = map.getZoom();
       setCurrentZoom(z);
-      if (z < 10) {
+      // Only reset to BLOCK view if the user manually zooms way out to the regional state overview (<= 7.5)
+      if (z <= 7.5 && hierarchyLevelRef.current === 'PANCHAYAT') {
         setHierarchyLevel('BLOCK');
+        hierarchyLevelRef.current = 'BLOCK';
         setSelectedBlockName(null);
-      } else if (z >= 10.5) {
+        selectedBlockNameRef.current = null;
+      } else if (z >= 10.5 && hierarchyLevelRef.current === 'BLOCK') {
         setHierarchyLevel('PANCHAYAT');
+        hierarchyLevelRef.current = 'PANCHAYAT';
       }
     });
 
@@ -113,7 +130,9 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
       mapInstanceRef.current.setView([23.8, 88.0], 7.5);
     }
     setHierarchyLevel('BLOCK');
+    hierarchyLevelRef.current = 'BLOCK';
     setSelectedBlockName(null);
+    selectedBlockNameRef.current = null;
     setSelectedFeature(null);
   };
 
@@ -122,7 +141,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    // 1. Remove existing layers
+    // 1. Clean up existing layers
     if (blocksLayerRef.current) {
       map.removeLayer(blocksLayerRef.current);
       blocksLayerRef.current = null;
@@ -134,108 +153,51 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
 
     const isBlockView = hierarchyLevel === 'BLOCK';
 
-    // 2. Render CD Blocks Layer
-    if (blocksData) {
+    // 2. LEVEL 1: Render ONLY CD Blocks when in BLOCK view
+    if (isBlockView && blocksData) {
       const blocksLayer = L.geoJSON(blocksData, {
         style: (feature) => {
           const props = feature?.properties || {};
           const fillColor = getFeatureColor(props, activeLayer);
-          const isSelected = selectedBlockName && props.block_name?.toLowerCase() === selectedBlockName.toLowerCase();
-
-          if (isBlockView) {
-            return {
-              fillColor: fillColor,
-              weight: isSelected ? 2.5 : 1.2,
-              opacity: 0.9,
-              color: isSelected ? '#ffffff' : '#047857',
-              fillOpacity: isSelected ? 0.85 : 0.65
-            };
-          } else {
-            // In Panchayat view, keep blocks as subtle boundary outlines
-            return {
-              fillColor: 'transparent',
-              weight: isSelected ? 2.5 : 1.5,
-              opacity: isSelected ? 0.9 : 0.4,
-              color: isSelected ? '#10b981' : '#64748b',
-              fillOpacity: 0.05,
-              dashArray: isSelected ? undefined : '4, 4'
-            };
-          }
+          return {
+            fillColor: fillColor,
+            weight: 1.5,
+            opacity: 0.9,
+            color: '#065f46',
+            fillOpacity: 0.70
+          };
         },
         onEachFeature: (feature, layer) => {
           const props = feature.properties || {};
 
+          // Hover Tooltip with block name and instruction
+          layer.bindTooltip(`<strong>${props.block_name}</strong> (${props.district_name})<br/><span style="font-size:10px; color:#10b981;">👉 Click to zoom into Gram Panchayats</span>`, {
+            sticky: true,
+            className: 'block-map-tooltip'
+          });
+
           layer.on({
             mouseover: (e) => {
-              if (isBlockView) {
-                const l = e.target;
-                l.setStyle({ weight: 2.5, color: '#ffffff', fillOpacity: 0.90 });
-                l.bringToFront();
-              }
+              const l = e.target;
+              l.setStyle({ weight: 2.5, color: '#ffffff', fillOpacity: 0.90 });
+              l.bringToFront();
             },
             mouseout: (e) => {
-              if (isBlockView && blocksLayer) {
-                blocksLayer.resetStyle(e.target);
-              }
+              blocksLayer.resetStyle(e.target);
             },
             click: (e) => {
+              L.DomEvent.stopPropagation(e);
               setSelectedFeature(props);
               setSelectedBlockName(props.block_name);
+              selectedBlockNameRef.current = props.block_name;
 
-              if (isBlockView && mapInstanceRef.current) {
-                // Zoom directly into clicked block polygon bounds to reveal constituent Gram Panchayats
-                const bounds = (layer as any).getBounds();
-                mapInstanceRef.current.fitBounds(bounds, { maxZoom: 12, padding: [30, 30] });
-                setHierarchyLevel('PANCHAYAT');
-              }
+              // 1. Switch hierarchy level to PANCHAYAT
+              setHierarchyLevel('PANCHAYAT');
+              hierarchyLevelRef.current = 'PANCHAYAT';
 
-              // Bind interactive Block popup
-              const popupDiv = document.createElement('div');
-              popupDiv.style.minWidth = '240px';
-              popupDiv.style.fontFamily = 'sans-serif';
-
-              popupDiv.innerHTML = `
-                <div style="border-bottom: 1px solid rgba(16, 185, 129, 0.4); padding-bottom: 6px; margin-bottom: 6px;">
-                  <div style="font-weight: 800; color: #10b981; font-size: 1.05rem;">${props.block_name}</div>
-                  <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #64748b; margin-top: 2px;">
-                    <span>District: <strong style="color: #0f172a;">${props.district_name}</strong></span>
-                    <span style="font-family: monospace; color: #0284c7; font-weight: 700;">LGD: ${props.lgd_code}</span>
-                  </div>
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 0.72rem; margin-bottom: 8px;">
-                  <div style="background: rgba(16, 185, 129, 0.08); padding: 4px 6px; border-radius: 6px;">
-                    <div style="color: #64748b; font-size: 0.65rem;">SRTM ELEVATION</div>
-                    <div style="font-weight: 700; color: #0284c7; font-family: monospace;">${props.elevation_m || 25} m</div>
-                  </div>
-                  <div style="background: rgba(16, 185, 129, 0.08); padding: 4px 6px; border-radius: 6px;">
-                    <div style="color: #64748b; font-size: 0.65rem;">CROPPING SYSTEM</div>
-                    <div style="font-weight: 700; color: #059669; font-size: 0.65rem;">${(props.dominant_crop || 'Paddy, Jute').split(',')[0]}</div>
-                  </div>
-                  <div style="background: rgba(16, 185, 129, 0.08); padding: 4px 6px; border-radius: 6px;">
-                    <div style="color: #64748b; font-size: 0.65rem;">NWP BASELINE</div>
-                    <div style="font-weight: 700; color: #475569; font-family: monospace;">${(props.official_tmax || 31.0).toFixed(1)}°C</div>
-                  </div>
-                  <div style="background: rgba(16, 185, 129, 0.08); padding: 4px 6px; border-radius: 6px;">
-                    <div style="color: #64748b; font-size: 0.65rem;">AI REFINED TMAX</div>
-                    <div style="font-weight: 800; color: #10b981; font-family: monospace;">${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
-                  </div>
-                </div>
-              `;
-
-              const zoomBtn = document.createElement('button');
-              zoomBtn.className = 'w-full py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500 transition-colors cursor-pointer mt-1 flex items-center justify-center gap-1';
-              zoomBtn.innerHTML = 'Inspect Gram Panchayats 🔍';
-              zoomBtn.onclick = (event) => {
-                event.stopPropagation();
-                if (mapInstanceRef.current) {
-                  mapInstanceRef.current.fitBounds((layer as any).getBounds(), { maxZoom: 12, padding: [30, 30] });
-                  setHierarchyLevel('PANCHAYAT');
-                  setSelectedBlockName(props.block_name);
-                }
-              };
-              popupDiv.appendChild(zoomBtn);
-
-              layer.bindPopup(popupDiv, { maxWidth: 280, minWidth: 230 }).openPopup(e.latlng);
+              // 2. Smoothly zoom directly into clicked block bounds
+              const bounds = (layer as any).getBounds();
+              map.fitBounds(bounds, { maxZoom: 12, padding: [30, 30] });
             }
           });
         }
@@ -244,9 +206,41 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
       blocksLayerRef.current = blocksLayer;
     }
 
-    // 3. Render Gram Panchayats Layer ONLY when zoomed in (hierarchyLevel === 'PANCHAYAT')
+    // 3. LEVEL 2: Render constituent Gram Panchayats when in PANCHAYAT view
     if (!isBlockView && panchayatsData) {
+      const normSelected = selectedBlockName ? selectedBlockName.toLowerCase().replace(/[^a-z0-9]/g, '') : null;
+
+      // Add subtle background block boundary outline (non-interactive so it does not block clicks)
+      if (blocksData) {
+        const bgOutlineLayer = L.geoJSON(blocksData, {
+          interactive: false,
+          style: (feature) => {
+            const props = feature?.properties || {};
+            const normB = (props.block_name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const isSelected = normSelected && normB === normSelected;
+            return {
+              fillColor: isSelected ? 'rgba(16, 185, 129, 0.04)' : 'transparent',
+              weight: isSelected ? 3.5 : 1,
+              opacity: isSelected ? 0.9 : 0.25,
+              color: isSelected ? '#10b981' : '#64748b',
+              fillOpacity: isSelected ? 0.04 : 0,
+              dashArray: isSelected ? undefined : '4, 4'
+            };
+          }
+        }).addTo(map);
+        blocksLayerRef.current = bgOutlineLayer;
+      }
+
+      // Add the Gram Panchayats Layer on top
       const panchayatsLayer = L.geoJSON(panchayatsData, {
+        filter: (feature) => {
+          // If a specific block was selected, show the Gram Panchayats belonging to that block using exact normalized match
+          if (!normSelected) return true;
+          const props = feature?.properties || {};
+          const bName = props.block_name || '';
+          const normB = bName.toLowerCase().replace(/[^a-z0-9]/g, '');
+          return normSelected === normB;
+        },
         style: (feature) => {
           const props = feature?.properties || {};
           const fillColor = getFeatureColor(props, activeLayer);
@@ -254,27 +248,38 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
 
           return {
             fillColor: fillColor,
-            weight: isSelected ? 2.5 : 1.2,
-            opacity: 0.95,
-            color: isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.4)',
-            fillOpacity: isSelected ? 0.90 : 0.75
+            weight: isSelected ? 3.5 : 2.0,
+            opacity: 1.0,
+            color: isSelected ? '#facc15' : '#ffffff',
+            fillOpacity: isSelected ? 0.95 : 0.88
           };
         },
         onEachFeature: (feature, layer) => {
           const props = feature.properties || {};
 
+          // Permanent center label badge showing Gram Panchayat name and AI temperature
+          layer.bindTooltip(`
+            <div style="font-family: sans-serif; font-size: 10px; font-weight: 800; color: #ffffff; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.8);">
+              <div>${props.panchayat_name} GP</div>
+              <div style="font-size: 9px; color: #38bdf8; font-weight: 700; margin-top: 1px;">AI: ${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
+            </div>
+          `, {
+            permanent: true,
+            direction: 'center',
+            className: 'panchayat-center-label'
+          });
+
           layer.on({
             mouseover: (e) => {
               const l = e.target;
-              l.setStyle({ weight: 2.5, color: '#ffffff', fillOpacity: 0.95 });
+              l.setStyle({ weight: 4.0, color: '#facc15', fillOpacity: 0.98 });
               l.bringToFront();
             },
             mouseout: (e) => {
-              if (panchayatsLayer) {
-                panchayatsLayer.resetStyle(e.target);
-              }
+              panchayatsLayer.resetStyle(e.target);
             },
             click: (e) => {
+              L.DomEvent.stopPropagation(e);
               setSelectedFeature(props);
 
               const pItem: PanchayatItem = {
@@ -282,7 +287,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
                 lgd_code: props.lgd_code,
                 name: props.panchayat_name || props.village_name || 'Gram Panchayat',
                 block_id: props.block_code || 2011,
-                block_name: props.block_name || 'Block',
+                block_name: props.block_name || selectedBlockName || 'Block',
                 district_name: props.district_name || 'District',
                 latitude: props.latitude,
                 longitude: props.longitude,
@@ -298,8 +303,9 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
               popupDiv.style.fontFamily = 'sans-serif';
 
               popupDiv.innerHTML = `
-                <div style="border-bottom: 1px solid rgba(16, 185, 129, 0.3); padding-bottom: 6px; margin-bottom: 6px;">
-                  <div style="font-weight: 800; color: #10b981; font-size: 1.05rem;">${props.panchayat_name}</div>
+                <div style="border-bottom: 1px solid rgba(16, 185, 129, 0.4); padding-bottom: 6px; margin-bottom: 6px;">
+                  <div style="font-size: 0.68rem; font-weight: 700; color: #10b981; text-transform: uppercase;">GRAM PANCHAYAT</div>
+                  <div style="font-weight: 800; color: #0f172a; font-size: 1.1rem;">${props.panchayat_name} GP</div>
                   <div style="font-size: 0.75rem; color: #475569; font-style: italic;">Village: ${props.village_name || props.panchayat_name}</div>
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 3px;">
                     <span style="font-size: 0.72rem; color: #0284c7; font-family: monospace; font-weight: 700;">${props.lgd_code}</span>
@@ -338,13 +344,13 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
               };
 
               popupDiv.appendChild(btn);
-
               layer.bindPopup(popupDiv, { maxWidth: 300, minWidth: 240 }).openPopup(e.latlng);
             }
           });
         }
       }).addTo(map);
 
+      panchayatsLayer.bringToFront();
       panchayatsLayerRef.current = panchayatsLayer;
     }
 
@@ -379,6 +385,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
             <button
               onClick={() => {
                 setHierarchyLevel('PANCHAYAT');
+                hierarchyLevelRef.current = 'PANCHAYAT';
                 if (mapInstanceRef.current && mapInstanceRef.current.getZoom() < 10) {
                   mapInstanceRef.current.setZoom(10.5);
                 }
@@ -431,7 +438,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
             <>
               <span className="w-2.5 h-2.5 rounded-full bg-sky-400" />
               <span>
-                <strong>LEVEL-OF-DETAIL 2: GRAM PANCHAYATS</strong> — Showing hyper-local cadastral polygons for {selectedBlockName ? `Block ${selectedBlockName}` : 'zoomed area'} with 90m SRTM elevation and AI-downscaled forecasts.
+                <strong>LEVEL-OF-DETAIL 2: GRAM PANCHAYATS</strong> — Showing constituent Gram Panchayats for <strong>{selectedBlockName ? `Block ${selectedBlockName}` : 'zoomed region'}</strong> with 90m SRTM elevation and AI-downscaled forecasts.
               </span>
             </>
           )}
@@ -543,7 +550,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
               <Compass className="w-8 h-8 text-emerald-500 animate-pulse" />
               <h4 className="text-sm font-bold text-white">Select any CD Block or Gram Panchayat</h4>
               <p className="text-xs max-w-xs leading-relaxed">
-                Initially viewing 347 West Bengal CD Blocks. Zoom in or click on a block to reveal its constituent Gram Panchayats with 90m SRTM DEM downscaling telemetry.
+                Initially viewing 347 West Bengal CD Blocks. Click on any block to zoom into its constituent Gram Panchayats with 90m SRTM DEM downscaling telemetry.
               </p>
             </div>
           )}
