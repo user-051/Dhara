@@ -420,11 +420,14 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               </div>
 
               {/* Pesticide Spray Safety Window Badge */}
-              <div className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 shadow-sm ${
-                curr?.isSprayFavourable
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-                  : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
-              }`}>
+              <div
+                title={curr?.sprayReason || (curr?.isSprayFavourable ? 'Weather conditions are optimal for spraying.' : 'High rain probability or wind risk. Postpone spraying to prevent chemical wash-off.')}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-help transition-all ${
+                  curr?.isSprayFavourable
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20'
+                }`}
+              >
                 {curr?.isSprayFavourable ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <ShieldAlert className="w-4 h-4 text-rose-500" />}
                 <span>{curr?.isSprayFavourable ? getTranslation(language, 'spray_favourable') : getTranslation(language, 'spray_unfavourable')}</span>
               </div>
