@@ -41,7 +41,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Mount routes at both root and /api prefix for full reverse proxy and deployment compatibility
 app.include_router(router, prefix="")
+app.include_router(router, prefix="/api")
 
 @app.get("/")
 def root():

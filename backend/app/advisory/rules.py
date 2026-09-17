@@ -193,6 +193,8 @@ def evaluate_advisories(weather_data: Dict[str, Any], crop_filter: str = None) -
         if matches:
             t_rule = rule.copy()
             t_rule["current_forecast_value"] = val
+            t_rule["threshold_condition"] = f"{op} {thresh}"
+            t_rule["scientific_source"] = rule.get("source", "IMD-GKMS")
             t_rule["status"] = "ACTIVE"
             triggered.append(t_rule)
             

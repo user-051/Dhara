@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Government Agromet Institutional Theme (MoES / IMD GKMS Palette) */
   --bg-page: #070c14;
@@ -133,9 +135,11 @@ body {
   border: 1px solid rgba(16, 185, 129, 0.5) !important;
   border-radius: 10px !important;
   color: #f8fafc !important;
-  padding: 8px 12px !important;
+  padding: 6px 10px !important;
   font-size: 11px !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7) !important;
+  pointer-events: none !important;
+  user-select: none !important;
 }
 
 .block-map-tooltip::before, .panchayat-map-tooltip::before {

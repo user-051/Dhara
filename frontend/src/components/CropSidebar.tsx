@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sprout, ChevronRight, Volume2 } from 'lucide-react';
-import { SupportedLanguage, getTranslation } from '../utils/i18n';
+import { SupportedLanguage, getTranslation, translateCropGrowthStage, translateCropSeason } from '../utils/i18n';
 
 export interface RegionalCropItem {
   id: string;
@@ -26,28 +26,38 @@ interface CropSidebarProps {
   language: SupportedLanguage;
   selectedCropId?: string;
   onSelectCrop: (crop: RegionalCropItem) => void;
+  theme?: 'light' | 'dark';
 }
 
 export const CropSidebar: React.FC<CropSidebarProps> = ({
   language,
   selectedCropId,
-  onSelectCrop
+  onSelectCrop,
+  theme = 'dark'
 }) => {
   return (
     <div className="w-full flex flex-col gap-3 font-sans">
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <Sprout className="w-4 h-4 text-emerald-500" />
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+          <h3 className={`text-xs font-bold uppercase tracking-wider ${
+            theme === 'light' ? 'text-slate-800' : 'text-slate-200'
+          }`}>
             {getTranslation(language, 'regional_crops')}
           </h3>
         </div>
-        <span className="text-[10px] font-mono text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-800">
-          8 Active Seeds
+        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+          theme === 'light'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-emerald-950 text-emerald-400 border-emerald-800'
+        }`}>
+          8 {getTranslation(language, 'active_seeds')}
         </span>
       </div>
 
-      <p className="text-[11px] text-slate-400 px-1 leading-relaxed">
+      <p className={`text-[11px] px-1 leading-relaxed ${
+        theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+      }`}>
         {getTranslation(language, 'click_for_advisory')}
       </p>
 
@@ -63,12 +73,18 @@ export const CropSidebar: React.FC<CropSidebarProps> = ({
               onClick={() => onSelectCrop(crop)}
               className={`w-full text-left p-2.5 rounded-2xl border transition-all duration-150 flex items-center justify-between cursor-pointer group ${
                 isSelected
-                  ? 'bg-emerald-950/80 border-emerald-500 text-white shadow-md shadow-emerald-950'
+                  ? theme === 'light'
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-900 shadow-md ring-1 ring-emerald-500/30'
+                    : 'bg-emerald-950/80 border-emerald-500 text-white shadow-md shadow-emerald-950'
+                  : theme === 'light'
+                  ? 'bg-slate-50 hover:bg-slate-100/90 border-slate-200 text-slate-800 hover:border-emerald-300'
                   : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 text-slate-200 hover:bg-slate-800/80'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl overflow-hidden border border-slate-700 bg-slate-800 shrink-0 aspect-square flex items-center justify-center relative">
+                <div className={`w-11 h-11 rounded-xl overflow-hidden border shrink-0 aspect-square flex items-center justify-center relative ${
+                  theme === 'light' ? 'border-slate-200 bg-slate-100' : 'border-slate-700 bg-slate-800'
+                }`}>
                   <img
                     src={crop.image}
                     alt={crop.nameEn}
@@ -76,21 +92,35 @@ export const CropSidebar: React.FC<CropSidebarProps> = ({
                   />
                 </div>
                 <div>
-                  <div className="font-bold text-xs text-white group-hover:text-emerald-400 transition-colors">
+                  <div className={`font-bold text-xs transition-colors ${
+                    theme === 'light'
+                      ? 'text-slate-900 group-hover:text-emerald-700'
+                      : 'text-white group-hover:text-emerald-400'
+                  }`}>
                     {translatedName}
                   </div>
-                  <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                    {crop.growthStage}
+                  <div className={`text-[10px] font-mono mt-0.5 ${
+                    theme === 'light' ? 'text-slate-500' : 'text-slate-400'
+                  }`}>
+                    {translateCropGrowthStage(crop.growthStage, language)}
                   </div>
-                  <div className="text-[9px] text-emerald-400 font-mono mt-0.5 inline-block px-1.5 py-0.2 rounded bg-slate-950">
-                    {crop.season}
+                  <div className={`text-[9px] font-mono mt-0.5 inline-block px-1.5 py-0.2 rounded ${
+                    theme === 'light'
+                      ? 'text-emerald-700 bg-emerald-100/80'
+                      : 'text-emerald-400 bg-slate-950'
+                  }`}>
+                    {translateCropSeason(crop.season, language)}
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-1">
-                <Volume2 className="w-3.5 h-3.5 text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors" />
+                <Volume2 className="w-3.5 h-3.5 text-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <ChevronRight className={`w-4 h-4 transition-colors ${
+                  theme === 'light'
+                    ? 'text-slate-400 group-hover:text-emerald-600'
+                    : 'text-slate-500 group-hover:text-emerald-400'
+                }`} />
               </div>
             </button>
           );

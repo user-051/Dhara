@@ -35,10 +35,13 @@ export interface LiveWeatherResponse {
   forecast7Day: DailyForecastItem[];
 }
 
-export async function getUserCoordinates(): Promise<{ lat: number; lon: number; locationName: string }> {
+import { resolveNearestPanchayat } from './client';
+import { PanchayatItem } from '../types';
+
+export async function getUserCoordinates(): Promise<{ lat: number; lon: number; locationName: string; detectedPanchayat?: PanchayatItem }> {
   return new Promise((resolve) => {
     if (!('geolocation' in navigator)) {
-      resolve({ lat: 22.5250, lon: 88.3240, locationName: 'Alipore / Kolkata CD Region, West Bengal' });
+      resolve({ lat: 22.8450, lon: 88.2250, locationName: 'Madhabpur GP, Singur Block, Hooghly' });
       return;
     }
 
@@ -46,29 +49,34 @@ export async function getUserCoordinates(): Promise<{ lat: number; lon: number; 
       async (pos) => {
         const lat = Number(pos.coords.latitude.toFixed(4));
         const lon = Number(pos.coords.longitude.toFixed(4));
-        let locationName = `Detected Panchayat (${lat}°, ${lon}°)`;
+        
+        // Find nearest true West Bengal Gram Panchayat
         try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`);
-          if (res.ok) {
-            const data = await res.json();
-            const addr = data.address || {};
-            const panchayatOrVillage = addr.village || addr.suburb || addr.town || addr.county || 'Gram Panchayat';
-            const districtOrState = addr.state_district || addr.district || addr.state || 'Local Region';
-            locationName = `${panchayatOrVillage} Panchayat, ${districtOrState}`.trim();
+          const nearest = await resolveNearestPanchayat(lat, lon);
+          if (nearest) {
+            resolve({
+              lat: nearest.latitude,
+              lon: nearest.longitude,
+              locationName: `${nearest.name} GP, ${nearest.block_name}, ${nearest.district_name}`,
+              detectedPanchayat: nearest
+            });
+            return;
           }
-        } catch {
-          // Ignore reverse geocode failure
+        } catch (e) {
+          console.warn('Panchayat resolution error:', e);
         }
-        resolve({ lat, lon, locationName });
+
+        resolve({ lat, lon, locationName: `GPS Coordinates (${lat}°, ${lon}°)` });
       },
       (err) => {
-        console.warn('Geolocation denied or failed, using West Bengal pilot default:', err.message);
-        resolve({ lat: 22.5250, lon: 88.3240, locationName: 'Alipore / Kolkata CD Region, West Bengal' });
+        console.warn('Geolocation denied or failed, using Hooghly pilot default:', err.message);
+        resolve({ lat: 22.8450, lon: 88.2250, locationName: 'Madhabpur GP, Singur Block, Hooghly' });
       },
       { timeout: 6000, enableHighAccuracy: true }
     );
   });
 }
+
 
 function fontName(val?: string) { return val || ''; }
 

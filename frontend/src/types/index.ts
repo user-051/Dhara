@@ -19,19 +19,25 @@ export interface BlockItem {
 }
 
 export interface PanchayatItem {
-  id: number;
+  id?: number;
   lgd_code: string;
   name: string;
-  block_id: number;
+  panchayat_name?: string;
+  village_name?: string;
+  block_id?: number;
   block_name: string;
   district_name: string;
-  latitude: number;
-  longitude: number;
-  area_sqkm: number;
+  latitude?: number;
+  longitude?: number;
+  area_sqkm?: number;
   elevation_m?: number;
   slope_deg?: number;
   soil_type?: string;
   dominant_crop?: string;
+  official_tmax?: number;
+  refined_tmax?: number;
+  correction_tmax?: number;
+  reliability?: string;
 }
 
 export interface PredictionInterval {

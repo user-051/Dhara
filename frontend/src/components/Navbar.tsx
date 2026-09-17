@@ -34,11 +34,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [toastMessage, setToastMessage] = useState<string>('');
 
   const allNavItems = [
-    { id: 'dashboard', label: 'Farmer Home', icon: LayoutDashboard, roles: ['farmer', 'admin'] },
-    { id: 'map', label: 'Admin GIS Command Center', icon: MapPin, roles: ['admin'] },
-    { id: 'explorer', label: 'Panchayat Explorer', icon: Compass, roles: ['admin'] },
-    { id: 'overview', label: 'System Overview', icon: Layers, roles: ['admin'] },
-    { id: 'validation', label: 'Model Validation', icon: BarChart3, roles: ['admin'] },
+    { id: 'dashboard', label: 'Farmer Home', translationKey: 'tab_farmer_home', icon: LayoutDashboard, roles: ['farmer'] },
+    { id: 'map', label: 'Admin GIS Command Center', translationKey: 'tab_admin_gis', icon: MapPin, roles: ['admin'] },
+    { id: 'explorer', label: 'Panchayat Explorer', translationKey: 'tab_explorer', icon: Compass, roles: ['admin'] },
+    { id: 'overview', label: 'System Overview', translationKey: 'tab_overview', icon: Layers, roles: ['admin'] },
+    { id: 'validation', label: 'Model Validation', translationKey: 'tab_validation', icon: BarChart3, roles: ['admin'] },
   ];
 
   const visibleNavItems = allNavItems.filter(item => item.roles.includes(userRole));
@@ -107,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-emerald-500'}`} />
-                <span>{item.label}</span>
+                <span>{getTranslation(language, item.translationKey, item.label)}</span>
               </button>
             );
           })}

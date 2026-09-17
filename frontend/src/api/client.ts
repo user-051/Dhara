@@ -209,12 +209,12 @@ const MOCK_MODEL_METRICS: Record<string, ModelMetricEntry> = {
 
 let cachedGeoJson: any = null;
 
-// Helper to perform safe API fetches, returning null if API_BASE is empty (e.g. on production Vercel without backend URL)
+// Helper to perform safe API fetches with automatic timeout and fallback
 async function fetchFromApi(path: string, timeoutMs: number = 3000): Promise<Response | null> {
-  if (!API_BASE) return null;
+  const url = API_BASE ? `${API_BASE}${path}` : path;
   try {
-    return await fetch(`${API_BASE}${path}`, { signal: AbortSignal.timeout(timeoutMs) });
-  } catch (err) {
+    return await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+  } catch {
     return null;
   }
 }
@@ -694,4 +694,69 @@ export async function fetchImdAlerts(region: string = "West Bengal"): Promise<an
   }
   return [];
 }
+
+let cachedPanchayatsList: PanchayatItem[] | null = null;
+
+export async function fetchAllPanchayatsList(): Promise<PanchayatItem[]> {
+  if (cachedPanchayatsList && cachedPanchayatsList.length > 0) return cachedPanchayatsList;
+
+  const geo = await fetchPanchayatsGeoJson();
+  if (geo && geo.features) {
+    cachedPanchayatsList = geo.features.map((f: any, idx: number) => {
+      const p = f.properties || {};
+      return {
+        id: p.id || idx + 1,
+        lgd_code: p.lgd_code || `GP-19-${idx + 1}`,
+        name: p.panchayat_name || p.village_name || `Gram Panchayat ${idx + 1}`,
+        panchayat_name: p.panchayat_name || p.village_name || `Gram Panchayat ${idx + 1}`,
+        village_name: p.village_name,
+        block_id: p.block_code ? (Number(p.block_code) || 2011) : 2011,
+        block_name: p.block_name || 'Block',
+        district_name: p.district_name || 'District',
+        latitude: p.latitude || 22.5,
+        longitude: p.longitude || 88.3,
+        area_sqkm: p.area_sqkm || 5.0,
+        elevation_m: p.elevation_m || 25,
+        slope_deg: p.slope_deg || 1.0,
+        soil_type: p.soil_type || 'Gangetic Deep Silt Loam',
+        dominant_crop: p.dominant_crop || 'Aman & Boro Paddy, Jute, Potato',
+        official_tmax: p.official_tmax || 31.0,
+        refined_tmax: p.refined_tmax || 30.5,
+        correction_tmax: p.correction_tmax || -0.5,
+        reliability: p.reliability || 'HIGH'
+      };
+    });
+    return cachedPanchayatsList;
+  }
+  return [];
+}
+
+export async function resolveNearestPanchayat(lat: number, lon: number): Promise<PanchayatItem | null> {
+  const list = await fetchAllPanchayatsList();
+  if (!list || list.length === 0) return null;
+
+  const R = 6371; // km
+  let closest = list[0];
+  let minD = Infinity;
+
+  for (const item of list) {
+    if (item.latitude && item.longitude) {
+      const dLat = (item.latitude - lat) * Math.PI / 180;
+      const dLon = (item.longitude - lon) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat * Math.PI / 180) * Math.cos(item.latitude * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const d = R * c;
+      if (d < minD) {
+        minD = d;
+        closest = item;
+      }
+    }
+  }
+
+  return closest;
+}
+
 

@@ -21,24 +21,120 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   'en-IN': {
     brand_title: 'DHARA',
     brand_subtitle: 'Agro-Meteorological Downscaling Platform',
-    live_weather: 'Live Microclimate Telemetry',
-    forecast_7day: '7-Day Microclimate Forecast',
-    regional_crops: 'Regional Crops & Seeds',
-    click_for_advisory: 'Click crop for live agromet advisory & TTS voice playback',
-    temp: 'Temperature',
-    rain_prob: 'Rain Probability',
-    wind: 'Wind Speed',
-    humidity: 'Humidity',
+    tab_farmer_home: 'Farmer Home',
+    tab_admin_gis: 'Admin GIS Command Center',
+    tab_explorer: 'Panchayat Explorer',
+    tab_overview: 'System Overview',
+    tab_validation: 'Model Validation',
     admin_login: 'Admin Login',
     admin_logout: 'Logout Admin',
     light_mode: 'Light Mode',
     dark_mode: 'Dark Mode',
+    live_weather: 'Live Microclimate Telemetry',
+    forecast_7day: '7-Day Microclimate Forecast',
+    summary_7day: '7-Day Summary',
+    regional_crops: 'Regional Crops & Seeds',
+    click_for_advisory: 'Click crop for live agromet advisory & TTS voice playback',
     voice_assistant: 'Agromet Voice Assistant',
     ask_question: 'Ask a question or speak (e.g. Will it rain today?)...',
     listen_advisory: 'Listen Advisory (Voice)',
     stop_audio: 'Stop Speaking',
     spray_favourable: 'FAVOURABLE FOR SPRAYING',
     spray_unfavourable: 'UNFAVOURABLE FOR SPRAYING',
+    select_location: 'Select Your Gram Panchayat',
+    select_district: 'Select District',
+    select_block: 'Select Block',
+    select_panchayat: 'Select Panchayat',
+    auto_detect_gps: 'Locate Me (GPS)',
+    favourable_opportunities: 'Favourable Opportunities Today',
+    recommended_harvesting: 'Recommended Crops for Harvest & Protection',
+    critical_risks: 'Critical Risks & Precautions for Your Crops',
+    min_temp: 'Min',
+    max_temp: 'Max',
+    temp: 'Temperature',
+    rain_prob: 'Rain Probability',
+    precipitation_risk: 'Rain Risk',
+    apparent_temp: 'Feels Like',
+    wind: 'Wind Speed',
+    humidity: 'Humidity',
+    direction: 'Direction',
+    view_telemetry: 'View Telemetry Details →',
+    close: 'Close',
+    back_to_blocks: 'Back to All Blocks',
+    today: 'Today',
+    telemetry_details_title: 'Gram Panchayat Agro-Meteorological Telemetry & Downscaling Details',
+    live_ingest: 'Live Ingest',
+    downscaled_advisory_desc: 'Microclimate Forecast for Hyper-Local Advisory',
+    active_seeds: 'Active Crops',
+    village_label: 'Village / Mouza:',
+    pesticide_spray_window: 'Safe Pesticide Spray Window: 07:00 AM - 10:00 AM',
+    solar_drying_window: 'Solar Drying Hours optimal for grain drying & threshing',
+    low_humidity_benefit: 'Low humidity reduces fungal foliar infection risks',
+    high_rain_risk_advice: 'Avoid top-dressing urea or spraying foliar nutrients',
+    drainage_advice: 'Keep field drainage channels clear to prevent root rot',
+    heat_alert_advice: 'Apply light mulching to maintain soil root zone moisture',
+
+    // GIS Command Center Keys
+    admin_gis_title: 'West Bengal Agro-Meteorological GIS Command Center',
+    admin_gis_subtitle: 'Hierarchical Level of Detail (LOD): Select District and Block below or click directly on the map to zoom into Gram Panchayats.',
+    state_label: 'STATE:',
+    state_wb: 'West Bengal (19)',
+    all_districts_option: '-- All Districts (22) --',
+    select_block_option: '-- Select Block --',
+    choose_district_first: '-- Choose District First --',
+    all_blocks_btn: 'All Blocks',
+    layer_refined_tmax: 'Refined Tmax (AI)',
+    layer_official_tmax: 'Official NWP Tmax',
+    layer_correction_tmax: 'Residual Correction (ΔY)',
+    layer_reliability: 'Reliability & Gates',
+    lod_level_1: 'Level 1: CD Blocks (LOD 1)',
+    lod_level_1_desc: 'Showing all 347 West Bengal Community Development Blocks. Use the dropdown above or click on any block to zoom into its constituent Gram Panchayats.',
+    lod_level_2: 'Level 2: Gram Panchayats (LOD 2)',
+    lod_level_2_desc: 'Showing constituent Gram Panchayats within CD Block',
+    inspector_placeholder_title: 'Select Any Block or Panchayat',
+    inspector_placeholder_desc: 'Use the District and Block dropdowns in the top bar, or click directly on any Block on the map to inspect its real-time telemetry and zoom into constituent Gram Panchayats.',
+    cd_block_badge: 'Community Development Block',
+    gram_panchayat_badge: 'Gram Panchayat',
+    lgd_code_label: 'LGD Code:',
+    admin_metadata_title: 'Administrative Metadata',
+    block_label: 'Block:',
+    district_label: 'District:',
+    pilot_state_label: 'Pilot State:',
+    area_label: 'Area:',
+    srtm_terrain_title: 'SRTM Terrain & Agronomy',
+    elevation_label: 'Elevation:',
+    soil_profile_label: 'Soil Profile:',
+    dominant_crops_label: 'Dominant Crops:',
+    two_stage_downscaling_title: 'Two-Stage Downscaling',
+    official_nwp_label: 'Official NWP:',
+    ai_refined_label: 'AI Refined Tmax:',
+    residual_dy_label: 'Residual ΔY:',
+    zoom_panchayats_btn: 'Zoom into Constituent Panchayats →',
+    view_telemetry_btn: 'View Full Telemetry Details →',
+    legend_title: 'MoES / IMD 3-Color Verified Standard',
+    legend_favourable: 'Normal / Favourable (< 30.8°C)',
+    legend_watch: 'Watch / Advisory Active (30.8°C - 32.2°C)',
+    legend_alert: 'High Risk Alert (> 32.2°C)',
+    tooltip_click_zoom: '👉 Click to zoom into Gram Panchayats',
+    tooltip_click_telemetry: '👉 Click to view telemetry',
+    btn_compare_data: 'Compare Layer Data',
+    btn_hide_data: 'Hide Data Panel',
+    data_insights_title: 'Administrative Layer Telemetry & Comparative Summary',
+    data_insights_subtitle: 'Live microclimate comparison between official NWP forecasts, DHARA AI downscaled metrics, and terrain physics',
+    stat_avg_refined: 'Avg Refined Tmax',
+    stat_avg_nwp: 'Avg Official NWP',
+    stat_mean_residual: 'Mean Residual (|ΔY|)',
+    stat_reliability_rate: 'High Reliability Gate',
+    search_units_placeholder: 'Search CD Block or Gram Panchayat...',
+    table_unit_name: 'Unit Name',
+    table_district: 'District',
+    table_official: 'Official NWP',
+    table_refined: 'AI Refined',
+    table_correction: 'Correction (ΔY)',
+    table_gate: 'Safety Gate',
+    table_elevation: 'Elevation',
+
+    // Crops
     rice: 'Rice (Aman & Boro)',
     groundnut: 'Groundnut',
     pumpkin: 'Pumpkin',
@@ -49,29 +145,126 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'Potato (Aloo)',
     cashew: 'Cashew',
     jute: 'Jute (Golden Fibre)',
-    brinjal: 'Brinjal (Begun)',
+    brinjal: 'Brinjal (Begun)'
   },
+
   'hi-IN': {
     brand_title: 'धारा (DHARA)',
-    brand_subtitle: 'कृषि-मौसम पूर्वानुमान प्लेटफॉर्म',
-    live_weather: 'लाइव सूक्ष्म जलवायु मौसम स्थिति',
-    forecast_7day: '7-दिवसीय मौसम पूर्वानुमान',
-    regional_crops: 'क्षेत्रीय फसलें एवं बीज',
-    click_for_advisory: 'लाइव कृषि सलाह और आवाज (TTS) सुनने के लिए फसल पर क्लिक करें',
-    temp: 'तापमान',
-    rain_prob: 'वर्षा की संभावना',
-    wind: 'हवा की गति',
-    humidity: 'आर्द्रता',
+    brand_subtitle: 'राष्ट्रीय कृषि-मौसम सूचना नेटवर्क',
+    tab_farmer_home: 'किसान होम',
+    tab_admin_gis: 'एडमिन जीआईएस कमांड सेंटर',
+    tab_explorer: 'पंचायत एक्सप्लोरर',
+    tab_overview: 'सिस्टम अवलोकन',
+    tab_validation: 'मॉडल सत्यापन',
     admin_login: 'एडमिन लॉगिन',
     admin_logout: 'लॉगआउट एडमिन',
     light_mode: 'लाइट मोड',
     dark_mode: 'डार्क मोड',
+    live_weather: 'लाइव सूक्ष्म जलवायु मौसम स्थिति',
+    forecast_7day: '7-दिवसीय मौसम पूर्वानुमान',
+    summary_7day: '7-दिवसीय सारांश',
+    regional_crops: 'क्षेत्रीय फसलें एवं बीज',
+    click_for_advisory: 'लाइव कृषि सलाह और आवाज (TTS) सुनने के लिए फसल पर क्लिक करें',
     voice_assistant: 'कृषि आवाज सहायक (Voice Assistant)',
     ask_question: 'प्रश्न पूछें या बोलें (जैसे: क्या आज बारिश होगी?)...',
     listen_advisory: 'सलाह सुनें (आवाज)',
     stop_audio: 'आवाज रोकें',
     spray_favourable: 'कीटनाशक छिड़काव के लिए अनुकूल',
     spray_unfavourable: 'छिड़काव के लिए प्रतिकूल',
+    select_location: 'अपनी ग्राम पंचायत चुनें',
+    select_district: 'जिला चुनें',
+    select_block: 'प्रखंड / ब्लॉक चुनें',
+    select_panchayat: 'ग्राम पंचायत चुनें',
+    auto_detect_gps: 'मेरा स्थान खोजें (GPS)',
+    favourable_opportunities: 'आज आपके लिए अनुकूल मौसम अवसर',
+    recommended_harvesting: 'फसल कटाई और सुरक्षा के लिए अनुशंसित फसलें',
+    critical_risks: 'आपके खेतों के लिए महत्वपूर्ण मौसम जोखिम एवं सावधानियां',
+    min_temp: 'न्यूनतम',
+    max_temp: 'अधिकतम',
+    temp: 'तापमान',
+    rain_prob: 'वर्षा की संभावना',
+    precipitation_risk: 'वर्षा जोखिम',
+    apparent_temp: 'महसूस होने वाला',
+    wind: 'हवा की गति',
+    humidity: 'आर्द्रता',
+    direction: 'दिशा',
+    view_telemetry: 'टेलीमेट्री विवरण देखें →',
+    close: 'बंद करें',
+    back_to_blocks: 'सभी प्रखंडों पर वापस जाएं',
+    today: 'आज',
+    telemetry_details_title: 'ग्राम पंचायत कृषि-मौसम टेलीमेट्री एवं डाउनस्केलिंग विवरण',
+    live_ingest: 'लाइव मौसम डेटा अंतर्ग्रहण',
+    downscaled_advisory_desc: 'स्थानीय कृषि-मौसम सलाह हेतु सूक्ष्म जलवायु पूर्वानुमान',
+    active_seeds: 'सक्रिय फसलें',
+    village_label: 'गांव / मौजा:',
+    pesticide_spray_window: 'कीटनाशक छिड़काव का सुरक्षित समय: सुबह 07:00 से 10:00 बजे तक',
+    solar_drying_window: 'धूप के घंटे अनाज सुखाने और गहाई के लिए सर्वोत्तम हैं',
+    low_humidity_benefit: 'कम नमी से फसलों में फफूंद रोग का खतरा कम होता है',
+    high_rain_risk_advice: 'खाद का छिड़काव टालें ताकि बारिश में दवा बह न जाए',
+    drainage_advice: 'जलभराव और जड़ सड़न से बचने के लिए जल निकासी नालियां साफ रखें',
+    heat_alert_advice: 'नमी बनाए रखने के लिए पौधों की जड़ों में गीली घास (मल्चिंग) लगाएं',
+
+    // GIS Command Center Keys
+    admin_gis_title: 'पश्चिम बंगाल कृषि-मौसम जीआईएस कमांड सेंटर',
+    admin_gis_subtitle: 'पदानुक्रमित विस्तृत स्तर (LOD): नीचे जिला और प्रखंड चुनें और सीधे घटक ग्राम पंचायतों में ज़ूम करें।',
+    state_label: 'राज्य:',
+    state_wb: 'पश्चिम बंगाल (19)',
+    all_districts_option: '-- सभी जिले (22) --',
+    select_block_option: '-- प्रखंड / ब्लॉक चुनें --',
+    choose_district_first: '-- पहले जिला चुनें --',
+    all_blocks_btn: 'सभी प्रखंड',
+    layer_refined_tmax: 'परिशोधित तापमान (AI)',
+    layer_official_tmax: 'आधिकारिक NWP तापमान',
+    layer_correction_tmax: 'अवशिष्ट सुधार (ΔY)',
+    layer_reliability: 'विश्वसनीयता एवं मानक',
+    lod_level_1: 'स्तर 1: प्रखंड (CD Blocks)',
+    lod_level_1_desc: 'पश्चिम बंगाल के सभी 347 प्रखंड प्रदर्शित। ऊपर बार में जिला व प्रखंड चुनें अथवा सीधे मानचित्र पर क्लिक कर संबंधित ग्राम पंचायतों में ज़ूम करें।',
+    lod_level_2: 'स्तर 2: ग्राम पंचायतें (LOD 2)',
+    lod_level_2_desc: 'प्रखंड के अंतर्गत घटक ग्राम पंचायतें प्रदर्शित:',
+    inspector_placeholder_title: 'कोई भी प्रखंड या ग्राम पंचायत चुनें',
+    inspector_placeholder_desc: 'शीर्ष बार में दिए गए जिला और प्रखंड ड्रॉपडाउन का उपयोग करें, या घटक ग्राम पंचायतों में ज़ूम करने के लिए मानचित्र पर सीधे किसी भी प्रखंड पर क्लिक करें।',
+    cd_block_badge: 'सामुदायिक विकास प्रखंड (CD Block)',
+    gram_panchayat_badge: 'ग्राम पंचायत',
+    lgd_code_label: 'एलजीडी कोड (LGD):',
+    admin_metadata_title: 'प्रशासनिक विवरण',
+    block_label: 'प्रखंड:',
+    district_label: 'जिला:',
+    pilot_state_label: 'पायलट राज्य:',
+    area_label: 'क्षेत्रफल:',
+    srtm_terrain_title: 'भूभाग (SRTM) एवं सस्य विज्ञान',
+    elevation_label: 'ऊंचाई:',
+    soil_profile_label: 'मृदा प्रकार:',
+    dominant_crops_label: 'प्रमुख फसलें:',
+    two_stage_downscaling_title: 'द्वि-स्तरीय सूक्ष्म डाउनस्केलिंग',
+    official_nwp_label: 'आधिकारिक NWP:',
+    ai_refined_label: 'AI परिष्कृत तापमान:',
+    residual_dy_label: 'अवशिष्ट सुधार (ΔY):',
+    zoom_panchayats_btn: 'घटक ग्राम पंचायतों में ज़ूम करें →',
+    view_telemetry_btn: 'पूर्ण टेलीमेट्री विवरण देखें →',
+    legend_title: 'MoES / IMD 3-रंग प्रमाणित मानक',
+    legend_favourable: 'सामान्य / अनुकूल (< 30.8°C)',
+    legend_watch: 'निगरानी / सलाह सक्रिय (30.8°C - 32.2°C)',
+    legend_alert: 'उच्च जोखिम चेतावनी (> 32.2°C)',
+    tooltip_click_zoom: '👉 ग्राम पंचायतों में ज़ूम करने के लिए क्लिक करें',
+    tooltip_click_telemetry: '👉 मौसम टेलीमेट्री देखने के लिए क्लिक करें',
+    btn_compare_data: 'डेटा तुलना देखें',
+    btn_hide_data: 'डेटा पैनल छिपाएं',
+    data_insights_title: 'प्रशासनिक डेटा टेलीमेट्री एवं तुलनात्मक विश्लेषण',
+    data_insights_subtitle: 'आधिकारिक NWP पूर्वानुमान, AI परिष्कृत तापमान एवं भूभाग भौतिकी के बीच वास्तविक समय तुलना',
+    stat_avg_refined: 'औसत AI तापमान',
+    stat_avg_nwp: 'औसत आधिकारिक NWP',
+    stat_mean_residual: 'औसत सुधार (|ΔY|)',
+    stat_reliability_rate: 'उच्च विश्वसनीयता दर',
+    search_units_placeholder: 'प्रखंड या ग्राम पंचायत खोजें...',
+    table_unit_name: 'इकाई नाम',
+    table_district: 'जिला',
+    table_official: 'आधिकारिक NWP',
+    table_refined: 'AI परिष्कृत',
+    table_correction: 'सुधार (ΔY)',
+    table_gate: 'सुरक्षा गेट',
+    table_elevation: 'ऊंचाई',
+
+    // Crops
     rice: 'धान (चावल)',
     groundnut: 'मूंगफली',
     pumpkin: 'कद्दू',
@@ -82,29 +275,126 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'आलू',
     cashew: 'काजू',
     jute: 'पटसन / जूट (Pat)',
-    brinjal: 'बैंगन (Brinjal)',
+    brinjal: 'बैंगन (Brinjal)'
   },
+
   'bn-IN': {
     brand_title: 'ধারা (DHARA)',
-    brand_subtitle: 'কৃষি-আবহাওয়া পূর্বাভাস প্ল্যাটফর্ম',
-    live_weather: 'লাইভ আবহাওয়া পরিস্থিতি',
-    forecast_7day: '৭-দিনের আবহাওয়ার পূর্বাভাস',
-    regional_crops: 'আঞ্চলিক ফসল ও বীজ',
-    click_for_advisory: 'লাইভ কৃষি পরামর্শ এবং ভয়েস শুনতে ফসলে ক্লিক করুন',
-    temp: 'তাপমাত্রা',
-    rain_prob: 'বৃষ্টির সম্ভাবনা',
-    wind: 'বাতাসের গতি',
-    humidity: 'আর্দ্রতা',
+    brand_subtitle: 'জাতীয় কৃষি-আবহাওয়া গোয়েন্দা নেটওয়ার্ক',
+    tab_farmer_home: 'কৃষক হোম',
+    tab_admin_gis: 'এডমিন জিআইএস কমান্ড সেন্টার',
+    tab_explorer: 'পঞ্চায়েত এক্সপ্লোরার',
+    tab_overview: 'সিস্টেম সংক্ষিপ্ত বিবরণ',
+    tab_validation: 'মডেল মূল্যায়ন',
     admin_login: 'এডমিন লগইন',
     admin_logout: 'লগআউট এডমিন',
     light_mode: 'লাইট মোড',
     dark_mode: 'ডার্ক মোড',
+    live_weather: 'লাইভ আবহাওয়া পরিস্থিতি',
+    forecast_7day: '৭-দিনের আবহাওয়ার পূর্বাভাস',
+    summary_7day: '৭-দিনের সারসংক্ষেপ',
+    regional_crops: 'আঞ্চলিক ফসল ও বীজ',
+    click_for_advisory: 'লাইভ কৃষি পরামর্শ এবং ভয়েস শুনতে ফসলে ক্লিক করুন',
     voice_assistant: 'কৃষি ভয়েস সহকারী',
     ask_question: 'প্রশ্ন জিজ্ঞাসা করুন বা বলুন (যেমন: আজ কি বৃষ্টি হবে?)...',
     listen_advisory: 'পরামর্শ শুনুন (ভয়েস)',
     stop_audio: 'ভয়েস বন্ধ করুন',
     spray_favourable: 'কীটনাশক স্প্রে করার জন্য অনুকূল',
     spray_unfavourable: 'স্প্রে করার জন্য প্রতিকূল',
+    select_location: 'আপনার গ্রাম পঞ্চায়েত নির্বাচন করুন',
+    select_district: 'জেলা নির্বাচন করুন',
+    select_block: 'ব্লক নির্বাচন করুন',
+    select_panchayat: 'গ্রাম পঞ্চায়েত নির্বাচন করুন',
+    auto_detect_gps: 'আমার অবস্থান সনাক্ত করুন (GPS)',
+    favourable_opportunities: 'আজ আপনার ফসলের জন্য অনুকূল সুযোগ',
+    recommended_harvesting: 'ফসল তোলা ও সংরক্ষণের জন্য সুপারিশকৃত ফসল',
+    critical_risks: 'আপনার ফসলের জন্য জরুরি আবহাওয়া সতর্কতা ও ঝুঁকি',
+    min_temp: 'সর্বনিম্ন',
+    max_temp: 'সর্বোচ্চ',
+    temp: 'তাপমাত্রা',
+    rain_prob: 'বৃষ্টির সম্ভাবনা',
+    precipitation_risk: 'বৃষ্টির ঝুঁকি',
+    apparent_temp: 'অনুভূত তাপমাত্রা',
+    wind: 'বাতাসের গতি',
+    humidity: 'আর্দ্রতা',
+    direction: 'বায়ু প্রবাহের দিক',
+    view_telemetry: 'টেলিমেট্রি বিবরণ দেখুন →',
+    close: 'বন্ধ করুন',
+    back_to_blocks: 'সমস্ত ব্লকে ফিরে যান',
+    today: 'আজ',
+    telemetry_details_title: 'গ্রাম পঞ্চায়েত কৃষি-আবহাওয়া টেলিমেট্রি ও পূর্বাভাস বিবরণ',
+    live_ingest: 'লাইভ উপগ্রহ ডেটা পর্যবেক্ষণ',
+    downscaled_advisory_desc: 'স্থানীয় পরামর্শের জন্য ক্ষুদ্র জলবায়ু পূর্বাভাস',
+    active_seeds: 'সক্রিয় ফসল',
+    village_label: 'গ্রাম / মৌজা:',
+    pesticide_spray_window: 'কীটনাশক স্প্রে করার আদর্শ সময়: সকাল ০৭:০০ থেকে ১০:০০',
+    solar_drying_window: 'শস্য শুকানো ও মাড়াইয়ের জন্য সূর্যালোকিত সময় অত্যন্ত উপযোগী',
+    low_humidity_benefit: 'কম আর্দ্রতা ফসলে ছত্রাকজনিত রোগের ঝুঁকি হ্রাস করে',
+    high_rain_risk_advice: 'বৃষ্টির কারণে সার ও কীটনাশক ধুয়ে যাওয়া এড়াতে আজ প্রয়োগ বন্ধ রাখুন',
+    drainage_advice: 'মূল পচন ও জলাবদ্ধতা রোধে জমিতে পানি নিষ্কাশন নালা পরিষ্কার রাখুন',
+    heat_alert_advice: 'মাটির আর্দ্রতা ধরে রাখতে ফসলের গোড়ায় খড় বা লতাপাতার মালচিং ব্যবহার করুন',
+
+    // GIS Command Center Keys
+    admin_gis_title: 'পশ্চিমবঙ্গ কৃষি-আবহাওয়া জিআইএস কমান্ড সেন্টার',
+    admin_gis_subtitle: 'স্তরভিত্তিক বিস্তারিত স্তর (LOD): নিচে জেলা ও ব্লক নির্বাচন করুন অথবা সরাসরি মানচিত্রে ক্লিক করে সংশ্লিষ্ট গ্রাম পঞ্চায়েতে জুম করুন।',
+    state_label: 'রাজ্য:',
+    state_wb: 'পশ্চিমবঙ্গ (১৯)',
+    all_districts_option: '-- সমস্ত জেলা (২২) --',
+    select_block_option: '-- ব্লক নির্বাচন করুন --',
+    choose_district_first: '-- প্রথমে জেলা নির্বাচন করুন --',
+    all_blocks_btn: 'সমস্ত ব্লক',
+    layer_refined_tmax: 'পরিশোধিত তাপমাত্রা (AI)',
+    layer_official_tmax: 'অফিসিয়াল NWP তাপমাত্রা',
+    layer_correction_tmax: 'অবশিষ্ট সংশোধন (ΔY)',
+    layer_reliability: 'নির্ভরযোগ্যতা ও মানক',
+    lod_level_1: 'স্তর ১: সিডি ব্লক (LOD 1)',
+    lod_level_1_desc: 'পশ্চিমবঙ্গের ৩৪৭টি সিডি ব্লক প্রদর্শিত হচ্ছে। উপরের ড্রপডাউন ব্যবহার করুন অথবা সরাসরি মানচিত্রে যেকোনো ব্লকে ক্লিক করে গ্রাম পঞ্চায়েতসমূহে জুম করুন।',
+    lod_level_2: 'স্তর ২: গ্রাম পঞ্চায়েত (LOD 2)',
+    lod_level_2_desc: 'ব্লকের অন্তর্গত গ্রাম পঞ্চায়েতসমূহ প্রদর্শিত হচ্ছে:',
+    inspector_placeholder_title: 'যেকোনো ব্লক বা গ্রাম পঞ্চায়েত নির্বাচন করুন',
+    inspector_placeholder_desc: 'শীর্ষ বারের জেলা ও ব্লক ড্রপডাউন ব্যবহার করুন, অথবা ব্লকের তথ্য ও পঞ্চায়েত জুমের জন্য মানচিত্রে যেকোনো ব্লকে সরাসরি ক্লিক করুন।',
+    cd_block_badge: 'কমিউনিটি ডেভেলপমেন্ট ব্লক (CD Block)',
+    gram_panchayat_badge: 'গ্রাম পঞ্চায়েত',
+    lgd_code_label: 'এলজিডি কোড (LGD):',
+    admin_metadata_title: 'প্রশাসনিক বিবরণ',
+    block_label: 'ব্লক:',
+    district_label: 'জেলা:',
+    pilot_state_label: 'পাইলট রাজ্য:',
+    area_label: 'আয়তন:',
+    srtm_terrain_title: 'ভূসংস্থান (SRTM) ও কৃষিবিজ্ঞান',
+    elevation_label: 'উচ্চতা:',
+    soil_profile_label: 'মাটির ধরণ:',
+    dominant_crops_label: 'প্রধান ফসল:',
+    two_stage_downscaling_title: 'দ্বি-স্তরীয় মাইক্রোক্লাইমেট ডাউনস্কেলিং',
+    official_nwp_label: 'অফিসিয়াল NWP:',
+    ai_refined_label: 'AI পরিশোধিত তাপমাত্রা:',
+    residual_dy_label: 'অবশিষ্ট সংশোধন (ΔY):',
+    zoom_panchayats_btn: 'সংশ্লিষ্ট গ্রাম পঞ্চায়েতে জুম করুন →',
+    view_telemetry_btn: 'সম্পূর্ণ টেলিমেট্রি বিবরণ দেখুন →',
+    legend_title: 'MoES / IMD ৩-রঙের প্রামাণ্য মানক',
+    legend_favourable: 'স্বাভাবিক / অনুকূল (< ৩০.৮°C)',
+    legend_watch: 'নজরদারি / সক্রিয় পরামর্শ (৩০.৮°C - ৩২.২°C)',
+    legend_alert: 'উচ্চ ঝুঁকির সতর্কতা (> ৩২.২°C)',
+    tooltip_click_zoom: '👉 গ্রাম পঞ্চায়েতে জুম করতে ক্লিক করুন',
+    tooltip_click_telemetry: '👉 আবহাওয়ার তথ্য দেখতে ক্লিক করুন',
+    btn_compare_data: 'লেয়ার ডেটা তুলনা',
+    btn_hide_data: 'ডেটা প্যানেল লুকান',
+    data_insights_title: 'প্রশাসনিক ডেটা টেলিমেট্রি ও তুলনামূলক বিশ্লেষণ',
+    data_insights_subtitle: 'অফিসিয়াল NWP পূর্বাভাস, AI পরিশোধিত তাপমাত্রা এবং ভূসংস্থান তথ্যের মধ্যে সরাসরি তুলনা',
+    stat_avg_refined: 'গড় AI তাপমাত্রা',
+    stat_avg_nwp: 'গড় অফিসিয়াল NWP',
+    stat_mean_residual: 'গড় সংশোধন (|ΔY|)',
+    stat_reliability_rate: 'উচ্চ নির্ভরযোগ্যতা হার',
+    search_units_placeholder: 'সিডি ব্লক বা গ্রাম পঞ্চায়েত খুঁজুন...',
+    table_unit_name: 'ইউনিট নাম',
+    table_district: 'জেলা',
+    table_official: 'অফিসিয়াল NWP',
+    table_refined: 'AI পরিশোধিত',
+    table_correction: 'সংশোধন (ΔY)',
+    table_gate: 'নিরাপত্তা গেট',
+    table_elevation: 'উচ্চতা',
+
+    // Crops
     rice: 'ধান (আমন ও বোরো)',
     groundnut: 'চীনাবাদাম',
     pumpkin: 'মিষ্টি কুমড়া',
@@ -115,11 +405,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'আলু',
     cashew: 'কাজুবাদাম',
     jute: 'পাট (সোনালী আঁশ)',
-    brinjal: 'বেগুন (মুক্তকেশী)',
+    brinjal: 'বেগুন (মুক্তকেশী)'
   },
+
   'pa-IN': {
     brand_title: 'ਧਾਰਾ (DHARA)',
     brand_subtitle: 'ਖੇਤੀਬਾੜੀ-ਮੌਸਮ ਪੂਰਵ-ਅਨੁਮਾਨ ਪਲੇਟਫਾਰਮ',
+    tab_farmer_home: 'ਕਿਸਾਨ ਹੋਮ',
+    tab_admin_gis: 'ਐਡਮਿਨ ਜੀਆਈਐਸ ਕਮਾਂਡ ਸੈਂਟਰ',
+    tab_explorer: 'ਪੰਚਾਇਤ ਐਕਸਪਲੋਰਰ',
+    tab_overview: 'ਸਿਸਟਮ ਓਵਰਵਿਊ',
+    tab_validation: 'ਮਾਡਲ ਵੈਲੀਡੇਸ਼ਨ',
     live_weather: 'ਲਾਈਵ ਮੌਸਮ ਦੀ ਸਥਿਤੀ',
     forecast_7day: '7-ਦਿਨਾਂ ਦਾ ਮੌਸਮ ਪੂਰਵ-ਅਨੁਮਾਨ',
     regional_crops: 'ਖੇਤਰੀ ਫਸਲਾਂ ਅਤੇ ਬੀਜ',
@@ -148,11 +444,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'ਆਲੂ',
     cashew: 'ਕਾਜੂ',
     jute: 'ਪਟਸਨ (ਜੂਟ)',
-    brinjal: 'ਬੈਂਗਣ',
+    brinjal: 'ਬੈਂਗਣ'
   },
+
   'as-IN': {
     brand_title: 'ধাৰা (DHARA)',
     brand_subtitle: 'কৃষি-বতৰ পূৰ্বাভাস প্লেটফৰ্ম',
+    tab_farmer_home: 'কৃষক গৃহ',
+    tab_admin_gis: 'এডমিন জিআইএছ কমাণ্ড চেন্টাৰ',
+    tab_explorer: 'পঞ্চায়ত এক্সপ্লৰাৰ',
+    tab_overview: 'ব্যৱস্থা আভাস',
+    tab_validation: 'মডেল পৰীক্ষণ',
     live_weather: 'লাইভ বতৰৰ স্থিতি',
     forecast_7day: '৭-দিনীয়া বতৰৰ পূৰ্বাভাস',
     regional_crops: 'আঞ্চলিক শস্য আৰু বীজ',
@@ -181,11 +483,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'আলু',
     cashew: 'কাজি বাদাম',
     jute: 'মৰাপাট',
-    brinjal: 'বেঙেনা',
+    brinjal: 'বেঙেনা'
   },
+
   'te-IN': {
     brand_title: 'ధార (DHARA)',
     brand_subtitle: 'వ్యవసాయ-వాతావరణ అంచనా ప్లాట్‌ఫారమ్',
+    tab_farmer_home: 'రైతు హోమ్',
+    tab_admin_gis: 'అడ్మిన్ GIS కమాండ్ సెంటర్',
+    tab_explorer: 'పంచాయతీ ఎక్స్‌ప్లోరర్',
+    tab_overview: 'వ్యవస్థ అవలోకనం',
+    tab_validation: 'మోడల్ ధృవీకరణ',
     live_weather: 'లైవ్ వాతావరణ సమాచారం',
     forecast_7day: '7-రోజుల వాతావరణ ముందస్తు అంచనా',
     regional_crops: 'ప్రాంతీయ పంటలు మరియు విత్తనాలు',
@@ -214,11 +522,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'బంగాళాదుంప',
     cashew: 'జీడిపప్పు',
     jute: 'జనపనార',
-    brinjal: 'వంకాయ',
+    brinjal: 'వంకాయ'
   },
+
   'or-IN': {
     brand_title: 'ଧାରା (DHARA)',
     brand_subtitle: 'କୃଷି-ପାଣିପାଗ ପୂର୍ବାନୁମାନ ପ୍ଲାଟଫର୍ମ',
+    tab_farmer_home: 'କୃଷକ ହୋମ୍',
+    tab_admin_gis: 'ଆଡମିନ୍ GIS କମାଣ୍ଡ ସେଣ୍ଟର',
+    tab_explorer: 'ପଞ୍ଚାୟତ ଏକ୍ସପ୍ଲୋରର',
+    tab_overview: 'ସିଷ୍ଟମ ସମୀକ୍ଷା',
+    tab_validation: 'ମଡେଲ ଯାଞ୍ଚ',
     live_weather: 'ଲାଇଭ୍ ପାଣିପାଗ ସ୍ଥିତି',
     forecast_7day: '୭-ଦିନର ପାଣିପାଗ ପୂର୍ବାନୁମାନ',
     regional_crops: 'ଆଞ୍ଚଳିକ ଫସଲ ଓ ବିହନ',
@@ -247,13 +561,16 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     potato: 'ଆଳୁ',
     cashew: 'କାଜୁ',
     jute: 'ଛଣପଟ (ଝୋଟ)',
-    brinjal: 'ବାଇଗଣ',
+    brinjal: 'ବାଇଗଣ'
   }
 };
 
-export function getTranslation(lang: SupportedLanguage, key: string): string {
+export function getTranslation(lang: SupportedLanguage, key: string, fallback?: string): string {
   const dict = TRANSLATIONS[lang] || TRANSLATIONS['en-IN'];
-  return dict[key] || TRANSLATIONS['en-IN'][key] || key;
+  if (dict && dict[key]) return dict[key];
+  if (TRANSLATIONS['en-IN'] && TRANSLATIONS['en-IN'][key]) return TRANSLATIONS['en-IN'][key];
+  if (fallback) return fallback;
+  return key;
 }
 
 export function speakText(text: string, lang: SupportedLanguage): void {
@@ -284,4 +601,256 @@ export function stopSpeaking(): void {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
+}
+
+// Helper translations for Crop Growth Stages
+export function translateCropGrowthStage(stage: string, lang: SupportedLanguage): string {
+  if (lang === 'hi-IN') {
+    const map: Record<string, string> = {
+      'Vegetative': 'वानस्पतिक वृद्धि',
+      'Tillering': 'कल्ले निकलना',
+      'Flowering': 'फूल आना',
+      'Grain Filling': 'दाने भरना',
+      'Maturity': 'परिपक्वता',
+      'Harvesting': 'कटाई',
+      'Sowing': 'बुवाई',
+      'Germination': 'अंकुरण'
+    };
+    return map[stage] || stage;
+  }
+  if (lang === 'bn-IN') {
+    const map: Record<string, string> = {
+      'Vegetative': 'অঙ্গজ বৃদ্ধি',
+      'Tillering': 'কুশি গজানো',
+      'Flowering': 'ফুল আসা',
+      'Grain Filling': 'দানা গঠন',
+      'Maturity': 'পরিপক্বতা',
+      'Harvesting': 'ফসল কাটা',
+      'Sowing': 'বপন',
+      'Germination': 'অঙ্কুরোদগম'
+    };
+    return map[stage] || stage;
+  }
+  return stage;
+}
+
+// Helper translations for Crop Seasons
+export function translateCropSeason(season: string, lang: SupportedLanguage): string {
+  if (lang === 'hi-IN') {
+    const map: Record<string, string> = {
+      'Kharif': 'खरीफ',
+      'Rabi': 'रबी',
+      'Zaid': 'जायद',
+      'Annual': 'वार्षिक',
+      'Perennial': 'बारहमासी'
+    };
+    return map[season] || season;
+  }
+  if (lang === 'bn-IN') {
+    const map: Record<string, string> = {
+      'Kharif': 'খরিফ',
+      'Rabi': 'রবি',
+      'Zaid': 'জায়েদ',
+      'Annual': 'বার্ষিক',
+      'Perennial': 'বারোমাসি'
+    };
+    return map[season] || season;
+  }
+  return season;
+}
+
+// Format weekday names with optional isToday flag
+export function formatDayName(dateStr: string, lang: SupportedLanguage, isToday?: boolean): string {
+  if (isToday) {
+    if (lang === 'hi-IN') return 'आज';
+    if (lang === 'bn-IN') return 'আজ';
+    return 'Today';
+  }
+  const date = new Date(dateStr);
+  const dayIndex = date.getDay();
+  if (lang === 'hi-IN') {
+    const hiDays = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+    return hiDays[dayIndex];
+  }
+  if (lang === 'bn-IN') {
+    const bnDays = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+    return bnDays[dayIndex];
+  }
+  const enDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  return enDays[dayIndex];
+}
+
+// Format short date
+export function formatDateShort(dateStr: string, lang: SupportedLanguage): string {
+  const date = new Date(dateStr);
+  const day = date.getDate();
+  const monthIndex = date.getMonth();
+  if (lang === 'hi-IN') {
+    const hiMonths = ['जन', 'फर', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अग', 'सित', 'अक्तू', 'नव', 'दिस'];
+    return `${day} ${hiMonths[monthIndex]}`;
+  }
+  if (lang === 'bn-IN') {
+    const bnMonths = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+    return `${day} ${bnMonths[monthIndex]}`;
+  }
+  const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${day} ${enMonths[monthIndex]}`;
+}
+
+// Translate weather conditions
+export function translateWeatherCondition(condition: string, lang: SupportedLanguage): string {
+  const norm = condition.toLowerCase().trim();
+  if (lang === 'hi-IN') {
+    if (norm.includes('rain') || norm.includes('shower')) return 'वर्षा / बारिश';
+    if (norm.includes('cloud') || norm.includes('overcast')) return 'बादल छाए रहेंगे';
+    if (norm.includes('clear') || norm.includes('sunny')) return 'साफ धूप';
+    if (norm.includes('thunder') || norm.includes('storm')) return 'तूफान व गर्जन';
+    if (norm.includes('fog') || norm.includes('mist') || norm.includes('haze')) return 'कोहरा / धुंध';
+    return 'सामान्य मौसम';
+  }
+  if (lang === 'bn-IN') {
+    if (norm.includes('rain') || norm.includes('shower')) return 'বৃষ্টি / বর্ষণ';
+    if (norm.includes('cloud') || norm.includes('overcast')) return 'মেঘলা আকাশ';
+    if (norm.includes('clear') || norm.includes('sunny')) return 'পরিষ্কার রোদ';
+    if (norm.includes('thunder') || norm.includes('storm')) return 'বজ্রঝড়';
+    if (norm.includes('fog') || norm.includes('mist') || norm.includes('haze')) return 'কুয়াশা';
+    return 'স্বাভাবিক আবহাওয়া';
+  }
+  return condition;
+}
+
+// Layer explanation meaning
+export function getLayerMeaning(layerId: string, lang: SupportedLanguage): {
+  title: string;
+  badge: string;
+  formula: string;
+  summary: string;
+  science: string;
+  benefit: string;
+} {
+  const isHindi = lang === 'hi-IN';
+  const isBengali = lang === 'bn-IN';
+
+  if (layerId === 'refined_tmax') {
+    if (isHindi) {
+      return {
+        title: 'परिशोधित अधिकतम तापमान (Refined Tmax AI)',
+        badge: 'अति-स्थानीय ग्राम पंचायत स्तर (LOD 2)',
+        formula: 'T_refined = T_official + ΔY_ML',
+        summary: 'प्रत्येक ग्राम पंचायत के वास्तविक सूक्ष्म जलवायु (Microclimate) के अनुसार AI द्वारा परिष्कृत अधिकतम तापमान।',
+        science: 'आधिकारिक 12 किमी मौसम पूर्वानुमान को नासा SRTM 90m ऊंचाई, ढलान, दिशा और इसरो भुवन भूमि उपयोग डेटा से जोड़कर निकाला जाता है।',
+        benefit: 'खेतों में फसलों को गर्मी के तनाव (Heat Stress) से बचाने हेतु स्थानीय स्तर पर सटीक तापमान दिखाता है।'
+      };
+    }
+    if (isBengali) {
+      return {
+        title: 'পরিশোধিত সর্বোচ্চ তাপমাত্রা (Refined Tmax AI)',
+        badge: 'স্থানীয় গ্রাম পঞ্চায়েত স্তর (LOD 2)',
+        formula: 'T_refined = T_official + ΔY_ML',
+        summary: 'প্রতিটি গ্রাম পঞ্চায়েতের বাস্তব ভূ-প্রকৃতির ওপর ভিত্তি করে কৃত্রিম বুদ্ধিমত্তা (AI) দ্বারা পরিশোধিত স্থানীয় তাপমাত্রা।',
+        science: 'সরকারী ১২ কিমি পূর্বাভাসকে নাসার এসআরটিএম ৯০ মি ভূসংস্থান ও ইসরো ভুবন উপগ্রহ তথ্যের সাহায্যে সূক্ষ্মভাবে সমন্বয় করা হয়েছে।',
+        benefit: 'আঞ্চলিক পূর্বাভাসে ধরা না পড়া স্থানীয় চরম তাপপ্রবাহ শনাক্ত করে ফসলের ক্ষতি প্রতিরোধ করে।'
+      };
+    }
+    return {
+      title: 'Refined Tmax (AI Downscaled)',
+      badge: 'Hyper-Local Gram Panchayat Level (LOD 2)',
+      formula: 'T_refined = T_official + ΔY_ML',
+      summary: 'High-resolution maximum temperature tailored to each specific Gram Panchayat microclimate.',
+      science: 'Couples coarse 12km NWP model output with 90m NASA SRTM elevation, slope, aspect, and ISRO Bhuvan land-use dynamics.',
+      benefit: 'Detects microclimate heat stress and valley cooling zones that regional models miss, protecting sensitive crop flowering.'
+    };
+  }
+
+  if (layerId === 'official_tmax') {
+    if (isHindi) {
+      return {
+        title: 'आधिकारिक NWP तापमान (Official NWP Tmax)',
+        badge: 'क्षेत्रीय आधारभूत मॉडल (12 किमी ग्रिड)',
+        formula: 'T_official (IMD / MoES Supercomputer)',
+        summary: 'मौसम विभाग (IMD/MoES) के राष्ट्रीय सुपरकंप्यूटर मॉडल द्वारा पूरे प्रखंड के लिए दिया गया मानक अधिकतम तापमान।',
+        science: 'यह मॉडल 12 किमी × 12 किमी के बड़े ग्रिड पर काम करता है और पूरे 200–300 वर्ग किमी क्षेत्र को एक समान मानता है।',
+        benefit: 'आधिकारिक सरकारी मानक आधार प्रदान करता है जिससे स्थानीय इलाके के अंतर की तुलना की जाती है।'
+      };
+    }
+    if (isBengali) {
+      return {
+        title: 'অফিসিয়াল NWP তাপমাত্রা (Official NWP Tmax)',
+        badge: 'আঞ্চলিক সাধারণ পূর্বাভাস (১২ কিমি গ্রিড)',
+        formula: 'T_official (IMD / MoES Supercomputer)',
+        summary: 'সরকারী আবহাওয়া দপ্তর (IMD/MoES) দ্বারা সমগ্র সিডি ব্লকের জন্য নির্ধারিত সাধারণ সর্বোচ্চ তাপমাত্রা।',
+        science: '১২ কিমি × ১২ কিমি গ্রিডে তৈরি, যা সমগ্র ২০০-৩০০ বর্গকিমি অঞ্চলকে সমতল ও অভিন্ন বিবেচনা করে।',
+        benefit: 'জাতীয় সরকারী মানক ভিত্তি প্রদান করে যার সঙ্গে স্থানীয় পার্থক্যের তুলনা করা হয়।'
+      };
+    }
+    return {
+      title: 'Official NWP Tmax (IMD / MoES)',
+      badge: 'Regional Baseline (12km Coarse Grid)',
+      formula: 'T_official (Numerical Weather Prediction)',
+      summary: 'Raw baseline maximum temperature from official government meteorological supercomputers.',
+      science: 'Operates on a 12 km × 12 km grid, treating the entire 200–300 km² CD Block as a single uniform value.',
+      benefit: 'Acts as the official national benchmark before local topographical physics and land cover are factored in.'
+    };
+  }
+
+  if (layerId === 'correction_tmax') {
+    if (isHindi) {
+      return {
+        title: 'अवशिष्ट तापमान सुधार (Residual Correction ΔY)',
+        badge: 'सूक्ष्म जलवायु अंतर (°C)',
+        formula: 'ΔY = T_refined - T_official',
+        summary: 'स्थानीय स्थलाकृति और नदी-घाटियों के कारण आधिकारिक तापमान में AI द्वारा जोड़ा या घटाया गया सटीक अंतर (°C)।',
+        science: 'ऋणात्मक मान (-) ठंडी घाटियों, जलाशयों व हरियाली को दर्शाते हैं। धनात्मक मान (+) सूखी मिट्टी व गर्मी सोखने वाले क्षेत्रों को दर्शाते हैं।',
+        benefit: 'कृषि वैज्ञानिकों को स्पष्ट दिखाता है कि स्थानीय धरातल सरकारी पूर्वानुमान से कितना अलग व्यवहार कर रहा है।'
+      };
+    }
+    if (isBengali) {
+      return {
+        title: 'অবশিষ্ট সংশোধন (Residual Correction ΔY)',
+        badge: 'স্থানীয় সংশোধন (°C)',
+        formula: 'ΔY = T_refined - T_official',
+        summary: 'স্থানীয় ভূসংস্থান ও নদী অববাহিকার প্রভাবে সরকারী তাপমাত্রার ওপর AI কর্তৃক যুক্ত বা বিযুক্ত সঠিক ব্যবধান (°C)।',
+        science: 'ঋণাত্মক (-) মান ছায়াচ্ছন্ন উপত্যকা ও আর্দ্রতা প্রকাশ করে; ধনাত্মক (+) মান শুষ্ক জমি ও তাপ শোষণ প্রকাশ করে।',
+        benefit: 'কৃষি বিশেষজ্ঞদের পরিষ্কার দেখায় স্থানীয় ভৌগোলিক বাস্তবতার কারণে আঞ্চলিক মডেল কতখানি পরিবর্তিত হয়।'
+      };
+    }
+    return {
+      title: 'Residual Correction (ΔY)',
+      badge: 'Microclimate Offset (°C)',
+      formula: 'ΔY = T_refined - T_official',
+      summary: 'The exact temperature adjustment (°C) calculated by the AI to account for real local topography.',
+      science: 'Negative values (-) indicate valley cooling, water proximity, or altitude. Positive values (+) indicate dry soil or heat retention.',
+      benefit: 'Empowers agronomists to audit the exact magnitude and physical cause of local weather divergence.'
+    };
+  }
+
+  // default: reliability
+  if (isHindi) {
+    return {
+      title: 'विश्वसनीयता एवं सुरक्षा गेट्स (Reliability & Gates)',
+      badge: 'AI गुणवत्ता नियंत्रण एवं सुरक्षा मानक',
+      formula: 'यदि अनिश्चितता अधिक → आधिकारिक NWP लागू',
+      summary: 'स्वचालित सुरक्षा गेट जो यह सुनिश्चित करता है कि AI का अनुमान पूरी तरह विश्वसनीय और जाँचा हुआ हो।',
+      science: 'हरा (HIGH): उच्च विश्वास। पीला (MEDIUM): मध्यम। लाल (LOW): अनिश्चितता अधिक होने पर AI को रोककर आधिकारिक पूर्वानुमान लागू।',
+      benefit: 'किसानों की फसल सुरक्षा सुनिश्चित करता है ताकि किसी भी परिस्थिति में गलत या बिना जाँचा AI डेटा प्रसारित न हो।'
+    };
+  }
+  if (isBengali) {
+    return {
+      title: 'নির্ভরযোগ্যতা ও সুরক্ষা গেটস (Reliability & Gates)',
+      badge: 'গুণমান নিয়ন্ত্রণ ও নিরাপত্তা মানদণ্ড',
+      formula: 'অনিশ্চয়তা বেশি হলে → অফিসিয়াল NWP বাধ্যতামূলক',
+      summary: 'স্বয়ংক্রিয় নিরাপত্তা গেট যা নিশ্চিত করে যে AI এর পূর্বাভাস নির্ভরযোগ্য ও যাচাইকৃত।',
+      science: 'সবুজ (HIGH): উচ্চ নির্ভরযোগ্যতা। হলুদ (MEDIUM): মাঝারি। লাল (LOW): অনিশ্চয়তা বেশি, অফিসিয়াল পূর্বাভাস প্রযোজ্য।',
+      benefit: 'কৃষকদের নিরাপত্তা রক্ষা করে যাতে যাচাইহীন বা ভুল AI পরামর্শের কারণে ফসলের ক্ষতি না হয়।'
+    };
+  }
+  return {
+    title: 'Reliability & Safety Gates',
+    badge: 'Conservative Quality Control Guardrails',
+    formula: 'if (skill > 0 && uncertainty_low) → Refined else → Official',
+    summary: 'Automated safety gate that audits ML confidence before serving advisories to farmers.',
+    science: 'GREEN (HIGH): High confidence verified. YELLOW (MEDIUM): Moderate variance. RED (LOW): Gate tripped, official forecast enforced.',
+    benefit: 'Guarantees agronomic safety by preventing hallucinated or unverified machine learning predictions from reaching fields.'
+  };
 }

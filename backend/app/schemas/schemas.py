@@ -106,13 +106,16 @@ class AdvisoryItemSchema(BaseModel):
     activity: str
     weather_parameter: str
     current_forecast_value: float
-    threshold_condition: str
+    threshold_condition: Optional[str] = ""
     risk_level: str
     condition_description: str
     recommended_action: str
-    scientific_source: str
-    source_url: str
-    status: str
+    scientific_source: Optional[str] = ""
+    source_url: Optional[str] = ""
+    status: str = "ACTIVE"
+    source: Optional[str] = None
+    operator: Optional[str] = None
+    threshold: Optional[float] = None
 
 class AdvisoryResponse(BaseModel):
     lgd_code: str

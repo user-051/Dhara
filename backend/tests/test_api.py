@@ -16,7 +16,7 @@ def test_health():
     data = res.json()
     assert data["status"] == "HEALTHY"
     assert data["allow_dummy_data"] is False
-    assert "Goa" in data["pilot_region"]
+    assert "West Bengal" in data["pilot_region"]
 
 def test_datasets_status():
     res = client.get("/datasets/status")
@@ -25,6 +25,14 @@ def test_datasets_status():
     assert "datasets" in data
     assert len(data["datasets"]) >= 5
 
+def _get_sample_panchayat_lgd() -> str:
+    states = client.get("/states").json()
+    state_id = states[0]["id"]
+    districts = client.get(f"/districts/{state_id}").json()
+    blocks = client.get(f"/blocks/{districts[0]['id']}").json()
+    panchayats = client.get(f"/panchayats/{blocks[0]['lgd_code']}").json()
+    return panchayats[0]["lgd_code"]
+
 def test_administrative_hierarchy():
     # 1. States
     res = client.get("/states")
@@ -32,32 +40,30 @@ def test_administrative_hierarchy():
     states = res.json()
     assert len(states) == 1
     state_id = states[0]["id"]
-    assert states[0]["name"] == "Goa"
+    assert states[0]["name"] == "West Bengal"
     
     # 2. Districts
     res = client.get(f"/districts/{state_id}")
     assert res.status_code == 200
     districts = res.json()
-    assert len(districts) == 2
+    assert len(districts) >= 1
     
     # 3. Blocks
     res = client.get(f"/blocks/{districts[0]['id']}")
     assert res.status_code == 200
     blocks = res.json()
-    assert len(blocks) >= 5
+    assert len(blocks) >= 1
     
-    # 4. Panchayats in Pernem
+    # 4. Panchayats
     res = client.get(f"/panchayats/{blocks[0]['lgd_code']}")
     assert res.status_code == 200
     panchayats = res.json()
     assert len(panchayats) > 0
     sample_gp = panchayats[0]
-    assert "GP-30-" in sample_gp["lgd_code"]
+    assert "GP-19-" in sample_gp["lgd_code"]
 
 def test_forecast_and_comparison():
-    # Get a real Panchayat
-    panchayats_res = client.get("/panchayats/5609")
-    lgd_code = panchayats_res.json()[0]["lgd_code"]
+    lgd_code = _get_sample_panchayat_lgd()
     
     # Comparison
     res = client.get(f"/forecast/{lgd_code}/comparison")
@@ -79,8 +85,7 @@ def test_model_metrics():
     assert data["rainfall"]["status"] == "REJECTED"
 
 def test_shap_explanations():
-    panchayats_res = client.get("/panchayats/5609")
-    lgd_code = panchayats_res.json()[0]["lgd_code"]
+    lgd_code = _get_sample_panchayat_lgd()
     
     res = client.get(f"/model/explanations/{lgd_code}?variable=temperature_max")
     assert res.status_code == 200
@@ -90,8 +95,7 @@ def test_shap_explanations():
     assert len(data["thematic_attributions"]) >= 4
 
 def test_advisory_and_windows():
-    panchayats_res = client.get("/panchayats/5609")
-    lgd_code = panchayats_res.json()[0]["lgd_code"]
+    lgd_code = _get_sample_panchayat_lgd()
     
     res = client.get(f"/advisory/{lgd_code}")
     assert res.status_code == 200

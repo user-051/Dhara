@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Thermometer, Droplet, Wind, Sprout,
-  Sun, CloudRain, CloudSun, CheckCircle2, ShieldAlert, Calendar, AlertTriangle, Flame
+  Sun, CloudRain, CloudSun, CheckCircle2, ShieldAlert, Calendar, AlertTriangle, Flame,
+  MapPin, Navigation, Compass, ChevronDown, Loader2
 } from 'lucide-react';
 import { PanchayatItem } from '../types';
-import { SupportedLanguage, getTranslation } from '../utils/i18n';
-import { LiveWeatherResponse, DailyForecastItem } from '../api/openMeteo';
+import { SupportedLanguage, getTranslation, formatDayName, formatDateShort, translateWeatherCondition } from '../utils/i18n';
+import { LiveWeatherResponse, DailyForecastItem, getUserCoordinates } from '../api/openMeteo';
+import { fetchAllPanchayatsList } from '../api/client';
 import { CropSidebar, RegionalCropItem } from './CropSidebar';
 import { CropAdvisoryModal } from './CropAdvisoryModal';
 
@@ -27,12 +29,97 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
   // Crop Advisory Modal State
   const [selectedCrop, setSelectedCrop] = useState<RegionalCropItem | null>(null);
 
-  // Selected Day Index for the 7-day selector [S] [M] [T] [W] [T] [F] [S] (0 = Today)
+  // Selected Day Index for the 7-day selector [0 = Today]
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0);
+
+  // Cascading Location Selector States
+  const [allPanchayats, setAllPanchayats] = useState<PanchayatItem[]>([]);
+  const [selectedDistrict, setSelectedDistrict] = useState<string>('');
+  const [selectedBlock, setSelectedBlock] = useState<string>('');
+  const [selectedPanchayatCode, setSelectedPanchayatCode] = useState<string>('');
+  const [isLocating, setIsLocating] = useState<boolean>(false);
 
   const curr = liveWeather?.current;
   const forecast7Day: DailyForecastItem[] = liveWeather?.forecast7Day || [];
   const activeDay = forecast7Day[selectedDayIdx] || forecast7Day[0];
+
+  // Load all 1,650 West Bengal Gram Panchayats on mount
+  useEffect(() => {
+    fetchAllPanchayatsList().then(list => {
+      setAllPanchayats(list);
+    }).catch(err => console.error('Failed to load panchayats for cascading dropdown:', err));
+  }, []);
+
+  // Synchronize dropdown state with currently selected panchayat
+  useEffect(() => {
+    if (selectedPanchayat) {
+      if (selectedPanchayat.district_name) setSelectedDistrict(selectedPanchayat.district_name);
+      if (selectedPanchayat.block_name) setSelectedBlock(selectedPanchayat.block_name);
+      if (selectedPanchayat.lgd_code) setSelectedPanchayatCode(selectedPanchayat.lgd_code);
+    }
+  }, [selectedPanchayat]);
+
+  // Extract unique sorted list of districts
+  const districtsList = useMemo(() => {
+    const dSet = new Set<string>();
+    allPanchayats.forEach(p => {
+      if (p.district_name) dSet.add(p.district_name);
+    });
+    return Array.from(dSet).sort();
+  }, [allPanchayats]);
+
+  // Filter blocks based on selectedDistrict
+  const filteredBlocks = useMemo(() => {
+    if (!selectedDistrict) return [];
+    const bSet = new Set<string>();
+    allPanchayats.forEach(p => {
+      if (p.district_name === selectedDistrict && p.block_name) {
+        bSet.add(p.block_name);
+      }
+    });
+    return Array.from(bSet).sort();
+  }, [allPanchayats, selectedDistrict]);
+
+  // Filter panchayats based on selectedBlock
+  const filteredPanchayats = useMemo(() => {
+    if (!selectedBlock) return [];
+    return allPanchayats
+      .filter(p => p.block_name === selectedBlock)
+      .sort((a, b) => (a.name || a.panchayat_name || '').localeCompare(b.name || b.panchayat_name || ''));
+  }, [allPanchayats, selectedBlock]);
+
+  const handleDistrictChange = (district: string) => {
+    setSelectedDistrict(district);
+    setSelectedBlock('');
+    setSelectedPanchayatCode('');
+  };
+
+  const handleBlockChange = (block: string) => {
+    setSelectedBlock(block);
+    setSelectedPanchayatCode('');
+  };
+
+  const handlePanchayatChange = (code: string) => {
+    setSelectedPanchayatCode(code);
+    const found = allPanchayats.find(p => p.lgd_code === code);
+    if (found) {
+      onSelectPanchayat(found);
+    }
+  };
+
+  const handleGpsLocate = async () => {
+    setIsLocating(true);
+    try {
+      const { detectedPanchayat } = await getUserCoordinates();
+      if (detectedPanchayat) {
+        onSelectPanchayat(detectedPanchayat);
+      }
+    } catch (e) {
+      console.warn('GPS location detection failed:', e);
+    } finally {
+      setIsLocating(false);
+    }
+  };
 
   // Helper to render appropriate weather condition icon
   const getWeatherIcon = (code: number, rainProb: number) => {
@@ -42,14 +129,90 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
     return <Sun className="w-4 h-4 text-amber-400 shrink-0" />;
   };
 
-  // Dynamic 3-bullet advice addressing the farmer directly in 2nd person ("You", "Your fields", "Your crops")
-  const getDaySummaryDetails = (item?: DailyForecastItem) => {
+  // Dynamic 3-bullet advice addressing the farmer directly in 2nd person in the selected language
+  const getDaySummaryDetails = (item?: DailyForecastItem, lang: SupportedLanguage = 'en-IN') => {
     const rainProb = item?.rainProb ?? 15;
     const precipMm = item?.precipitationSum ?? 0;
     const tMax = item?.tempMax ?? 31;
     const isRainy = rainProb >= 40 || precipMm >= 1.5;
 
-    // 1. Favourable conditions for YOU
+    if (lang === 'hi-IN') {
+      const favourablePoints = isRainy ? [
+        'आज वर्षा से मिट्टी में नमी का प्राकृतिक पुनर्भरण हो रहा है जो मूंगफली और कंद फसलों के लिए उत्तम है।',
+        'प्राकृतिक वर्षा के कारण आज सिंचाई के लिए पंपिंग और डीजल के खर्च में आपकी सीधी बचत होगी।',
+        'शाम का ठंडा तापमान आपकी फसलों को गर्मी के तनाव से राहत प्रदान करेगा।'
+      ] : [
+        'आज सुबह कीटनाशक एवं फफूंदनाशक का सुरक्षित छिड़काव समय उपलब्ध है (सुबह 07:00 से 10:00 बजे तक)।',
+        'धूप के खुले घंटे अनाज सुखाने, गहाई और बीज भंडारण के लिए सर्वोत्तम स्थिति प्रदान करते हैं।',
+        'कम आर्द्रता के कारण आपके खेतों में फफूंद एवं पाउडरी मिल्ड्यू रोग का जोखिम काफी कम रहेगा।'
+      ];
+
+      const harvestingPoints = isRainy ? [
+        'तेज बारिश शुरू होने से पहले अपनी पकी धान (चावल) और मक्के की फसल की कटाई तेजी से पूरी करें।',
+        'भारी बारिश के दौरान टमाटर और कोमल सब्जियों की तुड़ाई रोकें ताकि फसलों को नुकसान न पहुंचे।',
+        'खेत से काटी गई मूंगफली और गेहूं की बोरियों को तुरंत सुरक्षित व सूखे गोदाम में ले जाएं।'
+      ] : [
+        'धान, मक्का और मौसमी सब्जियों की कटाई के लिए आज का दिन अत्यंत अनुकूल है।',
+        'मूंगफली की फली तुड़ाई और गेहूं की गहाई के लिए खेत का सूखा वातावरण उपयुक्त है।',
+        'सामान्य फसल प्रबंधन और खेत की देखभाल का नियमित कार्य आज जारी रख सकते हैं।'
+      ];
+
+      const riskPoints = isRainy ? [
+        `उच्च वर्षा जोखिम (${rainProb}%, ${precipMm} मिमी): खाद या यूरिया का छिड़काव आज टालें ताकि दवा पानी में बह न जाए।`,
+        'खेत की जल निकासी नालियों को तुरंत साफ रखें ताकि खड़े पानी से फसलों की जड़ें न सड़ें।',
+        'अधिक नमी के कारण फसल पर तना छेदक कीट और माहू (Aphids) के प्रकोप की जांच करें।'
+      ] : tMax >= 33 ? [
+        `गर्मी की चेतावनी (${tMax}°C): सूक्ष्म सिंचाई (ड्रिप) सुबह जल्दी या शाम के समय ही करें।`,
+        'सब्जियों की जड़ों के चारों ओर नमी बनाए रखने के लिए गीली घास (मल्चिंग) का उपयोग करें।',
+        'दोपहर 12 से 3 बजे की तेज धूप में अपने मवेशियों को छायादार स्थान और पर्याप्त पीने का पानी दें।'
+      ] : [
+        'सामान्य मौसम: सप्ताह भर खेत में मिट्टी की नमी की नियमित जांच करते रहें।',
+        'कीटों के शुरुआती लक्षणों को पहचानने के लिए खेतों का नियमित निरीक्षण करें।',
+        'अपनी नियमित कृषि योजना के अनुसार खाद और पोषक तत्वों का संतुलित प्रयोग जारी रखें।'
+      ];
+
+      return { favourablePoints, harvestingPoints, riskPoints };
+    }
+
+    if (lang === 'bn-IN') {
+      const favourablePoints = isRainy ? [
+        'প্রাকৃতিক বৃষ্টির ফলে আপনার জমিতে মাটির আর্দ্রতা বৃদ্ধি পাচ্ছে, যা মূল জাতীয় ফসল ও চীনাবাদামের জন্য অনুকূল।',
+        'আজ প্রাকৃতিক সেচের ফলে আপনার ডিজেল ও পাম্পিং খরচ অনেকটাই সাশ্রয় হবে।',
+        'সন্ধ্যার মনোরম আবহাওয়া আপনার ফসলের জন্য তাপজনিত চাপ কমিয়ে স্বস্তি দেবে।'
+      ] : [
+        'আজ সকালে কীটনাশক এবং ছত্রাকনাশক স্প্রে করার নিরাপদ সময় (সকাল ০৭:০০ থেকে ১০:০০ পর্যন্ত)।',
+        'উজ্জ্বল রৌদ্রোজ্জ্বল আবহাওয়া ধান ও খাদ্যশস্য শুকানো এবং মাড়াইয়ের জন্য অত্যন্ত উপযোগী।',
+        'কম আর্দ্রতার কারণে আপনার ফসলে ছত্রাকজনিত রোগের ঝুঁকি অনেক কম থাকবে।'
+      ];
+
+      const harvestingPoints = isRainy ? [
+        'ভারী বৃষ্টি শুরু হওয়ার আগেই পাকা আমন/বোরো ধান এবং ভুট্টা দ্রুত কেটে ফেলুন।',
+        'ভারী বৃষ্টির সময় টমেটো ও শাকসবজি তোলা স্থগিত রাখুন যাতে পণ্যের ক্ষতি না হয়।',
+        'তোলা চীনাবাদাম ও গমের দানা অবিলম্বে শুকনো ছাউনি বা গুদামে স্থানান্তর করুন।'
+      ] : [
+        'ধান, ভুট্টা এবং শাকসবজি সংগ্রহের জন্য আজকের দিনটি দারুণ অনুকূল।',
+        'চীনাবাদাম তোলা এবং খাদ্যশস্যের মাঠপর্যায়ে প্রক্রিয়াকরণের জন্য নিরাপদ পরিবেশ।',
+        'আপনার দৈনন্দিন শস্য ব্যবস্থাপনা ও মাঠের যত্ন স্বাভাবিক গতিতে চালিয়ে যেতে পারেন।'
+      ];
+
+      const riskPoints = isRainy ? [
+        `বৃষ্টির সতর্কতা (${rainProb}%, ${precipMm} মিমি): রাসায়নিক সার প্রয়োগ আজ বন্ধ রাখুন যাতে তা ধুয়ে না যায়।`,
+        'জমিতে জল জমে শিকড় পচা রোধ করতে নিকাশী নালাগুলো অবিলম্বে পরিষ্কার করুন।',
+        'আর্দ্রতার কারণে ফসলে মাজরা পোকা ও জাব পোকার আক্রমণ নিয়মিত পর্যবেক্ষণ করুন।'
+      ] : tMax >= 33 ? [
+        `উচ্চ তাপমাত্রার সতর্কতা (${tMax}°C): ভোরবেলা বা বিকেলে ফসলে হালকা সেচ দিন।`,
+        'মাটির আর্দ্রতা ধরে রাখতে ফসলের গোড়ায় জৈব মালচিং ব্যবহার করুন।',
+        'দুপুরের কড়া রোদে (১২টা-৩টে) গবাদি পশুর জন্য পর্যাপ্ত ছায়া ও পানীয় জলের ব্যবস্থা করুন।'
+      ] : [
+        'স্বাভাবিক কৃষি ঝুঁকি: পুরো সপ্তাহ ধরে জমিতে আর্দ্রতার স্তর পর্যবেক্ষণ করুন।',
+        'পোকার প্রাথমিক লক্ষণ শনাক্ত করতে মাঠ পরিদর্শন অব্যাহত রাখুন।',
+        'নির্ধারিত সময়সূচী অনুযায়ী সুষম সার ও পুষ্টি উপাদান প্রয়োগ করুন।'
+      ];
+
+      return { favourablePoints, harvestingPoints, riskPoints };
+    }
+
+    // Default English
     const favourablePoints = isRainy ? [
       'Your soil moisture replenishment is optimal for root crops and groundnut pegging today.',
       'You can save on diesel and electricity pumping costs as natural rainfall covers field irrigation.',
@@ -60,7 +223,6 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
       'Low humidity levels reduce immediate fungal and mildew disease pressure across your fields.'
     ];
 
-    // 2. Recommended crops for YOUR harvesting & management
     const harvestingPoints = isRainy ? [
       'You should accelerate harvesting your mature Paddy (Rice) and Maize before heavy rainfall begins.',
       'Postpone picking your Tomatoes and tender vegetables during heavy shower spells to avoid crop damage.',
@@ -71,7 +233,6 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
       'You can maintain your normal crop harvesting and field maintenance schedule throughout the day.'
     ];
 
-    // 3. Critical risks & preventative actions YOU should take
     const riskPoints = isRainy ? [
       `High Rain Risk (${rainProb}%, ${precipMm} mm): Delay your fertilizer top-dressing today to prevent chemical wash-off.`,
       'Clear your field drainage channels now to prevent waterlogging and root rot in standing crops.',
@@ -89,11 +250,116 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
     return { favourablePoints, harvestingPoints, riskPoints };
   };
 
-  const activeSummary = getDaySummaryDetails(activeDay);
+  const activeSummary = getDaySummaryDetails(activeDay, language);
 
   return (
     <div className={`w-full flex flex-col gap-4 font-sans ${theme === 'light' ? 'text-slate-800' : 'text-slate-100'}`}>
       
+      {/* ================= TOP LOCATION SELECTOR RIBBON ================= */}
+      <div className={`w-full rounded-2xl p-4 border shadow-xl backdrop-blur-xl transition-all ${
+        theme === 'light'
+          ? 'bg-white/95 border-slate-200 shadow-slate-200/50'
+          : 'bg-slate-900/95 border-slate-800 shadow-black/50'
+      }`}>
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          
+          {/* Current Location Badge */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <MapPin className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                {getTranslation(language, 'select_location')}
+              </div>
+              <div className={`text-base font-extrabold line-clamp-1 ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
+                {selectedPanchayat ? `${selectedPanchayat.name || selectedPanchayat.panchayat_name} GP` : (curr?.locationName || 'West Bengal Gram Panchayat')}
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                {selectedPanchayat?.block_name
+                  ? `Block: ${selectedPanchayat.block_name} • District: ${selectedPanchayat.district_name}`
+                  : 'Select your administrative jurisdiction below'}
+              </div>
+            </div>
+          </div>
+
+          {/* Cascading Dropdowns: [District] -> [Block] -> [Gram Panchayat] + GPS Button */}
+          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+            {/* 1. District Dropdown */}
+            <div className="flex-1 sm:flex-initial min-w-[150px]">
+              <select
+                value={selectedDistrict}
+                onChange={(e) => handleDistrictChange(e.target.value)}
+                className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors ${
+                  theme === 'light'
+                    ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                    : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
+                }`}
+              >
+                <option value="">-- {getTranslation(language, 'select_district')} --</option>
+                {districtsList.map(d => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 2. Block Dropdown */}
+            <div className="flex-1 sm:flex-initial min-w-[150px]">
+              <select
+                value={selectedBlock}
+                onChange={(e) => handleBlockChange(e.target.value)}
+                disabled={!selectedDistrict}
+                className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                  theme === 'light'
+                    ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                    : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
+                }`}
+              >
+                <option value="">-- {getTranslation(language, 'select_block')} --</option>
+                {filteredBlocks.map(b => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 3. Gram Panchayat Dropdown */}
+            <div className="flex-1 sm:flex-initial min-w-[180px]">
+              <select
+                value={selectedPanchayatCode}
+                onChange={(e) => handlePanchayatChange(e.target.value)}
+                disabled={!selectedBlock}
+                className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                  theme === 'light'
+                    ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                    : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
+                }`}
+              >
+                <option value="">-- {getTranslation(language, 'select_panchayat')} --</option>
+                {filteredPanchayats.map(p => (
+                  <option key={p.lgd_code} value={p.lgd_code}>{p.name || p.panchayat_name}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 4. GPS Auto-Detect Button */}
+            <button
+              onClick={handleGpsLocate}
+              disabled={isLocating}
+              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              title="Detect your exact location and snap to nearest West Bengal Gram Panchayat"
+            >
+              {isLocating ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Navigation className="w-3.5 h-3.5" />
+              )}
+              <span>{isLocating ? 'Detecting...' : getTranslation(language, 'auto_detect_gps')}</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
       {/* TWO-COLUMN LAYOUT: Left Column (Crop Sidebar) & Center/Main Column */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
         
@@ -106,6 +372,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               language={language}
               selectedCropId={selectedCrop?.id}
               onSelectCrop={(crop) => setSelectedCrop(crop)}
+              theme={theme}
             />
           </div>
         </div>
@@ -125,14 +392,14 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className={`text-xl font-extrabold tracking-tight ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
-                    {curr?.locationName || 'Live Gram Panchayat Telemetry'}
+                    {curr?.locationName || (selectedPanchayat ? `${selectedPanchayat.name || selectedPanchayat.panchayat_name} GP` : 'Live Gram Panchayat Telemetry')}
                   </h2>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                    Live Open-Meteo Ingest
+                    {getTranslation(language, 'live_ingest')}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Microclimate weather downscaled for local agromet advisory
+                  {getTranslation(language, 'downscaled_advisory_desc')}
                 </p>
               </div>
 
@@ -152,7 +419,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               <div className={`p-3.5 rounded-xl border transition-colors ${
                 theme === 'light' ? 'bg-white border-slate-200/80 shadow-sm' : 'bg-slate-950/80 border-slate-800'
               }`}>
-                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1 font-semibold">
                   <span>{getTranslation(language, 'temp')}</span>
                   <Thermometer className="w-4 h-4 text-emerald-500" />
                 </div>
@@ -160,63 +427,65 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                   {curr?.temperature ?? 29}°C
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1">
-                  Min: {curr?.tempMin ?? 23}°C • Max: {curr?.tempMax ?? 32}°C
+                  {getTranslation(language, 'min_temp')}: {curr?.tempMin ?? 23}°C • {getTranslation(language, 'max_temp')}: {curr?.tempMax ?? 32}°C
                 </div>
               </div>
 
               <div className={`p-3.5 rounded-xl border transition-colors ${
                 theme === 'light' ? 'bg-white border-slate-200/80 shadow-sm' : 'bg-slate-950/80 border-slate-800'
               }`}>
-                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1 font-semibold">
                   <span>{getTranslation(language, 'rain_prob')}</span>
                   <CloudRain className="w-4 h-4 text-sky-500" />
                 </div>
                 <div className="text-2xl font-black text-sky-500 font-mono">{curr?.rainProbability ?? 15}%</div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1">
-                  Precipitation Risk
+                  {getTranslation(language, 'precipitation_risk')}
                 </div>
               </div>
 
               <div className={`p-3.5 rounded-xl border transition-colors ${
                 theme === 'light' ? 'bg-white border-slate-200/80 shadow-sm' : 'bg-slate-950/80 border-slate-800'
               }`}>
-                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1 font-semibold">
                   <span>{getTranslation(language, 'wind')}</span>
                   <Wind className="w-4 h-4 text-teal-500" />
                 </div>
                 <div className="text-2xl font-black text-teal-500 font-mono">{curr?.windSpeed ?? 11} <span className="text-xs">km/h</span></div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1">
-                  Direction: {curr?.windDirection ?? 180}°
+                  {getTranslation(language, 'direction')}: {curr?.windDirection ?? 180}°
                 </div>
               </div>
 
               <div className={`p-3.5 rounded-xl border transition-colors ${
                 theme === 'light' ? 'bg-white border-slate-200/80 shadow-sm' : 'bg-slate-950/80 border-slate-800'
               }`}>
-                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1 font-semibold">
                   <span>{getTranslation(language, 'humidity')}</span>
                   <Droplet className="w-4 h-4 text-emerald-500" />
                 </div>
                 <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{curr?.humidity ?? 78}%</div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1">
-                  Apparent: {curr?.apparentTemp ?? 31}°C
+                  {getTranslation(language, 'apparent_temp')}: {curr?.apparentTemp ?? 31}°C
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ================= 7-DAY SUMMARY SECTION WITH LARGER WEEKDAY CARDS WITH INDIVIDUAL HEAT & RAIN ================= */}
+          {/* ================= 7-DAY SUMMARY SECTION WITH LARGER WEEKDAY CARDS ================= */}
           <div className={`rounded-2xl p-5 border shadow-xl backdrop-blur-xl ${
             theme === 'light' ? 'bg-white/95 border-slate-200 shadow-slate-200/50' : 'bg-slate-900/95 border-slate-800 shadow-black/50'
           }`}>
             
-            {/* 1. TOP ROW: LARGER 7 WEEKDAY CARDS EACH DISPLAYING THEIR OWN HEAT & PRECIPITATION VALUES */}
+            {/* 1. TOP ROW: 7 WEEKDAY CARDS */}
             <div className="mb-5 pb-4 border-b border-slate-200/60 dark:border-slate-800/80">
               
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
                 {forecast7Day.map((item, idx) => {
                   const isSelected = selectedDayIdx === idx;
-                  const displayDayName = item.dayName.startsWith('Today') ? item.dayName.replace('Today (', '').replace(')', '') : item.dayName;
+                  const displayDayName = formatDayName(item.date, language, idx === 0);
+                  const displayDateFormatted = formatDateShort(item.date, language);
+
                   return (
                     <button
                       key={idx}
@@ -225,14 +494,14 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                         isSelected
                           ? 'bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-600/30 ring-2 ring-emerald-400/50 scale-105 z-10'
                           : theme === 'light'
-                          ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
+                          ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-900'
                           : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
                       }`}
                     >
-                      {/* Full Day Name & Date Header */}
+                      {/* Day Name & Date */}
                       <div className="flex flex-col items-center">
                         <span className="text-xs font-black uppercase tracking-tight line-clamp-1">{displayDayName}</span>
-                        <span className="text-[10px] font-mono opacity-80 font-medium">{item.dateFormatted}</span>
+                        <span className="text-[10px] font-mono opacity-80 font-medium">{displayDateFormatted}</span>
                       </div>
 
                       {/* Weather Icon */}
@@ -249,7 +518,9 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                       <div className={`text-[10px] font-mono mt-1 px-1.5 py-0.5 rounded-lg w-full ${
                         isSelected
                           ? 'bg-emerald-700/60 text-white'
-                          : 'bg-slate-800/80 text-sky-400 dark:bg-slate-900'
+                          : theme === 'light'
+                          ? 'bg-slate-200 text-sky-700'
+                          : 'bg-slate-900 text-sky-400'
                       }`}>
                         🌧️ {item.rainProb}% <span className="opacity-80">({item.precipitationSum}mm)</span>
                       </div>
@@ -260,7 +531,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
 
             </div>
 
-            {/* 2. MAIN INNER CARD (BULLET SECTIONS DIRECTLY ADDRESSING THE FARMER) */}
+            {/* 2. MAIN INNER CARD (3 BULLET SECTIONS DIRECTLY ADDRESSING THE FARMER) */}
             <div className={`rounded-xl p-5 border shadow-inner ${
               theme === 'light' ? 'bg-slate-50/90 border-slate-200' : 'bg-slate-950/90 border-slate-800/80'
             }`}>
@@ -272,11 +543,11 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                   <h3 className={`text-base font-extrabold tracking-tight underline underline-offset-8 decoration-emerald-500 decoration-2 ${
                     theme === 'light' ? 'text-slate-900' : 'text-white'
                   }`}>
-                    7 day Summary ({activeDay?.dayName} • {activeDay?.dateFormatted})
+                    {getTranslation(language, 'summary_7day')} ({formatDayName(activeDay?.date || '', language, selectedDayIdx === 0)} • {formatDateShort(activeDay?.date || '', language)})
                   </h3>
                 </div>
                 <span className="text-xs font-mono font-bold text-emerald-500 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30">
-                  {activeDay?.conditionText}
+                  {translateWeatherCondition(activeDay?.conditionText || '', language)}
                 </span>
               </div>
 
@@ -284,40 +555,64 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               <div className="space-y-4">
                 
                 {/* Section 1: Favourable Weather Opportunities For You Today */}
-                <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-2 mb-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                    <span>Favourable Weather Opportunities For You Today</span>
+                <div className={`p-4 rounded-xl border ${
+                  theme === 'light'
+                    ? 'bg-emerald-50/90 border-emerald-300'
+                    : 'bg-emerald-950/40 border-emerald-800/60'
+                }`}>
+                  <h4 className={`text-xs font-black uppercase tracking-wider flex items-center gap-2 mb-2.5 ${
+                    theme === 'light' ? 'text-emerald-800' : 'text-emerald-400'
+                  }`}>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>{getTranslation(language, 'favourable_opportunities')}</span>
                   </h4>
-                  <ul className="space-y-2 pl-6 text-xs text-slate-700 dark:text-slate-300 list-disc">
+                  <ul className={`space-y-2 pl-6 text-xs list-disc ${
+                    theme === 'light' ? 'text-slate-900 font-bold' : 'text-slate-200 font-medium'
+                  }`}>
                     {activeSummary.favourablePoints.map((pt, i) => (
-                      <li key={i} className="leading-relaxed font-medium">{pt}</li>
+                      <li key={i} className="leading-relaxed">{pt}</li>
                     ))}
                   </ul>
                 </div>
 
                 {/* Section 2: Recommended Crops For Your Harvesting & Protection */}
-                <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20">
-                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2 mb-2">
-                    <Sprout className="w-4 h-4 text-amber-500" />
-                    <span>Recommended Crops For Your Harvesting & Protection</span>
+                <div className={`p-4 rounded-xl border ${
+                  theme === 'light'
+                    ? 'bg-amber-50/90 border-amber-300'
+                    : 'bg-amber-950/40 border-amber-800/60'
+                }`}>
+                  <h4 className={`text-xs font-black uppercase tracking-wider flex items-center gap-2 mb-2.5 ${
+                    theme === 'light' ? 'text-amber-800' : 'text-amber-400'
+                  }`}>
+                    <Sprout className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <span>{getTranslation(language, 'recommended_harvesting')}</span>
                   </h4>
-                  <ul className="space-y-2 pl-6 text-xs text-slate-700 dark:text-slate-300 list-disc">
+                  <ul className={`space-y-2 pl-6 text-xs list-disc ${
+                    theme === 'light' ? 'text-slate-900 font-bold' : 'text-slate-200 font-medium'
+                  }`}>
                     {activeSummary.harvestingPoints.map((pt, i) => (
-                      <li key={i} className="leading-relaxed font-medium">{pt}</li>
+                      <li key={i} className="leading-relaxed">{pt}</li>
                     ))}
                   </ul>
                 </div>
 
                 {/* Section 3: Critical Weather Risks & Precautions For Your Fields */}
-                <div className="p-4 rounded-xl bg-rose-500/5 border border-rose-500/20">
-                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-2 mb-2">
-                    <AlertTriangle className="w-4 h-4 text-rose-500" />
-                    <span>Critical Weather Risks & Precautions For Your Fields</span>
+                <div className={`p-4 rounded-xl border ${
+                  theme === 'light'
+                    ? 'bg-rose-50/90 border-rose-300'
+                    : 'bg-rose-950/40 border-rose-800/60'
+                }`}>
+                  <h4 className={`text-xs font-black uppercase tracking-wider flex items-center gap-2 mb-2.5 ${
+                    theme === 'light' ? 'text-rose-800' : 'text-rose-400'
+                  }`}>
+                    <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                    <span>{getTranslation(language, 'critical_risks')}</span>
                   </h4>
-                  <ul className="space-y-2 pl-6 text-xs text-slate-700 dark:text-slate-300 list-disc">
+                  <ul className={`space-y-2 pl-6 text-xs list-disc ${
+                    theme === 'light' ? 'text-slate-900 font-bold' : 'text-slate-200 font-medium'
+                  }`}>
                     {activeSummary.riskPoints.map((pt, i) => (
-                      <li key={i} className="leading-relaxed font-medium">{pt}</li>
+                      <li key={i} className="leading-relaxed">{pt}</li>
                     ))}
                   </ul>
                 </div>
@@ -339,6 +634,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
           onClose={() => setSelectedCrop(null)}
           language={language}
           currentWeather={curr || null}
+          theme={theme}
         />
       )}
 

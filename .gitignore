@@ -27,14 +27,27 @@ build/
 # Models & Large Data Files
 *.pkl
 *.joblib
+!ml/models/*.joblib
 *.onnx
 *.h5
 *.pth
 *.pt
-data/raw/*
+
+# Runtime Operational Data (Keep runtime metadata & boundaries; ignore heavy raw archives & training sets)
+data/raw/**
+!data/raw/
 !data/raw/.gitkeep
-data/processed/*
+!data/raw/era5_land/
+!data/raw/era5_land/current_operational_forecast.json
+data/processed/**
+!data/processed/
 !data/processed/.gitkeep
+!data/processed/panchayats_metadata.csv
+!data/processed/panchayats_terrain.csv
+!data/processed/panchayats_lulc.csv
+!data/processed/west_bengal_blocks.geojson
+!data/processed/west_bengal_panchayats.geojson
+!data/processed/panchayats_master.geojson
 
 # IDEs & System
 .vscode/

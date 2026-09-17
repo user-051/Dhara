@@ -10,6 +10,7 @@ import { PanchayatItem, SystemHealth, DatasetStatus } from './types';
 import { fetchHealth, fetchDatasetStatus } from './api/client';
 import { SupportedLanguage } from './utils/i18n';
 import { getUserCoordinates, fetchLiveWeather, LiveWeatherResponse } from './api/openMeteo';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export const App: React.FC = () => {
   const [userRole, setUserRole] = useState<'farmer' | 'admin'>('farmer');
@@ -29,10 +30,12 @@ export const App: React.FC = () => {
     localStorage.setItem('dhara_theme', theme);
     if (theme === 'light') {
       document.documentElement.classList.add('light');
+      document.documentElement.classList.remove('dark');
       document.body.style.backgroundColor = '#f8fafc';
       document.body.style.color = '#0f172a';
     } else {
       document.documentElement.classList.remove('light');
+      document.documentElement.classList.add('dark');
       document.body.style.backgroundColor = '#070c14';
       document.body.style.color = '#f8fafc';
     }
@@ -40,7 +43,10 @@ export const App: React.FC = () => {
 
   // Initial Onboarding: Trigger Geolocation & Fetch Live Open-Meteo Weather Data
   useEffect(() => {
-    getUserCoordinates().then(({ lat, lon, locationName }) => {
+    getUserCoordinates().then(({ lat, lon, locationName, detectedPanchayat }) => {
+      if (detectedPanchayat) {
+        setSelectedPanchayat(detectedPanchayat);
+      }
       fetchLiveWeather(lat, lon, locationName).then(setLiveWeather).catch(err => {
         console.error('Failed to fetch Open-Meteo live weather:', err);
       });
@@ -50,10 +56,10 @@ export const App: React.FC = () => {
     fetchDatasetStatus().then(setDatasetStatus).catch(err => console.error('Dataset status error:', err));
   }, []);
 
-  const handleSelectPanchayatFromMap = (p: PanchayatItem) => {
+  const handleSelectPanchayat = (p: PanchayatItem) => {
     setSelectedPanchayat(p);
     if (p.latitude && p.longitude) {
-      fetchLiveWeather(p.latitude, p.longitude, `${p.name} Panchayat, ${p.district_name}`).then(setLiveWeather);
+      fetchLiveWeather(p.latitude, p.longitude, `${p.name} GP, ${p.block_name}, ${p.district_name}`).then(setLiveWeather);
     }
   };
 
@@ -70,6 +76,13 @@ export const App: React.FC = () => {
     setUserRole('farmer');
     setActiveTab('dashboard');
   };
+
+  // Safety guard: if user is admin, ensure an admin tab is active (default to 'map')
+  useEffect(() => {
+    if (userRole === 'admin' && activeTab === 'dashboard') {
+      setActiveTab('map');
+    }
+  }, [userRole, activeTab]);
 
   return (
     <div className={`min-h-screen w-full flex flex-col transition-colors duration-200 overflow-x-hidden font-sans ${
@@ -90,47 +103,51 @@ export const App: React.FC = () => {
         onAdminLogout={handleAdminLogout}
       />
 
-      {/* Main Frontpage & Tab Content */}
+      {/* Main Frontpage & Tab Content with Error Boundary Isolation */}
       <main className="flex-1 w-full px-2 lg:px-4 pb-8">
-        {/* Farmer Home View (Default for Farmers & Accessible to Admin) */}
-        {activeTab === 'dashboard' && (
-          <GeospatialDashboard
-            selectedPanchayat={selectedPanchayat}
-            onSelectPanchayat={handleSelectPanchayatFromMap}
-            language={language}
-            theme={theme}
-            liveWeather={liveWeather}
-          />
-        )}
+        <ErrorBoundary fallbackTitle="Application View Error">
+          {/* Farmer Home View (Default for Farmers strictly) */}
+          {activeTab === 'dashboard' && userRole === 'farmer' && (
+            <GeospatialDashboard
+              selectedPanchayat={selectedPanchayat}
+              onSelectPanchayat={handleSelectPanchayat}
+              language={language}
+              theme={theme}
+              liveWeather={liveWeather}
+            />
+          )}
 
-        {/* Admin GIS Command Center (Strictly Isolated for Admin) */}
-        {activeTab === 'map' && userRole === 'admin' && (
-          <GisMapTab
-            onSelectPanchayat={handleSelectPanchayatFromMap}
-          />
-        )}
+          {/* Admin GIS Command Center (Strictly Isolated for Admin) */}
+          {activeTab === 'map' && userRole === 'admin' && (
+            <GisMapTab
+              onSelectPanchayat={handleSelectPanchayat}
+              language={language}
+              theme={theme}
+            />
+          )}
 
-        {/* Panchayat Explorer (Strictly Isolated for Admin) */}
-        {activeTab === 'explorer' && userRole === 'admin' && (
-          <ExplorerTab
-            selectedPanchayat={selectedPanchayat}
-            setSelectedPanchayat={setSelectedPanchayat}
-          />
-        )}
+          {/* Panchayat Explorer (Strictly Isolated for Admin) */}
+          {activeTab === 'explorer' && userRole === 'admin' && (
+            <ExplorerTab
+              selectedPanchayat={selectedPanchayat}
+              setSelectedPanchayat={setSelectedPanchayat}
+            />
+          )}
 
-        {/* System Overview (Strictly Isolated for Admin) */}
-        {activeTab === 'overview' && userRole === 'admin' && (
-          <OverviewTab
-            health={health}
-            datasetStatus={datasetStatus}
-            onNavigateToExplorer={() => setActiveTab('explorer')}
-          />
-        )}
+          {/* System Overview (Strictly Isolated for Admin) */}
+          {activeTab === 'overview' && userRole === 'admin' && (
+            <OverviewTab
+              health={health}
+              datasetStatus={datasetStatus}
+              onNavigateToExplorer={() => setActiveTab('explorer')}
+            />
+          )}
 
-        {/* Model Validation (Strictly Isolated for Admin) */}
-        {activeTab === 'validation' && userRole === 'admin' && (
-          <ValidationTab />
-        )}
+          {/* Model Validation (Strictly Isolated for Admin) */}
+          {activeTab === 'validation' && userRole === 'admin' && (
+            <ValidationTab />
+          )}
+        </ErrorBoundary>
       </main>
 
       {/* National Portal Footer */}
