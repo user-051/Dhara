@@ -1,5 +1,6 @@
 """
 Main FastAPI Application Entrypoint for DHARA (SIH26074).
+Updated with Live Official IMD Gateway Integration.
 """
 
 from fastapi import FastAPI

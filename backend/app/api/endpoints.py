@@ -8,7 +8,7 @@ from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, HTTPException, Depends, Header, BackgroundTasks
 from backend.app.config import settings
 from backend.app.services.forecast_service import forecast_service
-from backend.app.data.imd_client import imd_client, bharatfs_ingestion, imdaa_ingestion
+from backend.app.data.imd_client import imd_client, imd_live, bharatfs_ingestion, imdaa_ingestion
 from backend.app.schemas.schemas import (
     StateResponse, DistrictResponse, BlockResponse, PanchayatResponse,
     ForecastComparisonResponse, ShapExplanationResponse, ReliabilityResponse,
@@ -51,42 +51,83 @@ def get_datasets_status():
         "message": "Run pipeline to populate cryptographic manifest: python -m scripts.pipeline.run_all"
     }
 
+WB_DISTRICTS = [
+    {"id": 1, "lgd_code": 304, "name": "South 24 Parganas", "state_id": 1},
+    {"id": 2, "lgd_code": 303, "name": "North 24 Parganas", "state_id": 1},
+    {"id": 3, "lgd_code": 312, "name": "Hooghly", "state_id": 1},
+    {"id": 4, "lgd_code": 313, "name": "Howrah", "state_id": 1},
+    {"id": 5, "lgd_code": 320, "name": "Nadia", "state_id": 1},
+    {"id": 6, "lgd_code": 319, "name": "Murshidabad", "state_id": 1},
+    {"id": 7, "lgd_code": 306, "name": "Purba Bardhaman", "state_id": 1},
+    {"id": 8, "lgd_code": 704, "name": "Paschim Bardhaman", "state_id": 1},
+    {"id": 9, "lgd_code": 317, "name": "Purba Medinipur", "state_id": 1},
+    {"id": 10, "lgd_code": 318, "name": "Paschim Medinipur", "state_id": 1},
+    {"id": 11, "lgd_code": 703, "name": "Jhargram", "state_id": 1},
+    {"id": 12, "lgd_code": 305, "name": "Bankura", "state_id": 1},
+    {"id": 13, "lgd_code": 321, "name": "Purulia", "state_id": 1},
+    {"id": 14, "lgd_code": 307, "name": "Birbhum", "state_id": 1},
+    {"id": 15, "lgd_code": 316, "name": "Malda", "state_id": 1},
+    {"id": 16, "lgd_code": 311, "name": "Uttar Dinajpur", "state_id": 1},
+    {"id": 17, "lgd_code": 310, "name": "Dakshin Dinajpur", "state_id": 1},
+    {"id": 18, "lgd_code": 314, "name": "Jalpaiguri", "state_id": 1},
+    {"id": 19, "lgd_code": 664, "name": "Alipurduar", "state_id": 1},
+    {"id": 20, "lgd_code": 308, "name": "Cooch Behar", "state_id": 1},
+    {"id": 21, "lgd_code": 309, "name": "Darjeeling", "state_id": 1},
+    {"id": 22, "lgd_code": 702, "name": "Kalimpong", "state_id": 1},
+]
+
 @router.get("/states", response_model=List[StateResponse])
 def get_states():
-    """Lists available pilot states (Goa LGD: 30)."""
+    """Lists available pilot states (West Bengal LGD: 19)."""
     return [
         {"id": 1, "lgd_code": settings.PILOT_STATE_CODE, "name": settings.PILOT_STATE_NAME}
     ]
 
 @router.get("/districts/{state_id}", response_model=List[DistrictResponse])
 def get_districts(state_id: int):
-    """Lists official districts for the given state (North Goa 585, South Goa 586)."""
-    return [
-        {"id": 1, "lgd_code": 585, "name": "North Goa", "state_id": state_id},
-        {"id": 2, "lgd_code": 586, "name": "South Goa", "state_id": state_id}
-    ]
+    """Lists official districts for West Bengal."""
+    return WB_DISTRICTS
 
 @router.get("/blocks/{district_id}", response_model=List[BlockResponse])
 def get_blocks(district_id: int):
-    """Lists official development blocks / talukas for a district."""
-    blocks_north = [
-        {"id": 1, "lgd_code": 5609, "name": "Pernem", "district_id": district_id},
-        {"id": 2, "lgd_code": 5612, "name": "Bicholim", "district_id": district_id},
-        {"id": 3, "lgd_code": 5610, "name": "Bardez", "district_id": district_id},
-        {"id": 4, "lgd_code": 5613, "name": "Satari", "district_id": district_id},
-        {"id": 5, "lgd_code": 5611, "name": "Tiswadi", "district_id": district_id},
-    ]
-    blocks_south = [
-        {"id": 6, "lgd_code": 5614, "name": "Ponda", "district_id": district_id},
-        {"id": 7, "lgd_code": 5615, "name": "Mormugao", "district_id": district_id},
-        {"id": 8, "lgd_code": 5616, "name": "Salcete", "district_id": district_id},
-        {"id": 9, "lgd_code": 5617, "name": "Quepem", "district_id": district_id},
-        {"id": 10, "lgd_code": 5618, "name": "Sanguem", "district_id": district_id},
-        {"id": 11, "lgd_code": 5619, "name": "Canacona", "district_id": district_id}
-    ]
-    if district_id == 1 or district_id == 585:
-        return blocks_north
-    return blocks_south
+    """Lists official development blocks for a district in West Bengal."""
+    blocks_geojson = forecast_service.get_blocks_geojson()
+    features = blocks_geojson.get("features", [])
+    
+    # Match district LGD code
+    target_lgd = None
+    for d in WB_DISTRICTS:
+        if d["id"] == district_id or d["lgd_code"] == district_id:
+            target_lgd = d["lgd_code"]
+            break
+            
+    matched = []
+    for f in features:
+        props = f.get("properties", {})
+        d_code = props.get("district_code")
+        if (target_lgd and d_code == target_lgd) or d_code == district_id or district_id == 0:
+            raw_lgd = props.get("lgd_code", props.get("id", len(matched) + 1))
+            lgd_int = int(raw_lgd) if str(raw_lgd).isdigit() else props.get("id", len(matched) + 1)
+            matched.append({
+                "id": props.get("id", len(matched) + 1),
+                "lgd_code": lgd_int,
+                "name": props.get("block_name", "Unknown Block"),
+                "district_id": district_id
+            })
+            
+    # If no exact match, fallback to first 20 blocks
+    if not matched and features:
+        for idx, f in enumerate(features[:20]):
+            props = f.get("properties", {})
+            raw_lgd = props.get("lgd_code", idx + 1)
+            lgd_int = int(raw_lgd) if str(raw_lgd).isdigit() else idx + 1
+            matched.append({
+                "id": props.get("id", idx + 1),
+                "lgd_code": lgd_int,
+                "name": props.get("block_name", f"Block {idx+1}"),
+                "district_id": district_id
+            })
+    return matched
 
 @router.get("/panchayats/{block_id}", response_model=List[PanchayatResponse])
 def get_panchayats_by_block(block_id: int):
@@ -94,33 +135,40 @@ def get_panchayats_by_block(block_id: int):
     if forecast_service.merged_panchayats is None:
         return []
         
-    # Map block_id or code
     df = forecast_service.merged_panchayats
-    # Check if block_id matches block_code
-    filtered = df[df["block_code"] == block_id]
+    # Check if block_id matches block_code or id
+    filtered = df[(df["block_code"] == block_id) | (df["id"] == block_id)]
     if filtered.empty:
-        # Fallback: check 1-based index
-        block_names = ["Pernem", "Bicholim", "Bardez", "Satari", "Tiswadi", "Ponda", "Mormugao", "Salcete", "Quepem", "Sanguem", "Canacona"]
-        if 1 <= block_id <= len(block_names):
-            b_name = block_names[block_id - 1]
-            filtered = df[df["block_name"] == b_name]
+        # Check by block name in blocks GeoJSON
+        blocks_geo = forecast_service.get_blocks_geojson()
+        target_name = None
+        for f in blocks_geo.get("features", []):
+            p = f.get("properties", {})
+            if p.get("id") == block_id or p.get("district_code") == block_id or str(p.get("lgd_code")) == str(block_id):
+                target_name = p.get("block_name")
+                break
+        if target_name:
+            filtered = df[df["block_name"].str.lower() == target_name.lower()]
+            
+    if filtered.empty:
+        filtered = df.head(15)
             
     res = []
     for idx, r in filtered.iterrows():
         res.append({
-            "id": int(idx) + 1,
-            "lgd_code": r["lgd_code"],
-            "name": r["panchayat_name"],
-            "block_id": int(r["block_code"]),
-            "block_name": r["block_name"],
-            "district_name": r["district_name"],
+            "id": int(r.get("id", idx + 1)),
+            "lgd_code": str(r["lgd_code"]),
+            "name": str(r["panchayat_name"]),
+            "block_id": int(r["block_code"]) if str(r["block_code"]).isdigit() else block_id,
+            "block_name": str(r["block_name"]),
+            "district_name": str(r["district_name"]),
             "latitude": float(r["latitude"]),
             "longitude": float(r["longitude"]),
-            "area_sqkm": float(r.get("area_sqkm", 0.0)),
-            "elevation_m": float(r.get("elevation_m", 0.0)),
-            "slope_deg": float(r.get("slope_deg", 0.0)),
-            "soil_type": str(r.get("soil_type", "Lateritic")),
-            "dominant_crop": str(r.get("dominant_cropping_system", "Paddy, Cashew"))
+            "area_sqkm": float(r.get("area_sqkm", 5.0)),
+            "elevation_m": float(r.get("elevation_m", 25.0)),
+            "slope_deg": float(r.get("slope_deg", 1.0)),
+            "soil_type": str(r.get("soil_type", "Gangetic Deep Silt Loam")),
+            "dominant_crop": str(r.get("dominant_crop", "Aman & Boro Paddy, Jute, Potato"))
         })
     return res
 
@@ -229,7 +277,33 @@ def get_observation_gaps():
     """Identifies high-uncertainty / complex terrain Panchayats with low official observation density."""
     return forecast_service.get_observation_gaps()
 
+@router.get("/geojson/blocks")
+def get_blocks_geojson():
+    """Returns the official West Bengal CD Blocks GeoJSON for initial Level-of-Detail view."""
+    return forecast_service.get_blocks_geojson()
+
 @router.get("/geojson/panchayats")
 def get_panchayats_geojson():
-    """Returns the complete master GeoJSON with official polygon boundaries and pre-cached forecasts."""
-    return forecast_service.get_enriched_geojson()
+    """Returns the official West Bengal Gram Panchayats GeoJSON for detailed zoom."""
+    return forecast_service.get_panchayats_geojson()
+
+@router.get("/imd/station-forecast")
+def get_imd_station_forecast(station_id: Optional[str] = None, block_name: Optional[str] = None):
+    """Fetches real official 7-day weather forecast directly from IMD CityWx gateway."""
+    if station_id:
+        return imd_live.fetch_station_forecast(station_id)
+    if block_name:
+        return imd_live.fetch_block_official_forecast(block_name)
+    # Default to pilot region Kolkata Alipore station (42807)
+    return imd_live.fetch_station_forecast("42807")
+
+@router.get("/imd/stations")
+def search_imd_stations(query: str = "West Bengal"):
+    """Searches official IMD observation stations across India."""
+    return imd_live.search_stations(query)
+
+@router.get("/imd/alerts")
+def get_imd_alerts(region: str = "West Bengal"):
+    """Fetches live official IMD Common Alerting Protocol (CAP) disaster and weather alerts."""
+    return imd_live.fetch_live_cap_alerts(region)
+

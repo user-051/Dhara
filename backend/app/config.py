@@ -37,10 +37,10 @@ class Settings(BaseSettings):
     MODEL_DIR: Path = Path("./ml/models")
     CACHE_DIR: Path = Path("./data/cache")
     
-    # Pilot Region: Goa (LGD State 30)
-    PILOT_STATE_CODE: int = 30
-    PILOT_STATE_NAME: str = "Goa"
-    PILOT_BBOX: list[float] = [73.676, 14.899, 74.337, 15.801]
+    # Pilot Region: West Bengal (LGD State 19)
+    PILOT_STATE_CODE: int = 19
+    PILOT_STATE_NAME: str = "West Bengal"
+    PILOT_BBOX: list[float] = [85.80, 21.50, 89.90, 27.30]
     
     model_config = SettingsConfigDict(
         env_file=".env",

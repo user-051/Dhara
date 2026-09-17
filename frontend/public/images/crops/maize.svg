@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="mzGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14532d"/>
+      <stop offset="50%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#84cc16"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="400" height="400" rx="30" fill="url(#mzGrad)"/>
+  
+  <g filter="url(#shadow)">
+    <!-- Yellow Corn Ear Cob -->
+    <path d="M 200 60 C 140 140 140 260 200 300 C 260 260 260 140 200 60 Z" fill="#facc15" stroke="#ca8a04" stroke-width="5"/>
+    
+    <!-- Corn Kernels Grid Pattern -->
+    <g fill="#eab308" stroke="#a16207" stroke-width="1.5">
+      <!-- Row 1 -->
+      <circle cx="200" cy="90" r="8"/><circle cx="182" cy="94" r="7"/><circle cx="218" cy="94" r="7"/>
+      <!-- Row 2 -->
+      <circle cx="200" cy="115" r="9"/><circle cx="178" cy="120" r="8"/><circle cx="222" cy="120" r="8"/>
+      <!-- Row 3 -->
+      <circle cx="200" cy="142" r="10"/><circle cx="174" cy="148" r="9"/><circle cx="226" cy="148" r="9"/>
+      <!-- Row 4 -->
+      <circle cx="200" cy="170" r="10"/><circle cx="172" cy="176" r="9"/><circle cx="228" cy="176" r="9"/>
+      <!-- Row 5 -->
+      <circle cx="200" cy="198" r="10"/><circle cx="172" cy="204" r="9"/><circle cx="228" cy="204" r="9"/>
+      <!-- Row 6 -->
+      <circle cx="200" cy="226" r="10"/><circle cx="174" cy="232" r="9"/><circle cx="226" cy="232" r="9"/>
+      <!-- Row 7 -->
+      <circle cx="200" cy="254" r="9"/><circle cx="178" cy="258" r="8"/><circle cx="222" cy="258" r="8"/>
+    </g>
+
+    <!-- Green Husk Leaves -->
+    <path d="M 145 230 Q 100 170 80 80 Q 140 140 165 240 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+    <path d="M 255 230 Q 300 170 320 80 Q 260 140 235 240 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+  </g>
+
+  <!-- Label Badge -->
+  <rect x="50" y="330" width="300" height="46" rx="12" fill="rgba(0,0,0,0.6)" stroke="#facc15" stroke-width="2"/>
+  <text x="200" y="360" font-family="sans-serif" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1">MAIZE (मक्का)</text>
+</svg>

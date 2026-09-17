@@ -61,22 +61,22 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ health, datasetStatus,
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
             <div className="bio-card-elevated">
               <span style={{ color: '#94a3b8', fontSize: '0.75rem', fontWeight: 600 }}>PILOT STATE & REGION</span>
-              <h3 style={{ fontSize: '1.4rem', color: '#38bdf8', marginTop: '4px', fontWeight: 700 }}>Goa (LGD: 30)</h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.75rem', marginTop: '2px' }}>North & South Goa (585, 586)</p>
+              <h3 style={{ fontSize: '1.4rem', color: '#38bdf8', marginTop: '4px', fontWeight: 700 }}>West Bengal (LGD: 19)</h3>
+              <p style={{ color: '#94a3b8', fontSize: '0.75rem', marginTop: '2px' }}>22 Districts across 347 Blocks</p>
             </div>
 
             <div className="bio-card-elevated">
               <span style={{ color: '#94a3b8', fontSize: '0.75rem', fontWeight: 600 }}>CADASTRAL PANCHAYATS</span>
               <h3 style={{ fontSize: '1.4rem', color: '#10b981', marginTop: '4px', fontWeight: 700 }}>
-                {health?.total_panchayats || 402} Units
+                {health?.total_panchayats || 650} Units
               </h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.75rem', marginTop: '2px' }}>Across 11 Talukas / Blocks</p>
+              <p style={{ color: '#94a3b8', fontSize: '0.75rem', marginTop: '2px' }}>Across 347 Development Blocks</p>
             </div>
 
             <div className="bio-card-elevated">
               <span style={{ color: '#94a3b8', fontSize: '0.75rem', fontWeight: 600 }}>ELEVATION GRADIENT</span>
-              <h3 style={{ fontSize: '1.4rem', color: '#f59e0b', marginTop: '4px', fontWeight: 700 }}>0m — 478m</h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.75rem', marginTop: '2px' }}>Coastal Plain to Western Ghats</p>
+              <h3 style={{ fontSize: '1.4rem', color: '#f59e0b', marginTop: '4px', fontWeight: 700 }}>0m — 3,636m</h3>
+              <p style={{ color: '#94a3b8', fontSize: '0.75rem', marginTop: '2px' }}>Sundarbans Delta to Darjeeling Himalayas</p>
             </div>
 
             <div className="bio-card-elevated">

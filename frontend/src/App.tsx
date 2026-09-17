@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
-import { LandingPage } from './components/LandingPage';
 import { GeospatialDashboard } from './components/GeospatialDashboard';
 import { OverviewTab } from './components/OverviewTab';
 import { ExplorerTab } from './components/ExplorerTab';
@@ -9,63 +8,117 @@ import { ValidationTab } from './components/ValidationTab';
 import { AdvisoryTab } from './components/AdvisoryTab';
 import { PanchayatItem, SystemHealth, DatasetStatus } from './types';
 import { fetchHealth, fetchDatasetStatus } from './api/client';
+import { SupportedLanguage } from './utils/i18n';
+import { getUserCoordinates, fetchLiveWeather, LiveWeatherResponse } from './api/openMeteo';
 
 export const App: React.FC = () => {
-  const [userRole, setUserRole] = useState<'none' | 'farmer' | 'admin'>('none');
+  const [userRole, setUserRole] = useState<'farmer' | 'admin'>('farmer');
   const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    return (localStorage.getItem('dhara_theme') as 'light' | 'dark') || 'light';
+  });
+  const [language, setLanguage] = useState<SupportedLanguage>('en-IN');
+  
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [datasetStatus, setDatasetStatus] = useState<DatasetStatus | null>(null);
   const [selectedPanchayat, setSelectedPanchayat] = useState<PanchayatItem | null>(null);
+  const [liveWeather, setLiveWeather] = useState<LiveWeatherResponse | null>(null);
 
+  // Synchronize Theme to localStorage and HTML body class
   useEffect(() => {
+    localStorage.setItem('dhara_theme', theme);
+    if (theme === 'light') {
+      document.documentElement.classList.add('light');
+      document.body.style.backgroundColor = '#f8fafc';
+      document.body.style.color = '#0f172a';
+    } else {
+      document.documentElement.classList.remove('light');
+      document.body.style.backgroundColor = '#070c14';
+      document.body.style.color = '#f8fafc';
+    }
+  }, [theme]);
+
+  // Initial Onboarding: Trigger Geolocation & Fetch Live Open-Meteo Weather Data
+  useEffect(() => {
+    getUserCoordinates().then(({ lat, lon, locationName }) => {
+      fetchLiveWeather(lat, lon, locationName).then(setLiveWeather).catch(err => {
+        console.error('Failed to fetch Open-Meteo live weather:', err);
+      });
+    });
+
     fetchHealth().then(setHealth).catch(err => console.error('Health fetch error:', err));
     fetchDatasetStatus().then(setDatasetStatus).catch(err => console.error('Dataset status error:', err));
   }, []);
 
   const handleSelectPanchayatFromMap = (p: PanchayatItem) => {
     setSelectedPanchayat(p);
+    if (p.latitude && p.longitude) {
+      fetchLiveWeather(p.latitude, p.longitude, `${p.name} Panchayat, ${p.district_name}`).then(setLiveWeather);
+    }
   };
 
-  const handleSelectRole = (role: 'farmer' | 'admin') => {
-    setUserRole(role);
+  const handleToggleTheme = () => {
+    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+  };
+
+  const handleAdminLoginSuccess = () => {
+    setUserRole('admin');
+    setActiveTab('map');
+  };
+
+  const handleAdminLogout = () => {
+    setUserRole('farmer');
     setActiveTab('dashboard');
   };
 
-  const handleExitRole = () => {
-    setUserRole('none');
-  };
-
-  // Render Landing Page if no role selected
-  if (userRole === 'none') {
-    return (
-      <LandingPage
-        onSelectRole={handleSelectRole}
-        pilotRegion={health?.pilot_region || 'Goa (State 30)'}
-      />
-    );
-  }
-
   return (
-    <div className="min-h-screen w-full bg-[#070c14] text-slate-100 flex flex-col transition-colors duration-200 overflow-x-hidden font-sans">
+    <div className={`min-h-screen w-full flex flex-col transition-colors duration-200 overflow-x-hidden font-sans ${
+      theme === 'light' ? 'bg-slate-50 text-slate-900' : 'bg-[#070c14] text-slate-100'
+    }`}>
       
-      {/* Top Navbar */}
+      {/* Top Navigation Bar with Language, Theme, & Admin Login */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        pilotRegion={health?.pilot_region || 'Goa (State 30)'}
+        pilotRegion={liveWeather?.current.locationName || 'Detecting Gram Panchayat Location...'}
         userRole={userRole}
-        onExitRole={handleExitRole}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        language={language}
+        onChangeLanguage={(lang) => setLanguage(lang)}
+        onAdminLoginSuccess={handleAdminLoginSuccess}
+        onAdminLogout={handleAdminLogout}
       />
 
-      {/* Main Tab Content */}
+      {/* Main Frontpage & Tab Content */}
       <main className="flex-1 w-full px-2 lg:px-4 pb-8">
+        {/* Farmer Home View (Default for Farmers & Accessible to Admin) */}
         {activeTab === 'dashboard' && (
           <GeospatialDashboard
             selectedPanchayat={selectedPanchayat}
             onSelectPanchayat={handleSelectPanchayatFromMap}
+            language={language}
+            theme={theme}
+            liveWeather={liveWeather}
           />
         )}
 
+        {/* Admin GIS Command Center (Strictly Isolated for Admin) */}
+        {activeTab === 'map' && userRole === 'admin' && (
+          <GisMapTab
+            onSelectPanchayat={handleSelectPanchayatFromMap}
+          />
+        )}
+
+        {/* Panchayat Explorer (Strictly Isolated for Admin) */}
+        {activeTab === 'explorer' && userRole === 'admin' && (
+          <ExplorerTab
+            selectedPanchayat={selectedPanchayat}
+            setSelectedPanchayat={setSelectedPanchayat}
+          />
+        )}
+
+        {/* System Overview (Strictly Isolated for Admin) */}
         {activeTab === 'overview' && userRole === 'admin' && (
           <OverviewTab
             health={health}
@@ -74,32 +127,18 @@ export const App: React.FC = () => {
           />
         )}
 
-        {activeTab === 'explorer' && (
-          <ExplorerTab
-            selectedPanchayat={selectedPanchayat}
-            setSelectedPanchayat={setSelectedPanchayat}
-          />
-        )}
-
-        {activeTab === 'map' && (
-          <GisMapTab
-            onSelectPanchayat={handleSelectPanchayatFromMap}
-          />
-        )}
-
+        {/* Model Validation (Strictly Isolated for Admin) */}
         {activeTab === 'validation' && userRole === 'admin' && (
           <ValidationTab />
-        )}
-
-        {activeTab === 'advisory' && (
-          <AdvisoryTab
-            selectedPanchayat={selectedPanchayat}
-          />
         )}
       </main>
 
       {/* National Portal Footer */}
-      <footer className="bg-slate-900/90 border-t border-slate-800 text-slate-300 py-10 px-4 lg:px-8 mt-auto w-full">
+      <footer className={`border-t py-10 px-4 lg:px-8 mt-auto w-full font-sans ${
+        theme === 'light'
+          ? 'bg-white border-slate-200 text-slate-600'
+          : 'bg-slate-900/90 border-slate-800 text-slate-300'
+      }`}>
         <div className="w-full flex flex-col gap-8">
           
           {/* Main 4-Column Grid */}
@@ -111,43 +150,43 @@ export const App: React.FC = () => {
                   ध
                 </div>
                 <div>
-                  <div className="font-extrabold text-white text-base tracking-tight">
-                    DHARA <span className="text-emerald-400 text-xs font-semibold">(धारा)</span>
+                  <div className={`font-extrabold text-base tracking-tight ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
+                    DHARA <span className="text-emerald-500 text-xs font-semibold">(ধারা)</span>
                   </div>
-                  <div className="text-[11px] text-slate-400">National Agromet Intelligence Network</div>
+                  <div className="text-[11px] text-slate-500">National Agromet Intelligence Network</div>
                 </div>
               </div>
 
-              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+              <p className="text-xs text-slate-500 leading-relaxed mb-4">
                 Operational physical-statistical microclimate downscaling service delivering localized weather intelligence and actionable crop advisories to India's Gram Panchayats.
               </p>
 
               <div className="inline-flex items-center gap-2 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1.5 rounded-lg text-xs text-emerald-400 font-mono">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>MoES Alert Standard • Real-Time Mesh</span>
+                <span>MoES Alert Standard • Live Open-Meteo</span>
               </div>
             </div>
 
             {/* Column 2: Institutional Framework */}
             <div>
-              <div className="text-xs font-bold text-white uppercase tracking-wider mb-3">
+              <div className={`text-xs font-bold uppercase tracking-wider mb-3 ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
                 Institutional Framework
               </div>
-              <ul className="flex flex-col gap-2 text-xs text-slate-400">
+              <ul className="flex flex-col gap-2 text-xs text-slate-500">
                 <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
+                  <span className="text-emerald-500">•</span>
                   <span>Ministry of Earth Sciences (MoES)</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
+                  <span className="text-emerald-500">•</span>
                   <span>IMD Gramin Krishi Mausam Sewa (GKMS)</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
+                  <span className="text-emerald-500">•</span>
                   <span>ICAR - Central Coastal Agricultural Research Institute</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
+                  <span className="text-emerald-500">•</span>
                   <span>Ministry of Agriculture & Farmers Welfare</span>
                 </li>
               </ul>
@@ -155,54 +194,53 @@ export const App: React.FC = () => {
 
             {/* Column 3: Meteorological Standards */}
             <div>
-              <div className="text-xs font-bold text-white uppercase tracking-wider mb-3">
+              <div className={`text-xs font-bold uppercase tracking-wider mb-3 ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
                 Scientific Architecture
               </div>
-              <ul className="flex flex-col gap-2 text-xs text-slate-400">
+              <ul className="flex flex-col gap-2 text-xs text-slate-500">
                 <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
+                  <span className="text-emerald-500">•</span>
                   <span>MoES Verified 3-Color Alert Palette Standard</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
+                  <span className="text-emerald-500">•</span>
                   <span>Two-Stage Conservative Residual Physics</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
-                  <span>90% Non-Parametric Conformal Bounds</span>
+                  <span className="text-emerald-500">•</span>
+                  <span>Web Speech API Multilingual TTS Playback</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
-                  <span>Native TreeSHAP Biophysical Attributions</span>
+                  <span className="text-emerald-500">•</span>
+                  <span>Conversational Speech Recognition Assistant</span>
                 </li>
               </ul>
             </div>
 
             {/* Column 4: Operational Data Mesh */}
             <div>
-              <div className="text-xs font-bold text-white uppercase tracking-wider mb-3">
+              <div className={`text-xs font-bold uppercase tracking-wider mb-3 ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
                 Operational Data Mesh
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed mb-3">
+              <p className="text-xs text-slate-500 leading-relaxed mb-3">
                 DHARA integrates high-resolution satellite remote sensing, SRTM elevation models, and IMD numerical weather prediction.
               </p>
-              <div className="flex flex-col gap-1.5 text-xs text-slate-400">
-                <div>Pilot Region: <strong className="text-white">Goa (LGD State 30 • 402 Panchayats)</strong></div>
-                <div>Protocol: <strong className="text-white">WMO-No. 558 Regulatory Standard</strong></div>
-                <div>Role: <strong className="text-emerald-400 font-mono uppercase">{userRole}</strong></div>
+              <div className="flex flex-col gap-1.5 text-xs text-slate-500">
+                <div>Active Language: <strong className="text-emerald-600 font-mono">{language}</strong></div>
+                <div>Active Theme: <strong className="text-emerald-600 font-mono capitalize">{theme} Mode</strong></div>
+                <div>User Role: <strong className="text-emerald-600 font-mono uppercase">{userRole}</strong></div>
               </div>
             </div>
           </div>
 
           {/* Bottom Copyright Bar */}
-          <div className="border-t border-slate-800 pt-6 flex flex-wrap justify-between items-center gap-4 text-xs text-slate-500">
+          <div className="border-t border-slate-200 dark:border-slate-800 pt-6 flex flex-wrap justify-between items-center gap-4 text-xs text-slate-500">
             <div>
               © 2026 DHARA Agro-Meteorological Intelligence Network. Developed for precision climate resilience in Indian agriculture.
             </div>
-            <div className="flex gap-4 text-slate-400">
-              <span className="hover:text-white cursor-pointer" onClick={() => setUserRole('none')}>Switch Role</span>
-              <span className="hover:text-white cursor-pointer">Privacy Policy</span>
-              <span className="hover:text-white cursor-pointer">Terms of Service</span>
+            <div className="flex gap-4 text-slate-500">
+              <span className="hover:text-emerald-600 cursor-pointer">Privacy Policy</span>
+              <span className="hover:text-emerald-600 cursor-pointer">Terms of Service</span>
             </div>
           </div>
 

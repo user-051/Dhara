@@ -35,30 +35,28 @@ export const ExplorerTab: React.FC<ExplorerTabProps> = ({ selectedPanchayat, set
   const [showAdvancedMath, setShowAdvancedMath] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
-  // 1. Initial Load: Load states, districts, and both North & South Goa blocks
+  // 1. Initial Load: Load states, districts, and pilot district blocks
   useEffect(() => {
     Promise.all([
       fetchStates(),
       fetchDistricts(1),
-      fetchBlocks(1),
-      fetchBlocks(2)
-    ]).then(([st, dst, blkNorth, blkSouth]) => {
+      fetchBlocks(1)
+    ]).then(([st, dst, blkList]) => {
       setStates(st);
       setDistricts(dst);
-      const blockMap: Record<number, BlockItem[]> = { 1: blkNorth, 2: blkSouth };
+      const blockMap: Record<number, BlockItem[]> = { 1: blkList };
       setAllBlocks(blockMap);
 
       if (selectedPanchayat) {
-        const isSouth = selectedPanchayat.district_name?.toLowerCase().includes('south') ||
-                        (selectedPanchayat.block_id >= 5614 && selectedPanchayat.block_id <= 5619);
-        const distId = isSouth ? 2 : 1;
-        setSelectedDistrictId(distId);
+        setSelectedDistrictId(1);
         setSelectedBlockId(selectedPanchayat.block_id);
         fetchPanchayats(selectedPanchayat.block_id).then(setPanchayats);
       } else {
         setSelectedDistrictId(1);
-        setSelectedBlockId(5609);
-        fetchPanchayats(5609).then(pList => {
+        const firstBlock = blkList[0];
+        const firstBlockId = firstBlock?.lgd_code || firstBlock?.id || 2011;
+        setSelectedBlockId(firstBlockId);
+        fetchPanchayats(firstBlockId).then(pList => {
           setPanchayats(pList);
           if (pList.length > 0) setSelectedPanchayat(pList[0]);
         });
@@ -70,24 +68,22 @@ export const ExplorerTab: React.FC<ExplorerTabProps> = ({ selectedPanchayat, set
   useEffect(() => {
     if (!selectedPanchayat) return;
 
-    const isSouth = selectedPanchayat.district_name?.toLowerCase().includes('south') ||
-                    (selectedPanchayat.block_id >= 5614 && selectedPanchayat.block_id <= 5619);
-    const targetDistrictId = isSouth ? 2 : 1;
-    const targetBlockId = selectedPanchayat.block_id;
-
-    setSelectedDistrictId(targetDistrictId);
-    setSelectedBlockId(targetBlockId);
-
-    fetchPanchayats(targetBlockId).then(pList => {
+    setSelectedBlockId(selectedPanchayat.block_id);
+    fetchPanchayats(selectedPanchayat.block_id).then(pList => {
       setPanchayats(pList);
     });
   }, [selectedPanchayat?.lgd_code]);
 
   // 3. User manual selection handlers
-  const handleDistrictChange = (newDistId: number) => {
+  const handleDistrictChange = async (newDistId: number) => {
     setSelectedDistrictId(newDistId);
-    const blocksForDist = allBlocks[newDistId] || [];
-    const firstBlockId = blocksForDist[0]?.lgd_code || (newDistId === 2 ? 5614 : 5609);
+    let blocksForDist = allBlocks[newDistId];
+    if (!blocksForDist || blocksForDist.length === 0) {
+      blocksForDist = await fetchBlocks(newDistId);
+      setAllBlocks(prev => ({ ...prev, [newDistId]: blocksForDist }));
+    }
+    const firstBlock = blocksForDist[0];
+    const firstBlockId = firstBlock?.lgd_code || firstBlock?.id || 1;
     setSelectedBlockId(firstBlockId);
 
     fetchPanchayats(firstBlockId).then(pList => {

@@ -55,16 +55,10 @@ class ForecastDownscalingService:
         curr_fc_json = settings.DATA_DIR / "raw" / "era5_land" / "current_operational_forecast.json"
         metrics_json = self.model_dir / "model_metrics.json"
         
-        if meta_csv.exists() and terrain_csv.exists() and lulc_csv.exists():
+        if meta_csv.exists():
             meta = pd.read_csv(meta_csv)
-            terrain = pd.read_csv(terrain_csv)
-            lulc = pd.read_csv(lulc_csv)
-            
-            merged = meta.merge(terrain[["lgd_code", "elevation_m", "elevation_range_m", "slope_deg", "aspect_deg", "terrain_ruggedness_tri", "topographic_position_index_tpi"]], on="lgd_code", how="left")
-            merged = merged.merge(lulc[["lgd_code", "dist_to_coast_km", "agriculture_fraction", "forest_fraction", "water_fraction", "builtup_fraction", "barren_fraction", "ndvi_mean", "soil_type", "dominant_cropping_system"]], on="lgd_code", how="left")
-            
-            self.merged_panchayats = merged
-            print(f"Loaded {len(merged)} merged panchayat profiles into service.")
+            self.merged_panchayats = meta
+            print(f"Loaded {len(meta)} West Bengal panchayat & block profiles into service.")
             
         if curr_fc_json.exists():
             with open(curr_fc_json, "r") as f:
@@ -408,44 +402,28 @@ class ForecastDownscalingService:
         p_list = self.merged_panchayats.to_dict(orient="records")
         return detect_observation_gaps(p_list)
 
+    def get_blocks_geojson(self) -> Dict[str, Any]:
+        """Returns the official West Bengal Community Development Blocks GeoJSON."""
+        blocks_path = self.proc_dir / "west_bengal_blocks.geojson"
+        if not blocks_path.exists():
+            blocks_path = settings.DATA_DIR / "processed" / "west_bengal_blocks.geojson"
+        if blocks_path.exists():
+            with open(blocks_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        return {"type": "FeatureCollection", "features": []}
+
+    def get_panchayats_geojson(self) -> Dict[str, Any]:
+        """Returns the official West Bengal Gram Panchayats GeoJSON for detailed zoom."""
+        panchayats_path = self.proc_dir / "west_bengal_panchayats.geojson"
+        if not panchayats_path.exists():
+            panchayats_path = settings.DATA_DIR / "processed" / "west_bengal_panchayats.geojson"
+        if panchayats_path.exists():
+            with open(panchayats_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        return {"type": "FeatureCollection", "features": []}
+
     def get_enriched_geojson(self) -> Dict[str, Any]:
-        """Pre-computes and caches enriched cadastral GeoJSON so map rendering is instantaneous (<5ms)."""
-        if self.cached_geojson is not None:
-            return self.cached_geojson
-
-        geojson_path = self.proc_dir / "panchayats_master.geojson"
-        if not geojson_path.exists():
-            return {"type": "FeatureCollection", "features": []}
-
-        with open(geojson_path, "r") as f:
-            geo_data = json.load(f)
-
-        for feat in geo_data.get("features", []):
-            props = feat.get("properties", {})
-            lgd = props.get("lgd_code")
-            p_row = self.get_panchayat_record(lgd)
-            if p_row:
-                props["elevation_m"] = float(p_row.get("elevation_m", 25.0))
-                props["slope_deg"] = float(p_row.get("slope_deg", 0.5))
-                props["tri"] = float(p_row.get("terrain_ruggedness_tri", 4.5))
-                props["soil_type"] = str(p_row.get("soil_type", "Lateritic"))
-                props["dominant_crop"] = str(p_row.get("dominant_cropping_system", "Paddy, Cashew"))
-                try:
-                    fc = self.compute_downscaled_forecast(lgd)
-                    props["official_tmax"] = fc["variables"]["temperature_max"]["official_forecast"]
-                    props["refined_tmax"] = fc["variables"]["temperature_max"]["final_forecast"]
-                    props["correction_tmax"] = fc["variables"]["temperature_max"]["ml_residual_correction"]
-                    props["gate_tmax"] = fc["variables"]["temperature_max"]["confidence_gate_status"]
-                    props["official_rain"] = fc["variables"]["rainfall"]["official_forecast"]
-                    props["refined_rain"] = fc["variables"]["rainfall"]["final_forecast"]
-                    rel_data = self.get_panchayat_reliability(lgd)
-                    props["reliability"] = rel_data["reliability_level"]
-                    props["reliability_score"] = rel_data["reliability_score"]
-                except Exception:
-                    props["reliability"] = "HIGH"
-                    props["reliability_score"] = 88.0
-
-        self.cached_geojson = geo_data
-        return self.cached_geojson
+        """Returns the blocks GeoJSON for initial map rendering."""
+        return self.get_blocks_geojson()
 
 forecast_service = ForecastDownscalingService()
