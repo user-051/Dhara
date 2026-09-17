@@ -6,11 +6,13 @@ import { LiveCurrentWeather } from '../api/openMeteo';
 interface VoiceAssistantProps {
   language: SupportedLanguage;
   currentWeather: LiveCurrentWeather | null;
+  theme?: 'light' | 'dark';
 }
 
 export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
   language,
-  currentWeather
+  currentWeather,
+  theme = 'light'
 }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [isListening, setIsListening] = useState<boolean>(false);
@@ -83,29 +85,41 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
     }
   };
 
+  const isLight = theme === 'light';
+
   return (
     <div className="fixed bottom-3 right-3 z-[9000] font-sans max-w-sm sm:max-w-md w-full">
-      <div className="bg-slate-900/95 border border-slate-800 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden transition-all duration-200">
+      <div className={`border backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden transition-all duration-200 ${
+        isLight
+          ? 'bg-white/95 border-slate-200 shadow-slate-300/40'
+          : 'bg-slate-900/95 border-slate-800 shadow-black/60'
+      }`}>
         
         {/* Header Ribbon */}
         <div
           onClick={() => setIsExpanded(!isExpanded)}
-          className="p-3 bg-slate-950 flex items-center justify-between border-b border-slate-800 cursor-pointer select-none"
+          className={`p-3 flex items-center justify-between border-b cursor-pointer select-none ${
+            isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'
+          }`}
         >
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-emerald-950 border border-emerald-800 flex items-center justify-center text-emerald-400">
+            <div className={`w-7 h-7 rounded-lg border flex items-center justify-center ${
+              isLight ? 'bg-emerald-50 border-emerald-300 text-emerald-600' : 'bg-emerald-950 border-emerald-800 text-emerald-400'
+            }`}>
               <Bot className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-bold text-xs text-white flex items-center gap-1.5">
+              <div className={`font-bold text-xs flex items-center gap-1.5 ${
+                isLight ? 'text-slate-900' : 'text-white'
+              }`}>
                 <span>{getTranslation(language, 'voice_assistant')}</span>
                 <Sparkles className="w-3 h-3 text-emerald-400" />
               </div>
-              <p className="text-[10px] text-slate-400">Multilingual Agromet Assistant ({language})</p>
+              <p className={`text-[10px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Multilingual Agromet Assistant ({language})</p>
             </div>
           </div>
 
-          <button className="text-slate-400 hover:text-white p-1">
+          <button className={`p-1 ${isLight ? 'text-slate-400 hover:text-slate-700' : 'text-slate-400 hover:text-white'}`}>
             {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
           </button>
         </div>
@@ -124,6 +138,8 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
                     className={`max-w-[85%] p-2.5 rounded-xl leading-relaxed ${
                       msg.sender === 'user'
                         ? 'bg-emerald-600 text-white rounded-br-none'
+                        : isLight
+                        ? 'bg-slate-100 text-slate-800 border border-slate-200 rounded-bl-none'
                         : 'bg-slate-950 text-slate-200 border border-slate-800 rounded-bl-none'
                     }`}
                   >
@@ -139,13 +155,19 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
                 e.preventDefault();
                 processQuery(queryText);
               }}
-              className="flex items-center gap-1.5 pt-1 border-t border-slate-800"
+              className={`flex items-center gap-1.5 pt-1 border-t ${
+                isLight ? 'border-slate-200' : 'border-slate-800'
+              }`}
             >
               <button
                 type="button"
                 onClick={handleStartListening}
-                className={`p-2.5 rounded-xl text-white transition-all cursor-pointer ${
-                  isListening ? 'bg-rose-600 animate-pulse' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                className={`p-2.5 rounded-xl transition-all cursor-pointer ${
+                  isListening
+                    ? 'bg-rose-600 animate-pulse text-white'
+                    : isLight
+                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
                 }`}
                 title="Voice Input (Mic)"
               >
@@ -157,7 +179,11 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
                 value={queryText}
                 onChange={(e) => setQueryText(e.target.value)}
                 placeholder={getTranslation(language, 'ask_question')}
-                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                className={`flex-1 border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emerald-500 ${
+                  isLight
+                    ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
+                    : 'bg-slate-950 border-slate-800 text-white placeholder-slate-500'
+                }`}
               />
 
               <button

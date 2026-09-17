@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+﻿import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import { Layers, MapPin, Info, Sparkles, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders } from 'lucide-react';
 import { PanchayatItem } from '../types';
@@ -491,7 +491,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
         blocksLayerRef.current = bgOutlineLayer;
       }
 
-      // Add the Gram Panchayats Layer on top — FILTERED STRICTLY to constituent panchayats of selected block
+      // Add the Gram Panchayats Layer on top â€” FILTERED STRICTLY to constituent panchayats of selected block
       const panchayatsLayer = L.geoJSON(panchayatsData, {
         filter: (feature) => {
           // If no specific block was selected, DO NOT show Gram Panchayats
@@ -522,7 +522,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
             <div style="font-family: sans-serif; font-size: 11px; text-align: center;">
               <strong style="color: #34d399; font-size: 12px;">${props.panchayat_name} GP</strong>
               <div style="color: #94a3b8; font-size: 10px;">${getTranslation(language, 'village_label')} ${props.village_name || props.panchayat_name}</div>
-              <div style="font-size: 10px; color: #38bdf8; font-weight: 700; margin-top: 2px;">${getTranslation(language, 'ai_refined_label')} ${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
+              <div style="font-size: 10px; color: #38bdf8; font-weight: 700; margin-top: 2px;">${getTranslation(language, 'ai_refined_label')} ${(props.refined_tmax || 30.5).toFixed(1)}Â°C</div>
               <div style="font-size: 9px; color: #a7f3d0; margin-top: 2px;">${getTranslation(language, 'tooltip_click_telemetry')}</div>
             </div>
           `, {
@@ -598,11 +598,11 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   </div>
                   <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px 7px; border-radius: 8px;">
                     <div style="color: #94a3b8; font-size: 0.65rem; font-weight: 600;">NWP BASELINE</div>
-                    <div style="color: #cbd5e1; font-weight: 700; font-family: monospace;">${(props.official_tmax || 31.0).toFixed(1)}°C</div>
+                    <div style="color: #cbd5e1; font-weight: 700; font-family: monospace;">${(props.official_tmax || 31.0).toFixed(1)}Â°C</div>
                   </div>
                   <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px 7px; border-radius: 8px;">
                     <div style="color: #94a3b8; font-size: 0.65rem; font-weight: 600;">AI REFINED TMAX</div>
-                    <div style="color: #34d399; font-weight: 800; font-family: monospace;">${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
+                    <div style="color: #34d399; font-weight: 800; font-family: monospace;">${(props.refined_tmax || 30.5).toFixed(1)}Â°C</div>
                   </div>
                 </div>
                 <div style="font-size: 0.68rem; color: #94a3b8; margin-bottom: 8px;">
@@ -612,7 +612,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
               const btn = document.createElement('button');
               btn.className = 'w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer mt-1 flex items-center justify-center gap-1.5';
-              btn.innerHTML = '<span>View Telemetry Details →</span>';
+              btn.innerHTML = '<span>View Telemetry Details â†’</span>';
               btn.onclick = (event) => {
                 event.stopPropagation();
                 onSelectPanchayat(pItem);
@@ -632,17 +632,21 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
   }, [blocksData, panchayatsData, activeLayer, hierarchyLevel, selectedBlockName, selectedDistrict, selectedFeature, language]);
 
+  const isLight = theme === 'light';
+
   return (
-    <div className="w-full flex flex-col gap-4 font-sans">
+    <div className={`w-full flex flex-col gap-4 font-sans ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
       
       {/* Control Ribbon with Administrative Cascading Dropdowns */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4 text-white">
+      <div className={`border rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4 ${
+        isLight ? 'bg-white border-slate-200 shadow-slate-200/50' : 'bg-slate-900 border-slate-800 shadow-black/50'
+      }`}>
         <div>
-          <h2 className="text-lg font-black text-white flex items-center gap-2">
+          <h2 className={`text-lg font-black flex items-center gap-2 ${isLight ? 'text-slate-900' : 'text-white'}`}>
             <MapPin className="w-5 h-5 text-emerald-500" />
             {getTranslation(language, 'admin_gis_title')}
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
             {getTranslation(language, 'admin_gis_subtitle')}
           </p>
         </div>
@@ -651,16 +655,22 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
           {/* Administrative Cascading Selector: [State] -> [District] -> [Block] */}
           <div className="flex items-center gap-2 flex-wrap">
             {/* 1. State Selector */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300">
-              <span className="text-[10px] text-emerald-400 uppercase font-mono">{getTranslation(language, 'state_label')}</span>
-              <span className="text-white font-semibold">{getTranslation(language, 'state_wb')}</span>
+            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold ${
+              isLight ? 'bg-slate-100 border-slate-300 text-slate-700' : 'bg-slate-950 border-slate-800 text-slate-300'
+            }`}>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase font-mono">{getTranslation(language, 'state_label')}</span>
+              <span className={`font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>{getTranslation(language, 'state_wb')}</span>
             </div>
 
             {/* 2. District Dropdown */}
             <select
               value={selectedDistrict}
               onChange={(e) => handleDistrictSelect(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer transition-colors"
+              className={`px-3 py-1.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer transition-colors ${
+                isLight
+                  ? 'bg-slate-50 border-slate-300 text-slate-800 hover:border-slate-400'
+                  : 'bg-slate-950 border-slate-800 text-slate-200 hover:border-slate-700'
+              }`}
             >
               <option value="">{getTranslation(language, 'all_districts_option')}</option>
               {districtsList.map(d => (
@@ -673,7 +683,11 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
               value={selectedBlock}
               onChange={(e) => handleBlockSelect(e.target.value)}
               disabled={!selectedDistrict}
-              className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className={`px-3 py-1.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors ${
+                isLight
+                  ? 'bg-slate-50 border-slate-300 text-slate-800 hover:border-slate-400'
+                  : 'bg-slate-950 border-slate-800 text-slate-200 hover:border-slate-700'
+              }`}
             >
               <option value="">
                 {selectedDistrict ? getTranslation(language, 'select_block_option') : getTranslation(language, 'choose_district_first')}
@@ -687,7 +701,9 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
             {(selectedDistrict || selectedBlockName || hierarchyLevel === 'PANCHAYAT') && (
               <button
                 onClick={handleResetToBlocks}
-                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 rounded-xl border border-slate-700 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-sm"
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-sm text-emerald-600 ${
+                  isLight ? 'bg-slate-100 hover:bg-slate-200 border-slate-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-700'
+                }`}
                 title="Reset view to all West Bengal CD blocks"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -711,7 +727,9 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                 onMouseLeave={handleLayerMouseLeave}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer relative ${
                   activeLayer === layer.id
-                    ? 'bg-emerald-950 border-emerald-500 text-emerald-400 shadow-sm'
+                    ? 'bg-emerald-600 border-emerald-500 text-white shadow-sm'
+                    : isLight
+                    ? 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
                     : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
                 }`}
               >
@@ -725,11 +743,13 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 shadow-sm ${
                 showDataDrawer
                   ? 'bg-emerald-600 border-emerald-500 text-white shadow-emerald-900/40 ring-2 ring-emerald-500/30'
+                  : isLight
+                  ? 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
                   : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800 hover:border-slate-700'
               }`}
               title="Expand to inspect live comparative administrative data"
             >
-              <BarChart2 className="w-3.5 h-3.5 text-emerald-400" />
+              <BarChart2 className="w-3.5 h-3.5 text-emerald-500" />
               <span>{showDataDrawer ? getTranslation(language, 'btn_hide_data') : getTranslation(language, 'btn_compare_data')}</span>
               {showDataDrawer ? <ChevronUp className="w-3.5 h-3.5 ml-0.5" /> : <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
             </button>
@@ -739,44 +759,54 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
               const meaning = getLayerMeaning(hoveredLayerId, language);
               return (
                 <div 
-                  className="absolute top-full right-0 mt-3 z-[1100] w-96 max-w-[90vw] p-4 rounded-2xl bg-slate-900/98 backdrop-blur-2xl border border-emerald-500/50 shadow-2xl text-white animate-in fade-in zoom-in-95 duration-200 pointer-events-auto"
+                  className={`absolute top-full right-0 mt-3 z-[1100] w-96 max-w-[90vw] p-4 rounded-2xl border shadow-2xl animate-in fade-in zoom-in-95 duration-200 pointer-events-auto backdrop-blur-2xl ${
+                    isLight
+                      ? 'bg-white/98 border-emerald-400/50 text-slate-900 shadow-slate-300/60'
+                      : 'bg-slate-900/98 border-emerald-500/50 text-white shadow-black/60'
+                  }`}
                   onMouseEnter={() => {}}
                   onMouseLeave={handleLayerMouseLeave}
                 >
-                  <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5 mb-3">
+                  <div className={`flex items-start justify-between gap-2 border-b pb-2.5 mb-3 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
                     <div>
-                      <div className="text-[10px] font-mono text-emerald-400 uppercase font-bold tracking-wider mb-0.5">
+                      <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase font-bold tracking-wider mb-0.5">
                         {meaning.badge}
                       </div>
-                      <h4 className="text-sm font-black text-white flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <h4 className={`text-sm font-black flex items-center gap-1.5 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                        <Sparkles className="w-4 h-4 text-emerald-500 shrink-0" />
                         {meaning.title}
                       </h4>
                     </div>
-                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 font-semibold shrink-0">
+                    <span className={`font-mono text-[10px] px-2 py-0.5 rounded-md border font-semibold shrink-0 ${
+                      isLight ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-emerald-950/90 border-emerald-500/40 text-emerald-300'
+                    }`}>
                       {meaning.formula}
                     </span>
                   </div>
 
                   <div className="space-y-2.5 text-xs">
-                    <p className="text-slate-200 leading-relaxed font-medium">
+                    <p className={`leading-relaxed font-medium ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>
                       {meaning.summary}
                     </p>
 
-                    <div className="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800/90 space-y-1">
-                      <div className="text-[10px] font-bold text-sky-400 uppercase tracking-wide flex items-center gap-1">
-                        <span>🔬 {language === 'hi-IN' ? 'वैज्ञानिक आधार एवं डाउनस्केलिंग' : language === 'bn-IN' ? 'বৈজ্ঞানিক ভিত্তি ও ডাউনস্কেলিং' : 'Physical Science & Downscaling'}</span>
+                    <div className={`p-2.5 rounded-xl border space-y-1 ${
+                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950/90 border-slate-800/90'
+                    }`}>
+                      <div className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wide flex items-center gap-1">
+                        <span>ðŸ”¬ {language === 'hi-IN' ? 'à¤µà¥ˆà¤œà¥à¤žà¤¾à¤¨à¤¿à¤• à¤†à¤§à¤¾à¤° à¤à¤µà¤‚ à¤¡à¤¾à¤‰à¤¨à¤¸à¥à¤•à¥‡à¤²à¤¿à¤‚à¤—' : language === 'bn-IN' ? 'à¦¬à§ˆà¦œà§à¦žà¦¾à¦¨à¦¿à¦• à¦­à¦¿à¦¤à§à¦¤à¦¿ à¦“ à¦¡à¦¾à¦‰à¦¨à¦¸à§à¦•à§‡à¦²à¦¿à¦‚' : 'Physical Science & Downscaling'}</span>
                       </div>
-                      <p className="text-[11px] text-slate-300 leading-normal">
+                      <p className={`text-[11px] leading-normal ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
                         {meaning.science}
                       </p>
                     </div>
 
-                    <div className="bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-800/50 space-y-1">
-                      <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wide flex items-center gap-1">
-                        <span>🌱 {language === 'hi-IN' ? 'कृषि एवं फसल सुरक्षा लाभ' : language === 'bn-IN' ? 'কৃষি ও ফসল সুরক্ষা সুবিধা' : 'Agronomic Impact & Safety'}</span>
+                    <div className={`p-2.5 rounded-xl border space-y-1 ${
+                      isLight ? 'bg-emerald-50 border-emerald-200' : 'bg-emerald-950/40 border-emerald-800/50'
+                    }`}>
+                      <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wide flex items-center gap-1">
+                        <span>ðŸŒ± {language === 'hi-IN' ? 'à¤•à¥ƒà¤·à¤¿ à¤à¤µà¤‚ à¤«à¤¸à¤² à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤²à¤¾à¤­' : language === 'bn-IN' ? 'à¦•à§ƒà¦·à¦¿ à¦“ à¦«à¦¸à¦² à¦¸à§à¦°à¦•à§à¦·à¦¾ à¦¸à§à¦¬à¦¿à¦§à¦¾' : 'Agronomic Impact & Safety'}</span>
                       </div>
-                      <p className="text-[11px] text-emerald-200 leading-normal">
+                      <p className={`text-[11px] leading-normal ${isLight ? 'text-emerald-800' : 'text-emerald-200'}`}>
                         {meaning.benefit}
                       </p>
                     </div>
@@ -790,84 +820,96 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
       {/* Expandable Administrative Data Telemetry & Comparison Panel */}
       {showDataDrawer && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl text-white space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className={`border rounded-2xl p-4 shadow-2xl space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 ${
+          isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+        }`}>
           {/* Drawer Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div className={`flex flex-wrap items-center justify-between gap-3 border-b pb-3 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
             <div>
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-emerald-400" />
+              <h3 className={`text-sm font-extrabold flex items-center gap-2 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                <Sliders className="w-4 h-4 text-emerald-500" />
                 {getTranslation(language, 'data_insights_title')}
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                 {getTranslation(language, 'data_insights_subtitle')}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold">
+              <span className={`px-2.5 py-1 rounded-lg border text-xs font-mono font-bold ${
+                isLight ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
+              }`}>
                 {hierarchyLevel === 'BLOCK'
-                  ? `${dataStats.count} ${language === 'hi-IN' ? 'प्रखंड (CD Blocks)' : language === 'bn-IN' ? 'সিডি ব্লক' : 'CD Blocks'}`
-                  : `${dataStats.count} ${language === 'hi-IN' ? 'ग्राम पंचायतें' : language === 'bn-IN' ? 'গ্রাম পঞ্চায়েত' : 'Gram Panchayats'}`}
+                  ? `${dataStats.count} ${language === 'hi-IN' ? 'à¤ªà¥à¤°à¤–à¤‚à¤¡ (CD Blocks)' : language === 'bn-IN' ? 'à¦¸à¦¿à¦¡à¦¿ à¦¬à§à¦²à¦•' : 'CD Blocks'}`
+                  : `${dataStats.count} ${language === 'hi-IN' ? 'à¤—à¥à¤°à¤¾à¤® à¤ªà¤‚à¤šà¤¾à¤¯à¤¤à¥‡à¤‚' : language === 'bn-IN' ? 'à¦—à§à¦°à¦¾à¦® à¦ªà¦žà§à¦šà¦¾à¦¯à¦¼à§‡à¦¤' : 'Gram Panchayats'}`}
               </span>
               <button
                 onClick={() => setShowDataDrawer(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer text-xs"
+                className={`p-1 rounded-lg transition-colors cursor-pointer text-xs ${
+                  isLight ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-100' : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                }`}
               >
-                ✕
+                âœ•
               </button>
             </div>
           </div>
 
           {/* 4 Live Aggregated KPI Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-              <div className="text-[11px] text-slate-400 font-medium">{getTranslation(language, 'stat_avg_refined')}</div>
-              <div className="text-xl font-extrabold text-emerald-400 font-mono mt-0.5">{dataStats.avgRefined}°C</div>
+            <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
+              <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'stat_avg_refined')}</div>
+              <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">{dataStats.avgRefined}Â°C</div>
             </div>
-            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-              <div className="text-[11px] text-slate-400 font-medium">{getTranslation(language, 'stat_avg_nwp')}</div>
-              <div className="text-xl font-extrabold text-slate-200 font-mono mt-0.5">{dataStats.avgOfficial}°C</div>
+            <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
+              <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'stat_avg_nwp')}</div>
+              <div className={`text-xl font-extrabold font-mono mt-0.5 ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>{dataStats.avgOfficial}Â°C</div>
             </div>
-            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-              <div className="text-[11px] text-slate-400 font-medium">{getTranslation(language, 'stat_mean_residual')}</div>
-              <div className="text-xl font-extrabold text-sky-400 font-mono mt-0.5">±{dataStats.meanResidual}°C</div>
+            <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
+              <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'stat_mean_residual')}</div>
+              <div className="text-xl font-extrabold text-sky-600 dark:text-sky-400 font-mono mt-0.5">Â±{dataStats.meanResidual}Â°C</div>
             </div>
-            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-              <div className="text-[11px] text-slate-400 font-medium">{getTranslation(language, 'stat_reliability_rate')}</div>
-              <div className="text-xl font-extrabold text-amber-400 font-mono mt-0.5">{dataStats.highReliabilityRate}%</div>
+            <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
+              <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'stat_reliability_rate')}</div>
+              <div className="text-xl font-extrabold text-amber-600 dark:text-amber-400 font-mono mt-0.5">{dataStats.highReliabilityRate}%</div>
             </div>
           </div>
 
           {/* Search & Filter Bar */}
           <div className="flex items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${isLight ? 'text-slate-400' : 'text-slate-500'}`} />
               <input
                 type="text"
                 value={dataSearchTerm}
                 onChange={(e) => setDataSearchTerm(e.target.value)}
                 placeholder={getTranslation(language, 'search_units_placeholder')}
-                className="w-full pl-9 pr-7 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className={`w-full pl-9 pr-7 py-1.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  isLight
+                    ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
+                    : 'bg-slate-950 border-slate-800 text-white placeholder-slate-500'
+                }`}
               />
               {dataSearchTerm && (
                 <button
                   onClick={() => setDataSearchTerm('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer"
+                  className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-xs cursor-pointer ${isLight ? 'text-slate-400 hover:text-slate-700' : 'text-slate-400 hover:text-white'}`}
                 >
-                  ✕
+                  âœ•
                 </button>
               )}
             </div>
 
-            <div className="text-xs text-slate-400 hidden sm:block">
-              {language === 'hi-IN' ? 'मानचित्र पर हाइलाइट करने के लिए पंक्ति पर क्लिक करें' : language === 'bn-IN' ? 'মানচিত্রে দেখতে সারিতে ক্লিক করুন' : 'Click any row to focus & inspect on map'}
+            <div className={`text-xs hidden sm:block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+              {language === 'hi-IN' ? 'à¤®à¤¾à¤¨à¤šà¤¿à¤¤à¥à¤° à¤ªà¤° à¤¹à¤¾à¤‡à¤²à¤¾à¤‡à¤Ÿ à¤•à¤°à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤ªà¤‚à¤•à¥à¤¤à¤¿ à¤ªà¤° à¤•à¥à¤²à¤¿à¤• à¤•à¤°à¥‡à¤‚' : language === 'bn-IN' ? 'à¦®à¦¾à¦¨à¦šà¦¿à¦¤à§à¦°à§‡ à¦¦à§‡à¦–à¦¤à§‡ à¦¸à¦¾à¦°à¦¿à¦¤à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨' : 'Click any row to focus & inspect on map'}
             </div>
           </div>
 
           {/* Comparative Data Table */}
-          <div className="overflow-x-auto max-h-64 overflow-y-auto rounded-xl border border-slate-800">
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="bg-slate-950 text-slate-400 font-mono text-[11px] uppercase tracking-wider sticky top-0 z-10 border-b border-slate-800">
+          <div className={`overflow-x-auto max-h-64 overflow-y-auto rounded-xl border ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
+            <table className={`w-full text-left text-xs ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+              <thead className={`font-mono text-[11px] uppercase tracking-wider sticky top-0 z-10 border-b ${
+                isLight ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-slate-950 text-slate-400 border-slate-800'
+              }`}>
                 <tr>
                   <th className="py-2.5 px-3">{getTranslation(language, 'table_unit_name')}</th>
                   <th className="py-2.5 px-3">{getTranslation(language, 'table_district')}</th>
@@ -879,7 +921,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   <th className="py-2.5 px-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 bg-slate-900/60">
+              <tbody className={`divide-y ${isLight ? 'divide-slate-200 bg-white' : 'divide-slate-800/60 bg-slate-900/60'}`}>
                 {filteredFeatures.map((f: any, idx: number) => {
                   const props = f.properties || {};
                   const unitName = props.panchayat_name || props.village_name || props.block_name || `Unit #${idx + 1}`;
@@ -897,31 +939,35 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                     <tr 
                       key={props.lgd_code || idx}
                       onClick={() => handleTableRowClick(props, f)}
-                      className="hover:bg-slate-800/70 transition-colors cursor-pointer"
+                      className={`transition-colors cursor-pointer ${isLight ? 'hover:bg-emerald-50/60' : 'hover:bg-slate-800/70'}`}
                     >
-                      <td className="py-2 px-3 font-semibold text-white flex items-center gap-1.5">
-                        <MapPin className="w-3 h-3 text-emerald-400 shrink-0" />
+                      <td className={`py-2 px-3 font-semibold flex items-center gap-1.5 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                        <MapPin className="w-3 h-3 text-emerald-500 shrink-0" />
                         <span>{unitName}</span>
                       </td>
-                      <td className="py-2 px-3 text-slate-400">{district}</td>
-                      <td className="py-2 px-3 font-mono text-slate-300">{off}°C</td>
-                      <td className="py-2 px-3 font-mono font-bold text-emerald-400">{ref}°C</td>
+                      <td className={`py-2 px-3 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{district}</td>
+                      <td className={`py-2 px-3 font-mono ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>{off}Â°C</td>
+                      <td className="py-2 px-3 font-mono font-bold text-emerald-600 dark:text-emerald-400">{ref}Â°C</td>
                       <td className="py-2 px-3 font-mono">
                         <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                          isNegative ? 'bg-sky-950 text-sky-400 border border-sky-800' :
-                          isPositive ? 'bg-amber-950 text-amber-400 border border-amber-800' :
-                          'bg-slate-800 text-slate-300'
+                          isNegative
+                            ? isLight ? 'bg-sky-100 text-sky-700 border border-sky-300' : 'bg-sky-950 text-sky-400 border border-sky-800'
+                            : isPositive
+                            ? isLight ? 'bg-amber-100 text-amber-700 border border-amber-300' : 'bg-amber-950 text-amber-400 border border-amber-800'
+                            : isLight ? 'bg-slate-100 text-slate-600' : 'bg-slate-800 text-slate-300'
                         }`}>
-                          {corr > 0 ? `+${corr.toFixed(2)}` : corr.toFixed(2)}°C
+                          {corr > 0 ? `+${corr.toFixed(2)}` : corr.toFixed(2)}Â°C
                         </span>
                       </td>
                       <td className="py-2 px-3">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+                        <span className={`inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                          isLight ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-emerald-950 text-emerald-400 border-emerald-800'
+                        }`}>
                           <ShieldCheck className="w-3 h-3" />
                           {rel}
                         </span>
                       </td>
-                      <td className="py-2 px-3 font-mono text-slate-400">{elev}m</td>
+                      <td className={`py-2 px-3 font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{elev}m</td>
                       <td className="py-2 px-3 text-right">
                         <button
                           onClick={(e) => {
@@ -931,9 +977,11 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                               handleBlockSelect(props.block_name);
                             }
                           }}
-                          className="px-2 py-1 rounded bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                          className={`px-2 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer hover:bg-emerald-600 hover:text-white ${
+                            isLight ? 'bg-slate-100 text-slate-700' : 'bg-slate-800 text-slate-300'
+                          }`}
                         >
-                          {hierarchyLevel === 'BLOCK' ? 'Zoom →' : 'Inspect'}
+                          {hierarchyLevel === 'BLOCK' ? 'Zoom â†’' : 'Inspect'}
                         </button>
                       </td>
                     </tr>
@@ -948,22 +996,22 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
       {/* Level-of-Detail Dynamic HUD Banner */}
       <div className={`p-3 rounded-xl border flex items-center justify-between text-xs font-medium transition-colors ${
         hierarchyLevel === 'BLOCK'
-          ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300'
-          : 'bg-sky-950/40 border-sky-800/60 text-sky-300'
+          ? isLight ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300'
+          : isLight ? 'bg-sky-50 border-sky-200 text-sky-800' : 'bg-sky-950/40 border-sky-800/60 text-sky-300'
       }`}>
         <div className="flex items-center gap-2">
           {hierarchyLevel === 'BLOCK' ? (
             <>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
               <span>
-                <strong>{getTranslation(language, 'lod_level_1')}</strong> — {getTranslation(language, 'lod_level_1_desc')}
+                <strong>{getTranslation(language, 'lod_level_1')}</strong> â€” {getTranslation(language, 'lod_level_1_desc')}
               </span>
             </>
           ) : (
             <>
               <span className="w-2.5 h-2.5 rounded-full bg-sky-400" />
               <span>
-                <strong>{getTranslation(language, 'lod_level_2')}</strong> — {getTranslation(language, 'lod_level_2_desc')} <strong>{selectedBlockName ? ` ${selectedBlockName}` : ''}</strong> {selectedDistrict ? `(${selectedDistrict})` : ''}.
+                <strong>{getTranslation(language, 'lod_level_2')}</strong> â€” {getTranslation(language, 'lod_level_2_desc')} <strong>{selectedBlockName ? ` ${selectedBlockName}` : ''}</strong> {selectedDistrict ? `(${selectedDistrict})` : ''}.
               </span>
             </>
           )}
@@ -972,9 +1020,11 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
         {hierarchyLevel === 'PANCHAYAT' && (
           <button
             onClick={handleResetToBlocks}
-            className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg border border-slate-700 text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shrink-0 ml-2"
+            className={`px-2.5 py-1 rounded-lg border text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shrink-0 ml-2 ${
+              isLight ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100' : 'bg-slate-900 border-slate-700 text-white hover:bg-slate-800'
+            }`}
           >
-            <ArrowLeft className="w-3 h-3 text-emerald-400" />
+            <ArrowLeft className="w-3 h-3 text-emerald-500" />
             {getTranslation(language, 'back_to_blocks')}
           </button>
         )}
@@ -983,13 +1033,19 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
       {/* Map Display & Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-8 relative">
-          <div className="w-full h-[620px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative">
+          <div className={`w-full h-[620px] rounded-2xl overflow-hidden border shadow-2xl relative ${
+            isLight ? 'border-slate-300' : 'border-slate-800'
+          }`}>
             <div ref={mapContainerRef} className="w-full h-full" />
 
             {/* Map Legend */}
-            <div className="absolute bottom-4 left-4 z-[1000] bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-xl p-3 shadow-2xl text-xs font-sans text-white">
-              <div className="font-bold text-slate-200 mb-1.5 flex items-center gap-1.5 border-b border-slate-800 pb-1">
-                <Layers className="w-3.5 h-3.5 text-emerald-400" />
+            <div className={`absolute bottom-4 left-4 z-[1000] backdrop-blur-md border rounded-xl p-3 shadow-2xl text-xs font-sans ${
+              isLight
+                ? 'bg-white/95 border-slate-300 text-slate-800'
+                : 'bg-slate-900/95 border-slate-800 text-white'
+            }`}>
+              <div className={`font-bold mb-1.5 flex items-center gap-1.5 border-b pb-1 ${isLight ? 'text-slate-700 border-slate-200' : 'text-slate-200 border-slate-800'}`}>
+                <Layers className="w-3.5 h-3.5 text-emerald-500" />
                 <span>{getTranslation(language, 'legend_title')}</span>
               </div>
               <div className="space-y-1 text-[11px]">
@@ -1013,59 +1069,61 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
         {/* Selected Polygon Telemetry Inspector */}
         <div className="lg:col-span-4 flex flex-col gap-3">
           {selectedFeature ? (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl text-white space-y-4">
-              <div className="flex items-start justify-between border-b border-slate-800 pb-3">
+            <div className={`border rounded-2xl p-5 shadow-xl space-y-4 ${
+              isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+            }`}>
+              <div className={`flex items-start justify-between border-b pb-3 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
                 <div>
-                  <div className="text-[10px] font-mono text-emerald-400 uppercase font-bold tracking-wider">
+                  <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase font-bold tracking-wider">
                     {selectedFeature.village_name || selectedFeature.panchayat_name ? getTranslation(language, 'gram_panchayat_badge') : getTranslation(language, 'cd_block_badge')}
                   </div>
-                  <h3 className="text-lg font-extrabold text-white">
+                  <h3 className={`text-lg font-extrabold ${isLight ? 'text-slate-900' : 'text-white'}`}>
                     {selectedFeature.panchayat_name || selectedFeature.block_name}
                   </h3>
                   {selectedFeature.village_name && (
-                    <div className="text-xs text-slate-400 italic">{getTranslation(language, 'village_label')} {selectedFeature.village_name}</div>
+                    <div className={`text-xs italic ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'village_label')} {selectedFeature.village_name}</div>
                   )}
-                  <span className="font-mono text-xs text-emerald-400 font-bold block mt-1">
+                  <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-bold block mt-1">
                     {getTranslation(language, 'lgd_code_label')} {selectedFeature.lgd_code}
                   </span>
                 </div>
                 <button
                   onClick={() => setSelectedFeature(null)}
-                  className="text-slate-400 hover:text-white cursor-pointer text-sm"
+                  className={`cursor-pointer text-sm ${isLight ? 'text-slate-400 hover:text-slate-700' : 'text-slate-400 hover:text-white'}`}
                 >
-                  ✕
+                  âœ•
                 </button>
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{getTranslation(language, 'admin_metadata_title')}</span>
-                  <div>{getTranslation(language, 'block_label')} <strong className="text-white">{selectedFeature.block_name}</strong></div>
-                  <div>{getTranslation(language, 'district_label')} <strong className="text-white">{selectedFeature.district_name}</strong></div>
-                  <div>{getTranslation(language, 'pilot_state_label')} <strong className="text-emerald-400">{getTranslation(language, 'state_wb')}</strong></div>
-                  <div>{getTranslation(language, 'area_label')} <strong className="text-emerald-400 font-mono">{selectedFeature.area_sqkm} km²</strong></div>
+                <div className={`p-3 rounded-xl border space-y-1 ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
+                  <span className={`text-[10px] uppercase font-bold block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'admin_metadata_title')}</span>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'block_label')} <strong className={isLight ? 'text-slate-900' : 'text-white'}>{selectedFeature.block_name}</strong></div>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'district_label')} <strong className={isLight ? 'text-slate-900' : 'text-white'}>{selectedFeature.district_name}</strong></div>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'pilot_state_label')} <strong className="text-emerald-600 dark:text-emerald-400">{getTranslation(language, 'state_wb')}</strong></div>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'area_label')} <strong className="text-emerald-600 dark:text-emerald-400 font-mono">{selectedFeature.area_sqkm} kmÂ²</strong></div>
                 </div>
 
-                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{getTranslation(language, 'srtm_terrain_title')}</span>
-                  <div>{getTranslation(language, 'elevation_label')} <strong className="text-sky-400 font-mono">{selectedFeature.elevation_m || 25} m</strong></div>
-                  <div>{getTranslation(language, 'soil_profile_label')} <strong className="text-white">{selectedFeature.soil_type || 'Gangetic Deep Silt Loam'}</strong></div>
-                  <div>{getTranslation(language, 'dominant_crops_label')} <strong className="text-emerald-400">{selectedFeature.dominant_crop || 'Aman & Boro Paddy, Jute, Potato'}</strong></div>
+                <div className={`p-3 rounded-xl border space-y-1 ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
+                  <span className={`text-[10px] uppercase font-bold block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'srtm_terrain_title')}</span>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'elevation_label')} <strong className="text-sky-600 dark:text-sky-400 font-mono">{selectedFeature.elevation_m || 25} m</strong></div>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'soil_profile_label')} <strong className={isLight ? 'text-slate-900' : 'text-white'}>{selectedFeature.soil_type || 'Gangetic Deep Silt Loam'}</strong></div>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'dominant_crops_label')} <strong className="text-emerald-600 dark:text-emerald-400">{selectedFeature.dominant_crop || 'Aman & Boro Paddy, Jute, Potato'}</strong></div>
                 </div>
 
-                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{getTranslation(language, 'two_stage_downscaling_title')}</span>
+                <div className={`p-3 rounded-xl border space-y-1 ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
+                  <span className={`text-[10px] uppercase font-bold block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'two_stage_downscaling_title')}</span>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">{getTranslation(language, 'official_nwp_label')}</span>
-                    <span className="font-mono text-slate-200">{(selectedFeature.official_tmax || 31.0).toFixed(1)}°C</span>
+                    <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{getTranslation(language, 'official_nwp_label')}</span>
+                    <span className={`font-mono ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>{(selectedFeature.official_tmax || 31.0).toFixed(1)}Â°C</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">{getTranslation(language, 'ai_refined_label')}</span>
-                    <span className="font-mono text-emerald-400 font-extrabold">{(selectedFeature.refined_tmax || 30.5).toFixed(1)}°C</span>
+                    <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{getTranslation(language, 'ai_refined_label')}</span>
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-extrabold">{(selectedFeature.refined_tmax || 30.5).toFixed(1)}Â°C</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">{getTranslation(language, 'residual_dy_label')}</span>
-                    <span className="font-mono text-sky-400">{(selectedFeature.correction_tmax || -0.5).toFixed(2)}°C</span>
+                    <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{getTranslation(language, 'residual_dy_label')}</span>
+                    <span className="font-mono text-sky-600 dark:text-sky-400">{(selectedFeature.correction_tmax || -0.5).toFixed(2)}Â°C</span>
                   </div>
                 </div>
 
@@ -1107,9 +1165,11 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
               </div>
             </div>
           ) : (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-slate-400 h-full flex flex-col items-center justify-center space-y-2">
+            <div className={`border rounded-2xl p-6 text-center h-full flex flex-col items-center justify-center space-y-2 ${
+              isLight ? 'bg-slate-50 border-slate-200 text-slate-500' : 'bg-slate-900 border-slate-800 text-slate-400'
+            }`}>
               <Compass className="w-8 h-8 text-emerald-500 animate-pulse" />
-              <h4 className="text-sm font-bold text-white">{getTranslation(language, 'inspector_placeholder_title')}</h4>
+              <h4 className={`text-sm font-bold ${isLight ? 'text-slate-700' : 'text-white'}`}>{getTranslation(language, 'inspector_placeholder_title')}</h4>
               <p className="text-xs max-w-xs leading-relaxed">
                 {getTranslation(language, 'inspector_placeholder_desc')}
               </p>
@@ -1134,3 +1194,4 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 };
 
 export default GisMapTab;
+

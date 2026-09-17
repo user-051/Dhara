@@ -181,60 +181,92 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Admin Login Modal Popup */}
       {showLoginModal && (
-        <div className="fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 font-sans">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl relative text-white">
+        <div className={`fixed inset-0 z-[9999] backdrop-blur-md flex items-center justify-center p-4 font-sans ${
+          theme === 'light' ? 'bg-slate-900/30' : 'bg-slate-950/80'
+        }`}>
+          <div className={`border rounded-2xl p-6 max-w-md w-full shadow-2xl relative ${
+            theme === 'light'
+              ? 'bg-white border-slate-200 text-slate-900 shadow-slate-300/60'
+              : 'bg-slate-900 border-slate-800 text-white shadow-black/80'
+          }`}>
             <button
               onClick={() => setShowLoginModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer"
+              className={`absolute top-4 right-4 cursor-pointer ${
+                theme === 'light' ? 'text-slate-400 hover:text-slate-700' : 'text-slate-400 hover:text-white'
+              }`}
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-950 border border-emerald-800 flex items-center justify-center text-emerald-400">
+              <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
+                theme === 'light' ? 'bg-emerald-50 border-emerald-300 text-emerald-600' : 'bg-emerald-950 border-emerald-800 text-emerald-400'
+              }`}>
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Admin / Extension Officer Login</h3>
-                <p className="text-xs text-slate-400">Access operational settings & model validation</p>
+                <h3 className={`text-lg font-bold ${
+                  theme === 'light' ? 'text-slate-900' : 'text-white'
+                }`}>Admin / Extension Officer Login</h3>
+                <p className={`text-xs ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>Access operational settings &amp; model validation</p>
               </div>
             </div>
 
             <form onSubmit={handleFormSubmit} className="space-y-4">
               {loginError && (
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-950 border border-rose-800 text-rose-300 text-xs">
+                <div className={`flex items-center gap-2 p-3 rounded-xl border text-xs ${
+                  theme === 'light'
+                    ? 'bg-rose-50 border-rose-300 text-rose-700'
+                    : 'bg-rose-950 border-rose-800 text-rose-300'
+                }`}>
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{loginError}</span>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Username</label>
+                <label className={`block text-xs font-semibold mb-1 ${
+                  theme === 'light' ? 'text-slate-700' : 'text-slate-300'
+                }`}>Username</label>
                 <div className="relative">
-                  <User className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
+                  <User className={`w-4 h-4 absolute left-3 top-3 ${
+                    theme === 'light' ? 'text-slate-400' : 'text-slate-500'
+                  }`} />
                   <input
                     type="text"
                     value={adminUsername}
                     onChange={(e) => setAdminUsername(e.target.value)}
                     placeholder="admin"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className={`w-full border rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-emerald-500 ${
+                      theme === 'light'
+                        ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
+                        : 'bg-slate-950 border-slate-800 text-white placeholder-slate-500'
+                    }`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+                <label className={`block text-xs font-semibold mb-1 ${
+                  theme === 'light' ? 'text-slate-700' : 'text-slate-300'
+                }`}>Password</label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
+                  <Lock className={`w-4 h-4 absolute left-3 top-3 ${
+                    theme === 'light' ? 'text-slate-400' : 'text-slate-500'
+                  }`} />
                   <input
                     type="password"
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="admin"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className={`w-full border rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-emerald-500 ${
+                      theme === 'light'
+                        ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
+                        : 'bg-slate-950 border-slate-800 text-white placeholder-slate-500'
+                    }`}
                   />
                 </div>
-                <div className="mt-1.5 text-xs font-mono text-emerald-400 font-medium">
+                <div className="mt-1.5 text-xs font-mono text-emerald-600 dark:text-emerald-400 font-medium">
                   <span>[password: admin]</span>
                 </div>
               </div>
@@ -243,7 +275,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowLoginModal(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+                    theme === 'light'
+                      ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                      : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                  }`}
                 >
                   Cancel
                 </button>

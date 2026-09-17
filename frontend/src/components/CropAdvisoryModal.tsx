@@ -263,7 +263,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
         onClose();
       }}
       className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 font-sans backdrop-blur-md transition-colors cursor-pointer ${
-        theme === 'light' ? 'bg-slate-900/40' : 'bg-slate-950/80'
+        theme === 'light' ? 'bg-slate-500/20' : 'bg-slate-950/80'
       }`}
     >
       <div 
