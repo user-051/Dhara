@@ -333,7 +333,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 200)}
-                className="w-full pl-9 pr-8 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-all"
+                className="w-full pl-9 pr-8 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all"
               />
               {searchQuery && (
                 <button
@@ -366,7 +366,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                           {item.block_name} Taluka • {item.district_name}
                         </div>
                       </div>
-                      <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700">
+                      <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">
                         {item.lgd_code}
                       </span>
                     </button>
@@ -384,7 +384,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
           <div className="bg-slate-900/90 border border-slate-800/90 backdrop-blur-xl rounded-2xl p-3.5 shadow-xl flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Filter className="w-3.5 h-3.5 text-sky-400" />
+                <Filter className="w-3.5 h-3.5 text-emerald-400" />
                 Filter & Layers
               </span>
               <span className="text-[10px] font-mono text-slate-500">Active: {activeLayer}</span>
@@ -402,7 +402,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                     onClick={() => setDistrictFilter(dist)}
                     className={`py-1 text-[11px] font-medium rounded-lg transition-all cursor-pointer ${
                       districtFilter === dist
-                        ? 'bg-slate-800 text-sky-400 font-semibold border border-slate-700 shadow-xs'
+                        ? 'bg-slate-800 text-emerald-400 font-semibold border border-slate-700 shadow-xs'
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
@@ -429,12 +429,12 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                     onClick={() => setActiveLayer(lyr.id as any)}
                     className={`w-full text-left px-3 py-1.5 rounded-xl text-xs font-medium border transition-all flex items-center justify-between cursor-pointer ${
                       activeLayer === lyr.id
-                        ? 'bg-sky-950/60 border-sky-600/80 text-sky-300 font-semibold shadow-xs'
+                        ? 'bg-emerald-950/60 border-emerald-600/80 text-emerald-300 font-semibold shadow-xs'
                         : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
                     }`}
                   >
                     <span>{lyr.label}</span>
-                    {activeLayer === lyr.id && <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />}
+                    {activeLayer === lyr.id && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />}
                   </button>
                 ))}
               </div>
@@ -444,7 +444,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
           {/* Recently Searched Locations */}
           <div className="bg-slate-900/90 border border-slate-800/90 backdrop-blur-xl rounded-2xl p-3.5 shadow-xl">
             <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center justify-between">
-              <span>Recently Searched</span>
+              <span>Recent Locations</span>
               <span className="text-[10px] font-mono text-slate-500">{recentSearches.length} Saved</span>
             </h3>
 
@@ -490,8 +490,8 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                 <span className="font-bold text-xs text-white font-mono">402 Polygons</span>
               </div>
               <div className="bg-slate-950/80 p-2 rounded-lg border border-slate-800">
-                <span className="text-slate-400 block">Physics Engine</span>
-                <span className="font-bold text-xs text-emerald-400 font-mono">XGBoost v1.0</span>
+                <span className="text-slate-400 block">MoES Palette</span>
+                <span className="font-bold text-xs text-emerald-400 font-mono">National Standard</span>
               </div>
             </div>
           </div>
@@ -505,15 +505,15 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
             {/* Map Header Ribbon */}
             <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-800 mb-2">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-sky-400" />
+                <MapPin className="w-4 h-4 text-emerald-400" />
                 <span className="text-xs font-bold text-white uppercase tracking-wider">
-                  Interactive Cadastral GIS Map
+                  Interactive Cadastral GIS Map (MoES 3-Color Standard)
                 </span>
               </div>
               <div className="flex items-center gap-2 text-[11px]">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono text-[10px]">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  Click Panchayat Polygon
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-800 font-mono text-[10px]">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                  MoES Verified Palette
                 </span>
               </div>
             </div>
@@ -531,51 +531,39 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                   <div className="text-[11px] text-slate-400">
                     {selectedPanchayat.block_name} • {selectedPanchayat.district_name}
                   </div>
-                  <div className="mt-1.5 pt-1.5 border-t border-slate-800 flex justify-between items-center text-[10px] font-mono text-sky-400">
+                  <div className="mt-1.5 pt-1.5 border-t border-slate-800 flex justify-between items-center text-[10px] font-mono text-emerald-400">
                     <span>LGD: {selectedPanchayat.lgd_code}</span>
                     <span>Elev: {selectedPanchayat.elevation_m || 25}m</span>
                   </div>
                 </div>
               )}
 
-              {/* Floating Map Legend */}
-              <div className="absolute bottom-4 left-4 z-[1000] bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-xl p-2.5 shadow-2xl text-[11px]">
-                <div className="font-semibold text-slate-200 mb-1.5 flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-sky-400" />
-                  <span>
-                    {activeLayer === 'refined_tmax' && 'Refined Tmax Scale (°C)'}
-                    {activeLayer === 'rainfall' && 'Rainfall Scale (mm)'}
-                    {activeLayer === 'correction' && 'ML Correction Delta'}
-                    {activeLayer === 'reliability' && 'Forecast Reliability'}
+              {/* Floating Map Legend (National MoES Verified 3-Color Standard) */}
+              <div className="absolute bottom-4 left-4 z-[1000] bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-xl p-3 shadow-2xl text-[11px] font-sans">
+                <div className="font-bold text-slate-100 mb-2 flex items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>MoES Alert Standard Legend</span>
+                  </div>
+                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">
+                    National Standard
                   </span>
                 </div>
 
-                {activeLayer === 'refined_tmax' && (
-                  <div className="flex items-center gap-1.5 text-[10px]">
-                    <span className="text-emerald-400 font-mono">&lt;30°</span>
-                    <div className="w-24 h-2 rounded-full bg-gradient-to-r from-emerald-500 via-sky-400 to-rose-500" />
-                    <span className="text-rose-400 font-mono">&gt;32.5°</span>
+                <div className="space-y-1.5 text-[11px]">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-[#16a34a] border border-emerald-400/50 shrink-0" />
+                    <span className="text-slate-200 font-medium">Normal / Safe (Favourable Agromet)</span>
                   </div>
-                )}
-                {activeLayer === 'rainfall' && (
-                  <div className="flex items-center gap-1.5 text-[10px]">
-                    <span className="text-slate-400 font-mono">0mm</span>
-                    <div className="w-24 h-2 rounded-full bg-gradient-to-r from-slate-600 via-sky-400 to-blue-600" />
-                    <span className="text-blue-400 font-mono">&gt;25mm</span>
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-[#eab308] border border-amber-400/50 shrink-0" />
+                    <span className="text-slate-200 font-medium">Watch / Advisory Active (Moderate Risk)</span>
                   </div>
-                )}
-                {activeLayer === 'correction' && (
-                  <div className="flex items-center gap-2 text-[10px]">
-                    <span className="text-sky-400 font-medium">● Cooling (-0.5°)</span>
-                    <span className="text-amber-400 font-medium">● Warming (+0.5°)</span>
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-[#dc2626] border border-red-400/50 shrink-0" />
+                    <span className="text-slate-200 font-medium">Warning / Alert (High Risk Weather)</span>
                   </div>
-                )}
-                {activeLayer === 'reliability' && (
-                  <div className="flex items-center gap-2 text-[10px]">
-                    <span className="text-emerald-400 font-medium">● High</span>
-                    <span className="text-amber-400 font-medium">● Medium</span>
-                  </div>
-                )}
+                </div>
               </div>
             </div>
           </div>

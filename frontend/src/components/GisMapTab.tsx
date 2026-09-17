@@ -55,30 +55,29 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
     };
   }, []);
 
-  // Color functions for choropleth
+  // Color functions for choropleth (National MoES Verified 3-Color Standard)
   const getFeatureColor = (props: any, layerType: string): string => {
-    if (layerType === 'refined_tmax') {
-      const val = props.refined_tmax || 30.0;
-      return val > 32.5 ? '#ef4444' : val > 31.0 ? '#f59e0b' : val > 29.5 ? '#10b981' : '#38bdf8';
-    }
-    if (layerType === 'official_tmax') {
-      const val = props.official_tmax || 30.0;
-      return val > 32.5 ? '#ef4444' : val > 31.0 ? '#f59e0b' : val > 29.5 ? '#10b981' : '#38bdf8';
+    // MoES Standard Palette:
+    // Green (#16a34a) = Normal / Favourable / Low Risk / High Skill
+    // Yellow (#eab308) = Watch / Moderate Risk / Advisory Active
+    // Red (#dc2626) = Alert / Warning / High Risk
+    if (layerType === 'refined_tmax' || layerType === 'official_tmax') {
+      const val = props.refined_tmax || props.official_tmax || 30.0;
+      return val > 32.2 ? '#dc2626' : val > 31.0 ? '#eab308' : '#16a34a';
     }
     if (layerType === 'correction_tmax') {
-      const val = props.correction_tmax || 0.0;
-      return val > 0.5 ? '#10b981' : val > 0 ? '#34d399' : val < -0.5 ? '#0284c7' : '#38bdf8';
+      const val = Math.abs(props.correction_tmax || 0.0);
+      return val > 0.8 ? '#dc2626' : val > 0.3 ? '#eab308' : '#16a34a';
     }
     if (layerType === 'reliability') {
       const rel = props.reliability || 'HIGH';
-      return rel === 'HIGH' ? '#10b981' : rel === 'MEDIUM' ? '#f59e0b' : '#ef4444';
+      return rel === 'HIGH' ? '#16a34a' : rel === 'MEDIUM' ? '#eab308' : '#dc2626';
     }
     if (layerType === 'observation_gaps') {
-      const elev = props.elevation_m || 20;
       const tri = props.tri || 2;
-      return (tri >= 10 || elev >= 150) ? '#ef4444' : '#1e3a38';
+      return tri >= 10 ? '#dc2626' : tri >= 5 ? '#eab308' : '#16a34a';
     }
-    return '#10b981';
+    return '#16a34a';
   };
 
   // Update GeoJSON layer when layer type or data changes
@@ -97,8 +96,8 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
           fillColor: fillColor,
           weight: 1,
           opacity: 0.8,
-          color: 'rgba(255, 255, 255, 0.2)',
-          fillOpacity: 0.65
+          color: 'rgba(255, 255, 255, 0.25)',
+          fillOpacity: 0.70
         };
       },
       onEachFeature: (feature, layer) => {
@@ -106,7 +105,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
         layer.on({
           mouseover: (e) => {
             const l = e.target;
-            l.setStyle({ weight: 2, color: '#38bdf8', fillOpacity: 0.85 });
+            l.setStyle({ weight: 2.5, color: '#ffffff', fillOpacity: 0.90 });
             l.bringToFront();
           },
           mouseout: (e) => {
@@ -144,7 +143,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat }) => {
               <div style="border-bottom: 1px solid rgba(16, 185, 129, 0.2); padding-bottom: 8px; margin-bottom: 8px;">
                 <div style="font-weight: 700; color: #f8fafc; font-size: 1.02rem;">${props.panchayat_name || props.NAME}</div>
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 3px;">
-                  <span style="font-size: 0.72rem; color: #38bdf8; font-family: var(--font-mono); font-weight: 600;">${props.lgd_code}</span>
+                  <span style="font-size: 0.72rem; color: #10b981; font-family: var(--font-mono); font-weight: 600;">${props.lgd_code}</span>
                   <span style="font-size: 0.7rem; color: #94a3b8; background: rgba(255,255,255,0.06); padding: 1px 6px; borderRadius: 4px;">${districtName}</span>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
+import { LandingPage } from './components/LandingPage';
 import { GeospatialDashboard } from './components/GeospatialDashboard';
 import { OverviewTab } from './components/OverviewTab';
 import { ExplorerTab } from './components/ExplorerTab';
@@ -8,9 +9,9 @@ import { ValidationTab } from './components/ValidationTab';
 import { AdvisoryTab } from './components/AdvisoryTab';
 import { PanchayatItem, SystemHealth, DatasetStatus } from './types';
 import { fetchHealth, fetchDatasetStatus } from './api/client';
-import { ShieldCheck, Info, ExternalLink } from 'lucide-react';
 
 export const App: React.FC = () => {
+  const [userRole, setUserRole] = useState<'none' | 'farmer' | 'admin'>('none');
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [datasetStatus, setDatasetStatus] = useState<DatasetStatus | null>(null);
@@ -25,17 +26,38 @@ export const App: React.FC = () => {
     setSelectedPanchayat(p);
   };
 
+  const handleSelectRole = (role: 'farmer' | 'admin') => {
+    setUserRole(role);
+    setActiveTab('dashboard');
+  };
+
+  const handleExitRole = () => {
+    setUserRole('none');
+  };
+
+  // Render Landing Page if no role selected
+  if (userRole === 'none') {
+    return (
+      <LandingPage
+        onSelectRole={handleSelectRole}
+        pilotRegion={health?.pilot_region || 'Goa (State 30)'}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen w-full bg-[#070c14] text-slate-100 flex flex-col transition-colors duration-200 overflow-x-hidden">
+    <div className="min-h-screen w-full bg-[#070c14] text-slate-100 flex flex-col transition-colors duration-200 overflow-x-hidden font-sans">
       
-      {/* Top Navbar - Full Width Edge to Edge */}
+      {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         pilotRegion={health?.pilot_region || 'Goa (State 30)'}
+        userRole={userRole}
+        onExitRole={handleExitRole}
       />
 
-      {/* Main Tab Content - Full Width 100% */}
+      {/* Main Tab Content */}
       <main className="flex-1 w-full px-2 lg:px-4 pb-8">
         {activeTab === 'dashboard' && (
           <GeospatialDashboard
@@ -44,7 +66,7 @@ export const App: React.FC = () => {
           />
         )}
 
-        {activeTab === 'overview' && (
+        {activeTab === 'overview' && userRole === 'admin' && (
           <OverviewTab
             health={health}
             datasetStatus={datasetStatus}
@@ -65,7 +87,7 @@ export const App: React.FC = () => {
           />
         )}
 
-        {activeTab === 'validation' && (
+        {activeTab === 'validation' && userRole === 'admin' && (
           <ValidationTab />
         )}
 
@@ -76,7 +98,7 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* National Portal Footer - Full Width */}
+      {/* National Portal Footer */}
       <footer className="bg-slate-900/90 border-t border-slate-800 text-slate-300 py-10 px-4 lg:px-8 mt-auto w-full">
         <div className="w-full flex flex-col gap-8">
           
@@ -85,7 +107,7 @@ export const App: React.FC = () => {
             {/* Column 1: Brand & Identity */}
             <div>
               <div className="flex items-center gap-2.5 mb-3">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-white font-black text-base shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white font-black text-base shadow-sm">
                   ध
                 </div>
                 <div>
@@ -102,7 +124,7 @@ export const App: React.FC = () => {
 
               <div className="inline-flex items-center gap-2 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1.5 rounded-lg text-xs text-emerald-400 font-mono">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>System Status: Operational • Real-Time Mesh</span>
+                <span>MoES Alert Standard • Real-Time Mesh</span>
               </div>
             </div>
 
@@ -112,6 +134,10 @@ export const App: React.FC = () => {
                 Institutional Framework
               </div>
               <ul className="flex flex-col gap-2 text-xs text-slate-400">
+                <li className="flex items-center gap-2">
+                  <span className="text-emerald-400">•</span>
+                  <span>Ministry of Earth Sciences (MoES)</span>
+                </li>
                 <li className="flex items-center gap-2">
                   <span className="text-emerald-400">•</span>
                   <span>IMD Gramin Krishi Mausam Sewa (GKMS)</span>
@@ -124,10 +150,6 @@ export const App: React.FC = () => {
                   <span className="text-emerald-400">•</span>
                   <span>Ministry of Agriculture & Farmers Welfare</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-400">•</span>
-                  <span>Ministry of Panchayati Raj (LGD Cadastral Registry)</span>
-                </li>
               </ul>
             </div>
 
@@ -138,20 +160,20 @@ export const App: React.FC = () => {
               </div>
               <ul className="flex flex-col gap-2 text-xs text-slate-400">
                 <li className="flex items-center gap-2">
-                  <span className="text-sky-400">•</span>
+                  <span className="text-emerald-400">•</span>
+                  <span>MoES Verified 3-Color Alert Palette Standard</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-emerald-400">•</span>
                   <span>Two-Stage Conservative Residual Physics</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-sky-400">•</span>
-                  <span>90% Non-Parametric Conformal Prediction Bounds</span>
+                  <span className="text-emerald-400">•</span>
+                  <span>90% Non-Parametric Conformal Bounds</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-sky-400">•</span>
+                  <span className="text-emerald-400">•</span>
                   <span>Native TreeSHAP Biophysical Attributions</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-sky-400">•</span>
-                  <span>NASA SRTM 90m Topography & ISRO Bhuvan LULC</span>
                 </li>
               </ul>
             </div>
@@ -167,21 +189,20 @@ export const App: React.FC = () => {
               <div className="flex flex-col gap-1.5 text-xs text-slate-400">
                 <div>Pilot Region: <strong className="text-white">Goa (LGD State 30 • 402 Panchayats)</strong></div>
                 <div>Protocol: <strong className="text-white">WMO-No. 558 Regulatory Standard</strong></div>
-                <div>API Gateway: <strong className="text-sky-400 font-mono">FastAPI Core v1.0.0</strong></div>
+                <div>Role: <strong className="text-emerald-400 font-mono uppercase">{userRole}</strong></div>
               </div>
             </div>
           </div>
 
-          {/* Bottom Copyright and Legal Bar */}
+          {/* Bottom Copyright Bar */}
           <div className="border-t border-slate-800 pt-6 flex flex-wrap justify-between items-center gap-4 text-xs text-slate-500">
             <div>
               © 2026 DHARA Agro-Meteorological Intelligence Network. Developed for precision climate resilience in Indian agriculture.
             </div>
             <div className="flex gap-4 text-slate-400">
+              <span className="hover:text-white cursor-pointer" onClick={() => setUserRole('none')}>Switch Role</span>
               <span className="hover:text-white cursor-pointer">Privacy Policy</span>
               <span className="hover:text-white cursor-pointer">Terms of Service</span>
-              <span className="hover:text-white cursor-pointer">Open Data Registry</span>
-              <span className="hover:text-white cursor-pointer">API Documentation</span>
             </div>
           </div>
 
