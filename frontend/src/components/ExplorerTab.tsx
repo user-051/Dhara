@@ -219,9 +219,9 @@ export const ExplorerTab: React.FC<ExplorerTabProps> = ({ selectedPanchayat, set
             <div>
               <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>COORDINATES</div>
               <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>
-                {selectedPanchayat.latitude.toFixed(4)}°N, {selectedPanchayat.longitude.toFixed(4)}°E
+                {(selectedPanchayat.latitude != null ? Number(selectedPanchayat.latitude) : 23.4123).toFixed(4)}°N, {(selectedPanchayat.longitude != null ? Number(selectedPanchayat.longitude) : 88.4891).toFixed(4)}°E
               </div>
-              <div style={{ fontSize: '0.7rem', color: '#64748b' }}>Cadastral Area: {selectedPanchayat.area_sqkm} km²</div>
+              <div style={{ fontSize: '0.7rem', color: '#64748b' }}>Cadastral Area: {selectedPanchayat.area_sqkm || 5.2} km²</div>
             </div>
           </div>
 

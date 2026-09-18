@@ -1,9 +1,10 @@
-﻿import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import { Layers, MapPin, Info, Sparkles, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders } from 'lucide-react';
 import { PanchayatItem } from '../types';
 import { fetchBlocksGeoJson, fetchPanchayatsGeoJson } from '../api/client';
 import { TelemetryModal } from './TelemetryModal';
+import { ErrorBoundary } from './ErrorBoundary';
 import { SupportedLanguage, getTranslation, getLayerMeaning } from '../utils/i18n';
 
 interface GisMapTabProps {
@@ -522,7 +523,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
             <div style="font-family: sans-serif; font-size: 11px; text-align: center;">
               <strong style="color: #34d399; font-size: 12px;">${props.panchayat_name} GP</strong>
               <div style="color: #94a3b8; font-size: 10px;">${getTranslation(language, 'village_label')} ${props.village_name || props.panchayat_name}</div>
-              <div style="font-size: 10px; color: #38bdf8; font-weight: 700; margin-top: 2px;">${getTranslation(language, 'ai_refined_label')} ${(props.refined_tmax || 30.5).toFixed(1)}Â°C</div>
+              <div style="font-size: 10px; color: #38bdf8; font-weight: 700; margin-top: 2px;">${getTranslation(language, 'ai_refined_label')} ${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
               <div style="font-size: 9px; color: #a7f3d0; margin-top: 2px;">${getTranslation(language, 'tooltip_click_telemetry')}</div>
             </div>
           `, {
@@ -553,24 +554,24 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
               const pItem: PanchayatItem = {
                 id: props.id || 1,
-                lgd_code: props.lgd_code,
+                lgd_code: props.lgd_code || 'GP-19-001',
                 name: props.panchayat_name || props.village_name || 'Gram Panchayat',
                 panchayat_name: props.panchayat_name || props.village_name,
                 village_name: props.village_name,
                 block_id: props.block_code || 2011,
                 block_name: props.block_name || selectedBlockName || 'Block',
-                district_name: props.district_name || 'District',
-                latitude: props.latitude,
-                longitude: props.longitude,
+                district_name: props.district_name || selectedDistrict || 'District',
+                latitude: typeof props.latitude === 'number' ? props.latitude : (props.lat ? Number(props.lat) : 23.4123),
+                longitude: typeof props.longitude === 'number' ? props.longitude : (props.lng ? Number(props.lng) : 88.4891),
                 area_sqkm: props.area_sqkm || 5.0,
-                elevation_m: props.elevation_m,
-                slope_deg: props.slope_deg,
-                soil_type: props.soil_type,
-                dominant_crop: props.dominant_crop,
-                official_tmax: props.official_tmax,
-                refined_tmax: props.refined_tmax,
-                correction_tmax: props.correction_tmax,
-                reliability: props.reliability
+                elevation_m: props.elevation_m || 25,
+                slope_deg: props.slope_deg || 1.0,
+                soil_type: props.soil_type || 'Gangetic Deep Silt Loam',
+                dominant_crop: props.dominant_crop || 'Aman & Boro Paddy, Jute, Potato, Mustard',
+                official_tmax: props.official_tmax || 31.0,
+                refined_tmax: props.refined_tmax || 30.5,
+                correction_tmax: props.correction_tmax || -0.5,
+                reliability: props.reliability || 'HIGH'
               };
 
               const popupDiv = document.createElement('div');
@@ -598,11 +599,11 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   </div>
                   <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px 7px; border-radius: 8px;">
                     <div style="color: #94a3b8; font-size: 0.65rem; font-weight: 600;">NWP BASELINE</div>
-                    <div style="color: #cbd5e1; font-weight: 700; font-family: monospace;">${(props.official_tmax || 31.0).toFixed(1)}Â°C</div>
+                    <div style="color: #cbd5e1; font-weight: 700; font-family: monospace;">${(props.official_tmax || 31.0).toFixed(1)}°C</div>
                   </div>
                   <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px 7px; border-radius: 8px;">
                     <div style="color: #94a3b8; font-size: 0.65rem; font-weight: 600;">AI REFINED TMAX</div>
-                    <div style="color: #34d399; font-weight: 800; font-family: monospace;">${(props.refined_tmax || 30.5).toFixed(1)}Â°C</div>
+                    <div style="color: #34d399; font-weight: 800; font-family: monospace;">${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
                   </div>
                 </div>
                 <div style="font-size: 0.68rem; color: #94a3b8; margin-bottom: 8px;">
@@ -612,7 +613,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
               const btn = document.createElement('button');
               btn.className = 'w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer mt-1 flex items-center justify-center gap-1.5';
-              btn.innerHTML = '<span>View Telemetry Details â†’</span>';
+              btn.innerHTML = '<span>View Telemetry Details →</span>';
               btn.onclick = (event) => {
                 event.stopPropagation();
                 onSelectPanchayat(pItem);
@@ -840,8 +841,8 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                 isLight ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
               }`}>
                 {hierarchyLevel === 'BLOCK'
-                  ? `${dataStats.count} ${language === 'hi-IN' ? 'à¤ªà¥à¤°à¤–à¤‚à¤¡ (CD Blocks)' : language === 'bn-IN' ? 'à¦¸à¦¿à¦¡à¦¿ à¦¬à§à¦²à¦•' : 'CD Blocks'}`
-                  : `${dataStats.count} ${language === 'hi-IN' ? 'à¤—à¥à¤°à¤¾à¤® à¤ªà¤‚à¤šà¤¾à¤¯à¤¤à¥‡à¤‚' : language === 'bn-IN' ? 'à¦—à§à¦°à¦¾à¦® à¦ªà¦žà§à¦šà¦¾à¦¯à¦¼à§‡à¦¤' : 'Gram Panchayats'}`}
+                  ? `${dataStats.count} ${language === 'hi-IN' ? 'प्रखंड (CD Blocks)' : language === 'bn-IN' ? 'সিডি ব্লক' : 'CD Blocks'}`
+                  : `${dataStats.count} ${language === 'hi-IN' ? 'ग्राम पंचायतें' : language === 'bn-IN' ? 'গ্রাম পঞ্চায়েত' : 'Gram Panchayats'}`}
               </span>
               <button
                 onClick={() => setShowDataDrawer(false)}
@@ -849,7 +850,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   isLight ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-100' : 'text-slate-400 hover:text-white hover:bg-slate-800'
                 }`}
               >
-                âœ•
+                ✕
               </button>
             </div>
           </div>
@@ -858,15 +859,15 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
               <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'stat_avg_refined')}</div>
-              <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">{dataStats.avgRefined}Â°C</div>
+              <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">{dataStats.avgRefined}°C</div>
             </div>
             <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
               <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'stat_avg_nwp')}</div>
-              <div className={`text-xl font-extrabold font-mono mt-0.5 ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>{dataStats.avgOfficial}Â°C</div>
+              <div className={`text-xl font-extrabold font-mono mt-0.5 ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>{dataStats.avgOfficial}°C</div>
             </div>
             <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
               <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'stat_mean_residual')}</div>
-              <div className="text-xl font-extrabold text-sky-600 dark:text-sky-400 font-mono mt-0.5">Â±{dataStats.meanResidual}Â°C</div>
+              <div className="text-xl font-extrabold text-sky-600 dark:text-sky-400 font-mono mt-0.5">±{dataStats.meanResidual}°C</div>
             </div>
             <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
               <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'stat_reliability_rate')}</div>
@@ -875,17 +876,17 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
           </div>
 
           {/* Search & Filter Bar */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-sm">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${isLight ? 'text-slate-400' : 'text-slate-500'}`} />
               <input
                 type="text"
+                placeholder={getTranslation(language, 'table_search_placeholder')}
                 value={dataSearchTerm}
                 onChange={(e) => setDataSearchTerm(e.target.value)}
-                placeholder={getTranslation(language, 'search_units_placeholder')}
-                className={`w-full pl-9 pr-7 py-1.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-                  isLight
-                    ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
+                className={`w-full pl-8 pr-7 py-1.5 rounded-xl border text-xs outline-none transition-colors ${
+                  isLight 
+                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-emerald-500' 
                     : 'bg-slate-950 border-slate-800 text-white placeholder-slate-500'
                 }`}
               />
@@ -894,13 +895,13 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   onClick={() => setDataSearchTerm('')}
                   className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-xs cursor-pointer ${isLight ? 'text-slate-400 hover:text-slate-700' : 'text-slate-400 hover:text-white'}`}
                 >
-                  âœ•
+                  ✕
                 </button>
               )}
             </div>
 
             <div className={`text-xs hidden sm:block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-              {language === 'hi-IN' ? 'à¤®à¤¾à¤¨à¤šà¤¿à¤¤à¥à¤° à¤ªà¤° à¤¹à¤¾à¤‡à¤²à¤¾à¤‡à¤Ÿ à¤•à¤°à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤ªà¤‚à¤•à¥à¤¤à¤¿ à¤ªà¤° à¤•à¥à¤²à¤¿à¤• à¤•à¤°à¥‡à¤‚' : language === 'bn-IN' ? 'à¦®à¦¾à¦¨à¦šà¦¿à¦¤à§à¦°à§‡ à¦¦à§‡à¦–à¦¤à§‡ à¦¸à¦¾à¦°à¦¿à¦¤à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨' : 'Click any row to focus & inspect on map'}
+              {language === 'hi-IN' ? 'मानचित्र पर हाइलाइट करने के लिए पंक्ति पर क्लिक करें' : language === 'bn-IN' ? 'মানচিত্রে দেখতে সারিতে ক্লিক করুন' : 'Click any row to focus & inspect on map'}
             </div>
           </div>
 
@@ -946,8 +947,8 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                         <span>{unitName}</span>
                       </td>
                       <td className={`py-2 px-3 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{district}</td>
-                      <td className={`py-2 px-3 font-mono ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>{off}Â°C</td>
-                      <td className="py-2 px-3 font-mono font-bold text-emerald-600 dark:text-emerald-400">{ref}Â°C</td>
+                      <td className={`py-2 px-3 font-mono ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>{off}°C</td>
+                      <td className="py-2 px-3 font-mono font-bold text-emerald-600 dark:text-emerald-400">{ref}°C</td>
                       <td className="py-2 px-3 font-mono">
                         <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
                           isNegative
@@ -956,7 +957,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                             ? isLight ? 'bg-amber-100 text-amber-700 border border-amber-300' : 'bg-amber-950 text-amber-400 border border-amber-800'
                             : isLight ? 'bg-slate-100 text-slate-600' : 'bg-slate-800 text-slate-300'
                         }`}>
-                          {corr > 0 ? `+${corr.toFixed(2)}` : corr.toFixed(2)}Â°C
+                          {corr > 0 ? `+${corr.toFixed(2)}` : corr.toFixed(2)}°C
                         </span>
                       </td>
                       <td className="py-2 px-3">
@@ -981,7 +982,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                             isLight ? 'bg-slate-100 text-slate-700' : 'bg-slate-800 text-slate-300'
                           }`}
                         >
-                          {hierarchyLevel === 'BLOCK' ? 'Zoom â†’' : 'Inspect'}
+                          {hierarchyLevel === 'BLOCK' ? 'Zoom →' : 'Inspect'}
                         </button>
                       </td>
                     </tr>
@@ -1004,14 +1005,14 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
             <>
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
               <span>
-                <strong>{getTranslation(language, 'lod_level_1')}</strong> â€” {getTranslation(language, 'lod_level_1_desc')}
+                <strong>{getTranslation(language, 'lod_level_1')}</strong> — {getTranslation(language, 'lod_level_1_desc')}
               </span>
             </>
           ) : (
             <>
               <span className="w-2.5 h-2.5 rounded-full bg-sky-400" />
               <span>
-                <strong>{getTranslation(language, 'lod_level_2')}</strong> â€” {getTranslation(language, 'lod_level_2_desc')} <strong>{selectedBlockName ? ` ${selectedBlockName}` : ''}</strong> {selectedDistrict ? `(${selectedDistrict})` : ''}.
+                <strong>{getTranslation(language, 'lod_level_2')}</strong> — {getTranslation(language, 'lod_level_2_desc')} <strong>{selectedBlockName ? ` ${selectedBlockName}` : ''}</strong> {selectedDistrict ? `(${selectedDistrict})` : ''}.
               </span>
             </>
           )}
@@ -1091,7 +1092,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   onClick={() => setSelectedFeature(null)}
                   className={`cursor-pointer text-sm ${isLight ? 'text-slate-400 hover:text-slate-700' : 'text-slate-400 hover:text-white'}`}
                 >
-                  âœ•
+                  ✕
                 </button>
               </div>
 
@@ -1101,7 +1102,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'block_label')} <strong className={isLight ? 'text-slate-900' : 'text-white'}>{selectedFeature.block_name}</strong></div>
                   <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'district_label')} <strong className={isLight ? 'text-slate-900' : 'text-white'}>{selectedFeature.district_name}</strong></div>
                   <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'pilot_state_label')} <strong className="text-emerald-600 dark:text-emerald-400">{getTranslation(language, 'state_wb')}</strong></div>
-                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'area_label')} <strong className="text-emerald-600 dark:text-emerald-400 font-mono">{selectedFeature.area_sqkm} kmÂ²</strong></div>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'area_label')} <strong className="text-emerald-600 dark:text-emerald-400 font-mono">{selectedFeature.area_sqkm || 5.0} km²</strong></div>
                 </div>
 
                 <div className={`p-3 rounded-xl border space-y-1 ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
@@ -1115,15 +1116,15 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   <span className={`text-[10px] uppercase font-bold block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'two_stage_downscaling_title')}</span>
                   <div className="flex justify-between">
                     <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{getTranslation(language, 'official_nwp_label')}</span>
-                    <span className={`font-mono ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>{(selectedFeature.official_tmax || 31.0).toFixed(1)}Â°C</span>
+                    <span className={`font-mono ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>{(selectedFeature.official_tmax || 31.0).toFixed(1)}°C</span>
                   </div>
                   <div className="flex justify-between">
                     <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{getTranslation(language, 'ai_refined_label')}</span>
-                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-extrabold">{(selectedFeature.refined_tmax || 30.5).toFixed(1)}Â°C</span>
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-extrabold">{(selectedFeature.refined_tmax || 30.5).toFixed(1)}°C</span>
                   </div>
                   <div className="flex justify-between">
                     <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{getTranslation(language, 'residual_dy_label')}</span>
-                    <span className="font-mono text-sky-600 dark:text-sky-400">{(selectedFeature.correction_tmax || -0.5).toFixed(2)}Â°C</span>
+                    <span className="font-mono text-sky-600 dark:text-sky-400">{(selectedFeature.correction_tmax || -0.5).toFixed(2)}°C</span>
                   </div>
                 </div>
 
@@ -1140,18 +1141,27 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   <button
                     onClick={() => {
                       const pItem: PanchayatItem = {
+                        id: selectedFeature.id || 1,
                         name: selectedFeature.panchayat_name || selectedFeature.village_name || selectedFeature.block_name || 'Gram Panchayat',
                         panchayat_name: selectedFeature.panchayat_name || selectedFeature.block_name,
-                        block_name: selectedFeature.block_name,
-                        district_name: selectedFeature.district_name,
-                        lgd_code: selectedFeature.lgd_code,
+                        block_name: selectedFeature.block_name || selectedBlockName || 'Block',
+                        district_name: selectedFeature.district_name || selectedDistrict || 'District',
+                        lgd_code: selectedFeature.lgd_code || 'GP-19-001',
                         village_name: selectedFeature.village_name || selectedFeature.panchayat_name,
+                        latitude: typeof selectedFeature.latitude === 'number'
+                          ? selectedFeature.latitude
+                          : (selectedFeature.lat ? Number(selectedFeature.lat) : 23.4123),
+                        longitude: typeof selectedFeature.longitude === 'number'
+                          ? selectedFeature.longitude
+                          : (selectedFeature.lng ? Number(selectedFeature.lng) : 88.4891),
+                        area_sqkm: selectedFeature.area_sqkm || 5.0,
                         elevation_m: selectedFeature.elevation_m || 25,
+                        slope_deg: selectedFeature.slope_deg || 1.0,
                         official_tmax: selectedFeature.official_tmax || 31.0,
                         refined_tmax: selectedFeature.refined_tmax || 30.5,
                         correction_tmax: selectedFeature.correction_tmax || -0.5,
-                        soil_type: selectedFeature.soil_type,
-                        dominant_crop: selectedFeature.dominant_crop
+                        soil_type: selectedFeature.soil_type || 'Gangetic Deep Silt Loam',
+                        dominant_crop: selectedFeature.dominant_crop || 'Aman & Boro Paddy, Jute, Potato, Mustard'
                       };
                       onSelectPanchayat(pItem);
                       setTelemetryModalPanchayat(pItem);
@@ -1180,13 +1190,15 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
       {/* Interactive Telemetry Modal */}
       {telemetryModalPanchayat && (
-        <TelemetryModal
-          panchayat={telemetryModalPanchayat}
-          isOpen={Boolean(telemetryModalPanchayat)}
-          onClose={() => setTelemetryModalPanchayat(null)}
-          language={language}
-          theme={theme}
-        />
+        <ErrorBoundary fallbackTitle="Telemetry Details Unavailable">
+          <TelemetryModal
+            panchayat={telemetryModalPanchayat}
+            isOpen={Boolean(telemetryModalPanchayat)}
+            onClose={() => setTelemetryModalPanchayat(null)}
+            language={language}
+            theme={theme}
+          />
+        </ErrorBoundary>
       )}
 
     </div>
