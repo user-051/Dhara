@@ -33,16 +33,54 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
     const loc = currentWeather?.locationName || 'Local Panchayat';
     const isSpray = currentWeather?.isSprayFavourable ?? true;
 
-    if (lower.includes('rain') || lower.includes('بارिश') || lower.includes('বৃষ্টি') || lower.includes('ਮੀਂਹ') || lower.includes('বৰষুণ') || lower.includes('వర్షం') || lower.includes('ବର୍ଷା')) {
-      reply = `Rain probability at ${loc} today is ${rain}%. ${rain > 40 ? 'Heavy rain is likely. Postpone farm activities.' : 'No heavy rain expected today.'}`;
+    if (lower.includes('rain') || lower.includes('बारिश') || lower.includes('বৃষ্টি') || lower.includes('ਮੀਂਹ') || lower.includes('বৰষুণ') || lower.includes('వర్షం') || lower.includes('ବର୍ଷା')) {
+      if (language === 'hi-IN') {
+        reply = `${loc} में आज वर्षा की संभावना ${rain}% है। ${rain > 40 ? 'भारी बारिश की संभावना है, कृषि कार्य टालें।' : 'आज भारी बारिश की संभावना नहीं है।'}`;
+      } else if (language === 'bn-IN') {
+        reply = `${loc}-এ আজ বৃষ্টির সম্ভাবনা ${rain}%। ${rain > 40 ? 'ভারী বৃষ্টির সম্ভাবনা রয়েছে, মাঠের কাজ স্থগিত রাখুন।' : 'আজ ভারী বৃষ্টির সম্ভাবনা নেই।'}`;
+      } else if (language === 'pa-IN') {
+        reply = `${loc} ਵਿੱਚ ਅੱਜ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ${rain}% ਹੈ। ${rain > 40 ? 'ਭਾਰੀ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ਹੈ।' : 'ਅੱਜ ਭਾਰੀ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ਨਹੀਂ ਹੈ।'}`;
+      } else {
+        reply = `Rain probability at ${loc} today is ${rain}%. ${rain > 40 ? 'Heavy rain is likely. Postpone farm activities.' : 'No heavy rain expected today.'}`;
+      }
     } else if (lower.includes('spray') || lower.includes('छिड़काव') || lower.includes('স্প্রে') || lower.includes('ਛਿੜਕਾਅ') || lower.includes('పిచికారీ') || lower.includes('ସ୍ପ୍ରେ')) {
-      reply = isSpray
-        ? `Yes! It is safe for pesticide spraying today. Wind speed is ${wind} km/h and rain probability is ${rain}%.`
-        : `No! Spraying is unfavorable. Wind speed ${wind} km/h or rain probability ${rain}% exceeds safety limits.`;
-    } else if (lower.includes('temp') || lower.includes('तापमान') || lower.includes('তাপমাত্রা') || lower.includes('ਤਾਪਮਾਨ') || lower.includes('উষ্ণতা') || lower.includes('ఉష్ణోగ్రత') || lower.includes('ତାପମାତ୍ରା')) {
-      reply = `Current live temperature at ${loc} is ${temp}°C, with humidity of ${currentWeather?.humidity ?? 75}%.`;
+      if (language === 'hi-IN') {
+        reply = isSpray
+          ? `हाँ! आज कीटनाशक छिड़काव के लिए अनुकूल समय है। हवा की गति ${wind} किमी/घंटा और बारिश की संभावना ${rain}% है।`
+          : `नहीं! आज छिड़काव के लिए प्रतिकूल स्थिति है। हवा की गति ${wind} किमी/घंटा या बारिश की संभावना ${rain}% अधिक है।`;
+      } else if (language === 'bn-IN') {
+        reply = isSpray
+          ? `হ্যাঁ! আজ স্প্রে করার জন্য অনুকূল পরিবেশ। বাতাসের গতি ${wind} কিমি/ঘণ্টা এবং বৃষ্টির ঝুঁকি ${rain}%।`
+          : `না! আজ স্প্রে করা অনুচিত। বাতাসের গতি ${wind} কিমি/ঘণ্টা বা বৃষ্টির ঝুঁকি ${rain}% বেশি।`;
+      } else if (language === 'pa-IN') {
+        reply = isSpray
+          ? `ਹਾਂ! ਅੱਜ ਛਿੜਕਾਅ ਲਈ ਅਨੁਕੂਲ ਸਮਾਂ ਹੈ। ਹਵਾ ਦੀ ਗਤੀ ${wind} ਕਿਲੋਮੀਟਰ/ਘੰਟਾ ਹੈ।`
+          : `ਨਹੀਂ! ਅੱਜ ਛਿੜਕਾਅ ਲਈ ਅਨੁਕੂਲ ਨਹੀਂ ਹੈ।`;
+      } else {
+        reply = isSpray
+          ? `Yes! It is safe for pesticide spraying today. Wind speed is ${wind} km/h and rain probability is ${rain}%.`
+          : `No! Spraying is unfavorable. Wind speed ${wind} km/h or rain probability ${rain}% exceeds safety limits.`;
+      }
+    } else if (lower.includes('temp') || lower.includes('तापमान') || lower.includes('তাপমাত্রা') || lower.includes('ਤਾਪਮਾਨ') || lower.includes('উষ্ণতা') || lower.includes('ఉష్ਣోగ్రత') || lower.includes('ତାପମାତ୍ରା')) {
+      if (language === 'hi-IN') {
+        reply = `${loc} में वर्तमान तापमान ${temp}°C और आर्द्रता ${currentWeather?.humidity ?? 75}% है।`;
+      } else if (language === 'bn-IN') {
+        reply = `${loc}-এ বর্তমান তাপমাত্রা ${temp}°C এবং আপেক্ষিক আর্দ্রতা ${currentWeather?.humidity ?? 75}%।`;
+      } else if (language === 'pa-IN') {
+        reply = `${loc} ਵਿੱਚ ਮੌਜੂਦਾ ਤਾਪਮਾਨ ${temp}°C ਅਤੇ ਨਮੀ ${currentWeather?.humidity ?? 75}% ਹੈ।`;
+      } else {
+        reply = `Current live temperature at ${loc} is ${temp}°C, with humidity of ${currentWeather?.humidity ?? 75}%.`;
+      }
     } else {
-      reply = `Weather update for ${loc}: Temperature is ${temp}°C, rain probability ${rain}%, wind speed ${wind} km/h. ${isSpray ? 'Safe for field spray.' : 'Exercise caution during farm operations.'}`;
+      if (language === 'hi-IN') {
+        reply = `${loc} मौसम अपडेट: तापमान ${temp}°C, बारिश की संभावना ${rain}%, हवा की गति ${wind} किमी/घंटा। ${isSpray ? 'छिड़काव के लिए सुरक्षित।' : 'सावधानी बरतें।'}`;
+      } else if (language === 'bn-IN') {
+        reply = `${loc} আবহাওয়া বার্তা: তাপমাত্রা ${temp}°C, বৃষ্টির ঝুঁকি ${rain}%, বাতাসের গতি ${wind} কিমি/ঘণ্টা। ${isSpray ? 'স্প্রে করার জন্য অনুকূল।' : 'সতর্কতা অবলম্বন করুন।'}`;
+      } else if (language === 'pa-IN') {
+        reply = `${loc} ਮੌਸਮ ਅੱਪਡੇਟ: ਤਾਪਮਾਨ ${temp}°C, ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ${rain}%, ਹਵਾ ਦੀ ਗਤੀ ${wind} ਕਿਲੋਮੀਟਰ/ਘੰਟਾ।`;
+      } else {
+        reply = `Weather update for ${loc}: Temperature is ${temp}°C, rain probability ${rain}%, wind speed ${wind} km/h. ${isSpray ? 'Safe for field spray.' : 'Exercise caution during farm operations.'}`;
+      }
     }
 
     setMessages(prev => [

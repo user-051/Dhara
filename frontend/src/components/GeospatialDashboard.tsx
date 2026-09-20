@@ -10,6 +10,7 @@ import { LiveWeatherResponse, DailyForecastItem, getUserCoordinates } from '../a
 import { fetchAllPanchayatsList } from '../api/client';
 import { CropSidebar, RegionalCropItem } from './CropSidebar';
 import { CropAdvisoryModal } from './CropAdvisoryModal';
+import { AgroOperationalMatrix } from './AgroOperationalMatrix';
 
 interface GeospatialDashboardProps {
   selectedPanchayat: PanchayatItem | null;
@@ -17,6 +18,7 @@ interface GeospatialDashboardProps {
   language: SupportedLanguage;
   theme: 'light' | 'dark';
   liveWeather: LiveWeatherResponse | null;
+  isLoadingWeather?: boolean;
 }
 
 export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
@@ -24,7 +26,8 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
   onSelectPanchayat,
   language,
   theme,
-  liveWeather
+  liveWeather,
+  isLoadingWeather = false
 }) => {
   // Crop Advisory Modal State
   const [selectedCrop, setSelectedCrop] = useState<RegionalCropItem | null>(null);
@@ -535,8 +538,9 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                   <h2 className={`text-xl font-extrabold tracking-tight ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
                     {curr?.locationName || (selectedPanchayat ? `${selectedPanchayat.name || selectedPanchayat.panchayat_name} GP` : 'Live Gram Panchayat Telemetry')}
                   </h2>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                    {getTranslation(language, 'live_ingest')}
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                    {isLoadingWeather && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
+                    <span>{isLoadingWeather ? (language === 'hi-IN' ? 'मौसम लोड हो रहा है...' : language === 'bn-IN' ? 'আবহাওয়া লোড হচ্ছে...' : 'Fetching Live Telemetry...') : getTranslation(language, 'live_ingest')}</span>
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -615,6 +619,16 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               </div>
             </div>
           </div>
+
+          {/* ================= 4-OPERATION AGRO-OPERATIONAL SUITABILITY MATRIX ================= */}
+          <AgroOperationalMatrix
+            currentWeather={curr || null}
+            forecast7Day={forecast7Day}
+            language={language}
+            theme={theme}
+            panchayatName={selectedPanchayat?.name || selectedPanchayat?.panchayat_name || curr?.locationName || 'Local Panchayat'}
+            isLoading={isLoadingWeather || !curr}
+          />
 
           {/* ================= MICROCLIMATE & SOIL PROFILE CARD ================= */}
           <div className={`rounded-2xl p-5 border shadow-xl backdrop-blur-xl ${

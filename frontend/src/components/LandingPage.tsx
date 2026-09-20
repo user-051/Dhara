@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sprout, ShieldCheck, Lock, User, ArrowRight, Radio, Building2, AlertCircle, MapPin, Compass, CheckCircle2 } from 'lucide-react';
+import { DharaIcon } from './DharaLogo';
 
 interface LandingPageProps {
   onSelectRole: (role: 'farmer' | 'admin') => void;
@@ -30,20 +31,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onSelectRole, pilotReg
           
           {/* Brand Identity */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white font-black text-xl shadow-md border border-emerald-500/30">
-              ध
+            <div className="w-11 h-11 shrink-0 flex items-center justify-center">
+              <DharaIcon className="w-full h-full drop-shadow-md" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xl font-extrabold tracking-tight text-white">
-                  DHARA
+                <span className="text-2xl font-black tracking-wider text-white">
+                  DHA<span className="text-[#0284c7]">R</span><span className="text-[#059669]">A</span>
                 </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono">
-                  (धारा) • SIH26074
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 font-mono">
+                  SIH26074 • NATIONAL GATEWAY
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-medium">
-                Ministry of Earth Sciences (MoES) & IMD Gramin Krishi Mausam Sewa (GKMS)
+              <p className="text-[11px] font-bold tracking-[0.18em] text-slate-400 uppercase">
+                PANCHAYAT AGROMET DOWNSCALING
               </p>
             </div>
           </div>

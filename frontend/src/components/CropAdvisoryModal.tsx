@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Volume2, Square, Sprout, Thermometer, Droplet, Wind, ShieldAlert, CheckCircle2, AlertTriangle, ExternalLink, Bug } from 'lucide-react';
 import { RegionalCropItem, calculateCropPestRisk } from './CropSidebar';
-import { SupportedLanguage, getTranslation, speakText, stopSpeaking } from '../utils/i18n';
+import { SupportedLanguage, LANGUAGES, getTranslation, speakText, stopSpeaking } from '../utils/i18n';
 import { LiveCurrentWeather } from '../api/openMeteo';
 import { PanchayatItem } from '../types';
 
@@ -239,6 +239,8 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
     ? `${translatedCropName} कृषि सलाह: तापमान ${temp} डिग्री सेल्सियस है, वर्षा की संभावना ${rainProb} प्रतिशत, हवा की गति ${wind} किलोमीटर प्रति घंटा है। ${advisoryBody} ${sprayRecommendation} कीट चेतावनी: ${pestManagement.pathogen}। ${pestManagement.preventiveAction}`
     : language === 'bn-IN'
     ? `${translatedCropName} কৃষি পরামর্শ: তাপমাত্রা ${temp} ডিগ্রি সেলসিয়াস, বৃষ্টির সম্ভাবনা ${rainProb} শতাংশ, বাতাসের গতি ${wind} কিলোমিটার প্রতি ঘণ্টা। ${advisoryBody} ${sprayRecommendation} বালাই সতর্কতা: ${pestManagement.pathogen}। ${pestManagement.preventiveAction}`
+    : language === 'pa-IN'
+    ? `${translatedCropName} ਖੇਤੀਬਾੜੀ ਸਲਾਹ: ਤਾਪਮਾਨ ${temp} ਡਿਗਰੀ ਸੈਲਸੀਅਸ ਹੈ, ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ${rainProb} ਪ੍ਰਤੀਸ਼ਤ, ਹਵਾ ਦੀ ਗਤੀ ${wind} ਕਿਲੋਮੀਟਰ ਪ੍ਰਤੀ ਘੰਟਾ ਹੈ। ${advisoryBody} ${sprayRecommendation}`
     : `${translatedCropName} Advisory for ${currentWeather?.locationName || 'Local Panchayat'}. Temperature is ${temp} degrees Celsius, rain probability ${rainProb} percent, wind speed ${wind} kilometers per hour. ${advisoryBody} ${sprayRecommendation} Pest Alert: ${pestManagement.pathogen}. ${pestManagement.preventiveAction}`;
 
   const handlePlayVoice = () => {
@@ -246,7 +248,11 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
       stopSpeaking();
       setIsPlayingAudio(false);
     } else {
-      speakText(fullSpokenText, language);
+      speakText(fullSpokenText, language, {
+        onStart: () => setIsPlayingAudio(true),
+        onEnd: () => setIsPlayingAudio(false),
+        onError: () => setIsPlayingAudio(false)
+      });
       setIsPlayingAudio(true);
     }
   };
@@ -510,7 +516,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
                 theme === 'light' ? 'text-emerald-800 font-bold' : 'text-emerald-400'
               }`}>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                Speaking ({language})...
+                Speaking ({LANGUAGES.find(l => l.code === language)?.nativeName || language})...
               </span>
             )}
           </div>

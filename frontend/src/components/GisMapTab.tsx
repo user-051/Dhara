@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
-import { Layers, MapPin, Info, Sparkles, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders } from 'lucide-react';
+import { Layers, MapPin, Info, Sparkles, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders, Flame, Snowflake, Waves } from 'lucide-react';
 import { PanchayatItem } from '../types';
 import { fetchBlocksGeoJson, fetchPanchayatsGeoJson } from '../api/client';
 import { TelemetryModal } from './TelemetryModal';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SupportedLanguage, getTranslation, getLayerMeaning } from '../utils/i18n';
+import { IntraBlockDifferentialCard } from './IntraBlockDifferentialCard';
 
 interface GisMapTabProps {
   onSelectPanchayat: (p: PanchayatItem) => void;
@@ -200,6 +201,43 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
       count
     };
   }, [activeFeatures]);
+
+  // Constituent Panchayats for Intra-Block Differential & Anomaly Engine (USPs 3 & 5)
+  const constituentPanchayats: PanchayatItem[] = useMemo(() => {
+    if (!panchayatsData?.features) return [];
+    const targetBlock = selectedBlockName || (selectedFeature?.block_name ? selectedFeature.block_name : 'Barrackpore-II');
+    const target = targetBlock.toLowerCase().trim();
+
+    const matches = panchayatsData.features.filter((f: any) => {
+      const pBlock = (f.properties?.block_name || '').toLowerCase().trim();
+      return pBlock === target || pBlock.includes(target) || target.includes(pBlock);
+    });
+
+    const fallbackList = matches.length > 0 ? matches : panchayatsData.features.slice(0, 10);
+
+    return fallbackList.map((f: any, idx: number) => {
+      const p = f.properties || {};
+      return {
+        id: p.id || idx + 1,
+        name: p.panchayat_name || p.village_name || `Panchayat ${idx + 1}`,
+        panchayat_name: p.panchayat_name || p.village_name,
+        block_name: p.block_name || targetBlock,
+        district_name: p.district_name || selectedDistrict || 'West Bengal',
+        lgd_code: p.lgd_code || `GP-${idx + 1}`,
+        village_name: p.village_name || p.panchayat_name,
+        latitude: typeof p.latitude === 'number' ? p.latitude : (p.lat ? Number(p.lat) : 22.75),
+        longitude: typeof p.longitude === 'number' ? p.longitude : (p.lng ? Number(p.lng) : 88.38),
+        area_sqkm: p.area_sqkm || 5.0,
+        elevation_m: p.elevation_m || (15 + (idx % 8) * 3),
+        slope_deg: p.slope_deg || 1.0,
+        official_tmax: p.official_tmax || 31.0,
+        refined_tmax: p.refined_tmax || 30.5,
+        correction_tmax: p.correction_tmax || -0.5,
+        soil_type: p.soil_type || 'Gangetic Deep Silt Loam',
+        dominant_crop: p.dominant_crop || 'Aman & Boro Paddy, Jute, Potato, Mustard'
+      } as PanchayatItem;
+    });
+  }, [panchayatsData, selectedBlockName, selectedFeature, selectedDistrict]);
 
   // Filtered features for the comparative data table
   const filteredFeatures = useMemo(() => {
@@ -1128,6 +1166,31 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                   </div>
                 </div>
 
+                {/* Micro-Hazard Anomaly Evaluation (USP 5) */}
+                {selectedFeature.refined_tmax && (
+                  selectedFeature.refined_tmax >= 31.4 ? (
+                    <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${
+                      isLight ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-amber-950/40 border-amber-500/40 text-amber-300'
+                    }`}>
+                      <Flame className="w-4 h-4 text-amber-500 shrink-0" />
+                      <div>
+                        <div className="font-bold text-[11px]">{getTranslation(language, 'heat_trap_title', 'Micro-Hazard: Localized Heat Island Trap')}</div>
+                        <div className="text-[10px] opacity-80">{getTranslation(language, 'heat_trap_desc', 'Surface temperature runs higher than rural surroundings due to low canopy cover.')}</div>
+                      </div>
+                    </div>
+                  ) : (selectedFeature.elevation_m && selectedFeature.elevation_m < 16) ? (
+                    <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${
+                      isLight ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-sky-950/40 border-sky-500/40 text-sky-300'
+                    }`}>
+                      <Waves className="w-4 h-4 text-sky-500 shrink-0" />
+                      <div>
+                        <div className="font-bold text-[11px]">{getTranslation(language, 'inundation_trap_title', 'Micro-Hazard: Low-Lying Inundation Basin')}</div>
+                        <div className="text-[10px] opacity-80">{getTranslation(language, 'inundation_trap_desc', 'Low elevation & flat slope (<1°) impedes fast runoff after convective showers.')}</div>
+                      </div>
+                    </div>
+                  ) : null
+                )}
+
                 {/* If selectedFeature is a CD Block, offer quick zoom into its constituent Panchayats */}
                 {!selectedFeature.village_name && hierarchyLevel === 'BLOCK' ? (
                   <button
@@ -1186,6 +1249,58 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
             </div>
           )}
         </div>
+      </div>
+
+      {/* Intra-Block Microclimate Differential & Micro-Hazard Anomaly Engine (USPs 3 & 5) */}
+      <div className="w-full">
+        <IntraBlockDifferentialCard
+          blockName={selectedBlockName || selectedFeature?.block_name || 'Barrackpore-II'}
+          districtName={selectedDistrict || selectedFeature?.district_name || 'North 24 Parganas'}
+          panchayats={constituentPanchayats}
+          selectedPanchayat={selectedFeature ? {
+            id: selectedFeature.id || 1,
+            name: selectedFeature.panchayat_name || selectedFeature.village_name || selectedFeature.block_name || 'Selected',
+            panchayat_name: selectedFeature.panchayat_name || selectedFeature.block_name,
+            block_name: selectedFeature.block_name || selectedBlockName || 'Block',
+            district_name: selectedFeature.district_name || selectedDistrict || 'District',
+            lgd_code: selectedFeature.lgd_code || 'GP-001',
+            village_name: selectedFeature.village_name,
+            latitude: typeof selectedFeature.latitude === 'number' ? selectedFeature.latitude : 22.75,
+            longitude: typeof selectedFeature.longitude === 'number' ? selectedFeature.longitude : 88.38,
+            elevation_m: selectedFeature.elevation_m || 25,
+            slope_deg: selectedFeature.slope_deg || 1.0,
+            official_tmax: selectedFeature.official_tmax || 31.0,
+            refined_tmax: selectedFeature.refined_tmax || 30.5,
+            correction_tmax: selectedFeature.correction_tmax || -0.5,
+            soil_type: selectedFeature.soil_type || 'Gangetic Deep Silt Loam',
+            dominant_crop: selectedFeature.dominant_crop || 'Aman & Boro Paddy, Jute, Potato'
+          } as PanchayatItem : null}
+          onSelectPanchayat={(p) => {
+            onSelectPanchayat(p);
+            if (panchayatsData?.features) {
+              const feat = panchayatsData.features.find((f: any) => {
+                const props = f.properties || {};
+                return props.lgd_code === p.lgd_code || props.panchayat_name === p.name || props.village_name === p.name;
+              });
+              if (feat) {
+                setSelectedFeature(feat.properties);
+                if (mapInstanceRef.current) {
+                  try {
+                    const l = L.geoJSON(feat);
+                    const b = l.getBounds();
+                    if (b.isValid()) {
+                      mapInstanceRef.current.fitBounds(b, { maxZoom: 14, padding: [40, 40] });
+                    }
+                  } catch {}
+                }
+                return;
+              }
+            }
+            setSelectedFeature(p as any);
+          }}
+          language={language}
+          theme={theme}
+        />
       </div>
 
       {/* Interactive Telemetry Modal */}

@@ -12,13 +12,22 @@ import {
   fetchForecastComparison, fetchShapExplanation, fetchReliability
 } from '../api/client';
 import { DEMO_DATE_FORMATTED } from '../utils/dateUtils';
+import { SupportedLanguage } from '../utils/i18n';
+import { IntraBlockDifferentialCard } from './IntraBlockDifferentialCard';
 
 interface ExplorerTabProps {
   selectedPanchayat: PanchayatItem | null;
   setSelectedPanchayat: (p: PanchayatItem) => void;
+  language?: SupportedLanguage;
+  theme?: 'light' | 'dark';
 }
 
-export const ExplorerTab: React.FC<ExplorerTabProps> = ({ selectedPanchayat, setSelectedPanchayat }) => {
+export const ExplorerTab: React.FC<ExplorerTabProps> = ({
+  selectedPanchayat,
+  setSelectedPanchayat,
+  language = 'en-IN',
+  theme = 'dark'
+}) => {
   const [states, setStates] = useState<StateItem[]>([]);
   const [districts, setDistricts] = useState<DistrictItem[]>([]);
   const [allBlocks, setAllBlocks] = useState<Record<number, BlockItem[]>>({});
@@ -248,6 +257,17 @@ export const ExplorerTab: React.FC<ExplorerTabProps> = ({ selectedPanchayat, set
           </div>
         </div>
       )}
+
+      {/* Intra-Block Differential & Micro-Hazard Anomaly Engine (USPs 3 & 5) */}
+      <IntraBlockDifferentialCard
+        blockName={currentBlocks.find(b => b.lgd_code === selectedBlockId || b.id === selectedBlockId)?.name || selectedPanchayat?.block_name || 'Selected Block'}
+        districtName={districts.find(d => d.id === selectedDistrictId)?.name || selectedPanchayat?.district_name || 'Pilot District'}
+        panchayats={panchayats}
+        selectedPanchayat={selectedPanchayat}
+        onSelectPanchayat={(p) => setSelectedPanchayat(p)}
+        language={language}
+        theme={theme}
+      />
 
       {/* Side-by-Side Comparison Matrix */}
       <div className="bio-card">

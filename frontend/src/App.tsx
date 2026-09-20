@@ -11,6 +11,7 @@ import { fetchHealth, fetchDatasetStatus } from './api/client';
 import { SupportedLanguage } from './utils/i18n';
 import { getUserCoordinates, fetchLiveWeather, LiveWeatherResponse } from './api/openMeteo';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { DharaIcon } from './components/DharaLogo';
 
 export const App: React.FC = () => {
   const [userRole, setUserRole] = useState<'farmer' | 'admin'>('farmer');
@@ -24,6 +25,7 @@ export const App: React.FC = () => {
   const [datasetStatus, setDatasetStatus] = useState<DatasetStatus | null>(null);
   const [selectedPanchayat, setSelectedPanchayat] = useState<PanchayatItem | null>(null);
   const [liveWeather, setLiveWeather] = useState<LiveWeatherResponse | null>(null);
+  const [isLoadingWeather, setIsLoadingWeather] = useState<boolean>(true);
 
   // Synchronize Theme to localStorage and HTML body class
   useEffect(() => {
@@ -43,13 +45,17 @@ export const App: React.FC = () => {
 
   // Initial Onboarding: Trigger Geolocation & Fetch Live Open-Meteo Weather Data
   useEffect(() => {
+    setIsLoadingWeather(true);
     getUserCoordinates().then(({ lat, lon, locationName, detectedPanchayat }) => {
       if (detectedPanchayat) {
         setSelectedPanchayat(detectedPanchayat);
       }
-      fetchLiveWeather(lat, lon, locationName).then(setLiveWeather).catch(err => {
-        console.error('Failed to fetch Open-Meteo live weather:', err);
-      });
+      fetchLiveWeather(lat, lon, locationName)
+        .then(setLiveWeather)
+        .catch(err => {
+          console.error('Failed to fetch Open-Meteo live weather:', err);
+        })
+        .finally(() => setIsLoadingWeather(false));
     });
 
     fetchHealth().then(setHealth).catch(err => console.error('Health fetch error:', err));
@@ -59,7 +65,11 @@ export const App: React.FC = () => {
   const handleSelectPanchayat = (p: PanchayatItem) => {
     setSelectedPanchayat(p);
     if (p.latitude && p.longitude) {
-      fetchLiveWeather(p.latitude, p.longitude, `${p.name} GP, ${p.block_name}, ${p.district_name}`).then(setLiveWeather);
+      setIsLoadingWeather(true);
+      fetchLiveWeather(p.latitude, p.longitude, `${p.name} GP, ${p.block_name}, ${p.district_name}`)
+        .then(setLiveWeather)
+        .catch(err => console.error('Panchayat live weather fetch error:', err))
+        .finally(() => setIsLoadingWeather(false));
     }
   };
 
@@ -114,6 +124,7 @@ export const App: React.FC = () => {
               language={language}
               theme={theme}
               liveWeather={liveWeather}
+              isLoadingWeather={isLoadingWeather}
             />
           )}
 
@@ -131,6 +142,8 @@ export const App: React.FC = () => {
             <ExplorerTab
               selectedPanchayat={selectedPanchayat}
               setSelectedPanchayat={setSelectedPanchayat}
+              language={language}
+              theme={theme}
             />
           )}
 
@@ -162,23 +175,29 @@ export const App: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Column 1: Brand & Identity */}
             <div>
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white font-black text-base shadow-sm">
-                  ध
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 shrink-0 flex items-center justify-center">
+                  <DharaIcon className="w-full h-full drop-shadow-sm" />
                 </div>
                 <div>
-                  <div className={`font-extrabold text-base tracking-tight ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
-                    DHARA <span className="text-emerald-500 text-xs font-semibold">(ধারা)</span>
+                  <div className={`text-xl font-black tracking-wider ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
+                    DHA<span className="text-[#0284c7]">R</span><span className="text-[#059669]">A</span>
                   </div>
-                  <div className="text-[11px] text-slate-500">National Agromet Intelligence Network</div>
+                  <div className={`text-[9px] font-bold tracking-[0.2em] uppercase ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
+                    PANCHAYAT AGROMET DOWNSCALING
+                  </div>
                 </div>
               </div>
 
-              <p className="text-xs text-slate-500 leading-relaxed mb-4">
+              <p className={`text-xs leading-relaxed mb-4 ${theme === 'light' ? 'text-slate-600' : 'text-slate-400'}`}>
                 Operational physical-statistical microclimate downscaling service delivering localized weather intelligence and actionable crop advisories to India's Gram Panchayats.
               </p>
 
-              <div className="inline-flex items-center gap-2 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1.5 rounded-lg text-xs text-emerald-400 font-mono">
+              <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
+                theme === 'light'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 shadow-xs'
+                  : 'bg-emerald-950/80 border-emerald-800/60 text-emerald-300'
+              }`}>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 <span>MoES Alert Standard • Live Open-Meteo</span>
               </div>

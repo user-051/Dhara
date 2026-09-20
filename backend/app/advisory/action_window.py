@@ -56,6 +56,19 @@ def calculate_action_windows(daily_forecast_series: List[Dict[str, Any]]) -> Dic
             next_harvest_window = f"{d['date']} (Rain: {d.get('rainfall', 0.0):.1f} mm, RH: {d.get('humidity', 0.0):.0f}%)"
             break
 
+    # 4. Irrigation Scheduling Window
+    temp_today = today.get("temperature_max", 30.0)
+    rain_today = today.get("rainfall", 0.0)
+    irrigation_needed = (temp_today >= 32.0 or today.get("humidity", 75.0) < 65.0) and (rain_today < 2.5)
+    irrigation_reason = (
+        f"High evaporative demand ({temp_today:.1f}°C) with low rain ({rain_today:.1f} mm). Schedule early morning (06-09 AM) or evening micro-irrigation."
+        if irrigation_needed else (
+            f"Sufficient soil moisture from recent rain ({rain_today:.1f} mm). Hold irrigation to prevent root hypoxia and water wastage."
+            if rain_today >= 2.5 else "Moderate temperature and stable soil moisture. Routine light irrigation adequate."
+        )
+    )
+    next_irrigation_window = "Early Morning (06:00 - 09:00 AM) or Late Evening (04:30 - 06:30 PM)" if irrigation_needed else "Hold irrigation; natural moisture adequate"
+
     return {
         "pesticide_spray": {
             "activity": "Pesticide & Fungicide Spray",
@@ -77,5 +90,12 @@ def calculate_action_windows(daily_forecast_series: List[Dict[str, Any]]) -> Dic
             "reason": harvest_reason,
             "recommended_window": next_harvest_window or "Dry spell required",
             "scientific_cutoff": "Precipitation < 0.5 mm, Relative Humidity < 78%"
+        },
+        "irrigation_scheduling": {
+            "activity": "Crop Micro-Irrigation Scheduling",
+            "today_status": "FAVOURABLE" if irrigation_needed else "HOLD",
+            "reason": irrigation_reason,
+            "recommended_window": next_irrigation_window,
+            "scientific_cutoff": "Temperature >= 32°C, Rain < 2.5 mm, Avoid peak noon"
         }
     }

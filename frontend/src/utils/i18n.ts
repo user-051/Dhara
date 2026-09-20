@@ -158,7 +158,29 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     pest_risk_mod: 'Moderate Alert',
     pest_risk_low: 'Low Risk',
     extreme_weather_warning: 'Extreme Weather Warning',
-    dismiss_alert: 'Dismiss'
+    dismiss_alert: 'Dismiss',
+
+    // Agro-Operational Matrix (USP 4)
+    op_matrix_title: 'Agro-Operational Windows (Today)',
+    op_matrix_subtitle: 'Deterministic suitability windows calculated from microclimate thresholds & ICAR rules',
+    op_spray: 'Pesticide & Foliar Spray',
+    op_fertilizer: 'Fertilizer Top-Dressing',
+    op_harvest: 'Harvesting & Sun Drying',
+    op_irrigation: 'Micro-Irrigation Scheduling',
+    status_optimal: 'OPTIMAL WINDOW',
+    status_caution: 'EXERCISE CAUTION',
+    status_restricted: 'RESTRICTED / POSTPONE',
+    best_window: 'Recommended Window',
+    listen_schedule: 'Listen Schedule (Voice)',
+
+    // Intra-Block Differential & Anomaly Engine (USPs 3 & 5)
+    diff_engine_title: 'Intra-Block Differential & Anomaly Engine',
+    diff_spread: 'Intra-Block Thermal Spread (ΔT)',
+    diff_drivers: 'Primary Biophysical Drivers',
+    micro_hazard_title: 'Micro-Hazard & Weather Anomaly Hotspots',
+    heat_trap: 'Localized Heat Island',
+    cold_pocket: 'Cold / Inversion Pocket',
+    water_trap: 'Runoff / Inundation Trap'
   },
 
   'hi-IN': {
@@ -301,7 +323,29 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     pest_risk_mod: 'मध्यम चेतावनी',
     pest_risk_low: 'कम जोखिम',
     extreme_weather_warning: 'चरम मौसम चेतावनी',
-    dismiss_alert: 'खारिज करें'
+    dismiss_alert: 'खारिज करें',
+
+    // Agro-Operational Matrix (USP 4)
+    op_matrix_title: 'कृषि कार्य अनुकूलता समय (आज)',
+    op_matrix_subtitle: 'सूक्ष्म जलवायु मानकों एवं आईसीएआर नियमों पर आधारित सटीक कृषि समय सारिणी',
+    op_spray: 'कीटनाशक व पर्णीय छिड़काव',
+    op_fertilizer: 'खाद की टॉप-ड्रेसिंग (यूरिया)',
+    op_harvest: 'फसल कटाई व धूप में सुखाना',
+    op_irrigation: 'सूक्ष्म सिंचाई समय निर्धारण',
+    status_optimal: 'अनुकूल समय',
+    status_caution: 'सावधानी बरतें',
+    status_restricted: 'स्थगित रखें / प्रतिकूल',
+    best_window: 'अनुशंसित समय',
+    listen_schedule: 'समय सारिणी सुनें (आवाज)',
+
+    // Intra-Block Differential & Anomaly Engine (USPs 3 & 5)
+    diff_engine_title: 'प्रखंड स्तरीय सूक्ष्म जलवायु अंतर एवं विसंगति विश्लेषक',
+    diff_spread: 'प्रखंड में तापमान भिन्नता (ΔT)',
+    diff_drivers: 'प्रमुख जैव-भौतिक कारक',
+    micro_hazard_title: 'सूक्ष्म मौसमी जोखिम एवं विसंगति हॉटस्पॉट',
+    heat_trap: 'स्थानीय ऊष्मा द्वीप (हीट ट्रैप)',
+    cold_pocket: 'शीत गर्त / फफूंद जोखिम',
+    water_trap: 'जलभराव / अपवाह जोखिम'
   },
 
   'bn-IN': {
@@ -444,7 +488,29 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     pest_risk_mod: 'মাঝারি সতর্কতা',
     pest_risk_low: 'কম ঝুঁকি',
     extreme_weather_warning: 'চরম আবহাওয়া সতর্কতা',
-    dismiss_alert: 'বন্ধ করুন'
+    dismiss_alert: 'বন্ধ করুন',
+
+    // Agro-Operational Matrix (USP 4)
+    op_matrix_title: 'আজকের কৃষি কাজ উপযোগিতা সময়',
+    op_matrix_subtitle: 'মাইক্রোক্লাইমেট মানদণ্ড ও আইসিএআর নিয়মের ভিত্তিতে নির্ধারিত সঠিক সময়',
+    op_spray: 'কীটনাশক ও ফলিয়ার স্প্রে',
+    op_fertilizer: 'সার উপরি-প্রয়োগ (ইউরিয়া)',
+    op_harvest: 'ফসল তোলা ও রোদে শুকানো',
+    op_irrigation: 'মাইক্রো-সেচ সময় নির্ধারণ',
+    status_optimal: 'অনুকূল সময়',
+    status_caution: 'সতর্কতা অবলম্বন করুন',
+    status_restricted: 'স্থগিত রাখুন / প্রতিকূল',
+    best_window: 'সুপারিশকৃত সময়',
+    listen_schedule: 'সময়সূচি শুনুন (ভয়েস)',
+
+    // Intra-Block Differential & Anomaly Engine (USPs 3 & 5)
+    diff_engine_title: 'ব্লক স্তরের মাইক্রোক্লাইমেট পার্থক্য ও অসঙ্গতি ইঞ্জিন',
+    diff_spread: 'ব্লকের অভ্যন্তরীণ তাপমাত্রার তারতম্য (ΔT)',
+    diff_drivers: 'প্রধান বায়োফিজিক্যাল কারণসমূহ',
+    micro_hazard_title: 'মাইক্রো-ঝুঁকি ও আবহাওয়া অসঙ্গতি হটস্পট',
+    heat_trap: 'স্থানীয় তাপীয় এলাকা (হিট ট্র্যাপ)',
+    cold_pocket: 'শীতল অববাহিকা / ছত্রাক ঝুঁকি',
+    water_trap: 'জল জমার ঝুঁকি / প্লাবন ট্র্যাপ'
   },
 
   'pa-IN': {
@@ -612,33 +678,333 @@ export function getTranslation(lang: SupportedLanguage, key: string, fallback?: 
   return key;
 }
 
-export function speakText(text: string, lang: SupportedLanguage): void {
-  if (!('speechSynthesis' in window)) {
-    console.warn('Web Speech API is not supported in this browser.');
+export interface SpeakOptions {
+  onStart?: () => void;
+  onEnd?: () => void;
+  onError?: (error?: any) => void;
+}
+
+// Module-level audio stream state for chunked TTS playback
+let currentTtsAudio: HTMLAudioElement | null = null;
+let isTtsCancelled = false;
+let activeAudioEndCallback: (() => void) | null = null;
+
+// Cache browser speech synthesis voices
+let cachedSpeechVoices: SpeechSynthesisVoice[] = [];
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  cachedSpeechVoices = window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => {
+    cachedSpeechVoices = window.speechSynthesis.getVoices();
+  };
+}
+
+/**
+ * Sanitize advisory text to ensure clear, natural vernacular spoken speech
+ * Strips technical English acronyms & binomials in parentheses and expands symbols
+ */
+export function sanitizeTextForSpeech(text: string, lang: SupportedLanguage): string {
+  let clean = text;
+
+  // Remove English parenthetical technical acronyms and scientific names: e.g. (BPH), (Blast), (Phytophthora infestans)
+  clean = clean.replace(/\([A-Za-z0-9\s&,.\-–—%]+\)/g, ' ');
+
+  if (lang === 'hi-IN') {
+    clean = clean
+      .replace(/@/g, ' प्रति ')
+      .replace(/≥/g, ' अधिक से अधिक ')
+      .replace(/<=/g, ' से कम ')
+      .replace(/%/g, ' प्रतिशत ')
+      .replace(/°C/g, ' डिग्री सेल्सियस ')
+      .replace(/किमी\/घंटा/g, ' किलोमीटर प्रति घंटा ')
+      .replace(/km\/h/g, ' किलोमीटर प्रति घंटा ')
+      .replace(/ग्राम\/लीटर/g, ' ग्राम प्रति लीटर ')
+      .replace(/मिली\/लीटर/g, ' मिलीलीटर प्रति लीटर ')
+      .replace(/WP/gi, ' डब्ल्यूपी ')
+      .replace(/WDG/gi, ' डब्ल्यूडीजी ')
+      .replace(/SG/gi, ' एसजी ')
+      .replace(/BPH/gi, ' बीपीएच ')
+      .replace(/Blast/gi, ' ब्लास्ट ')
+      .replace(/(\d+)\s*-\s*(\d+)/g, '$1 से $2');
+  } else if (lang === 'bn-IN') {
+    clean = clean
+      .replace(/@/g, ' প্রতি ')
+      .replace(/≥/g, ' কমপক্ষে ')
+      .replace(/<=/g, ' কম ')
+      .replace(/%/g, ' শতাংশ ')
+      .replace(/°C/g, ' ডিগ্রি সেলসিয়াস ')
+      .replace(/কিমি\/ঘণ্টা/g, ' কিলোমিটার প্রতি ঘণ্টা ')
+      .replace(/km\/h/g, ' কিলোমিটার প্রতি ঘণ্টা ')
+      .replace(/গ্রাম\/লিটার/g, ' গ্রাম প্রতি লিটার ')
+      .replace(/মিলি\/লিটার/g, ' মিলিলিটার প্রতি লিটার ')
+      .replace(/WP/gi, ' ডব্লিউপি ')
+      .replace(/WDG/gi, ' ডব্লিউডিজি ')
+      .replace(/SG/gi, ' এসজি ')
+      .replace(/BPH/gi, ' বিপিএইচ ')
+      .replace(/Blast/gi, ' ব্লাস্ট ')
+      .replace(/(\d+)\s*-\s*(\d+)/g, '$1 থেকে $2');
+  }
+
+  // Remove leftover brackets and clean spaces
+  clean = clean.replace(/[()[\]]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  return clean;
+}
+
+/**
+ * Split long text into natural sentence chunks for streaming audio playback (<= 150 chars)
+ */
+function splitIntoAudioChunks(text: string): string[] {
+  // Split on sentence terminators: purna viram (।), period, exclamation, question mark, newline
+  const rawSentences = text.split(/([!।?.\n]+)/);
+  const chunks: string[] = [];
+  let current = '';
+
+  for (let i = 0; i < rawSentences.length; i++) {
+    const part = rawSentences[i].trim();
+    if (!part) continue;
+
+    if (current.length + part.length < 140) {
+      current += (current ? ' ' : '') + part;
+    } else {
+      if (current) chunks.push(current);
+      current = part;
+    }
+  }
+  if (current) chunks.push(current);
+
+  // If any single chunk is still too long, split on commas or spaces
+  const finalChunks: string[] = [];
+  for (const chunk of chunks) {
+    if (chunk.length <= 150) {
+      finalChunks.push(chunk);
+    } else {
+      const subParts = chunk.split(/([,;:]+)/);
+      let subCurrent = '';
+      for (const sp of subParts) {
+        if (!sp.trim()) continue;
+        if (subCurrent.length + sp.length < 140) {
+          subCurrent += (subCurrent ? ' ' : '') + sp.trim();
+        } else {
+          if (subCurrent) finalChunks.push(subCurrent);
+          subCurrent = sp.trim();
+        }
+      }
+      if (subCurrent) finalChunks.push(subCurrent);
+    }
+  }
+
+  return finalChunks.filter(c => c.length > 0);
+}
+
+/**
+ * Find genuine native voice in window.speechSynthesis for the requested language
+ */
+function findNativeSpeechVoice(lang: SupportedLanguage): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+
+  const voices = cachedSpeechVoices.length > 0 ? cachedSpeechVoices : window.speechSynthesis.getVoices();
+  if (!voices || voices.length === 0) return null;
+
+  const langCode = LANGUAGES.find(l => l.code === lang)?.speechLang || 'en-IN';
+  const prefix = langCode.slice(0, 2).toLowerCase();
+
+  // For Indic languages, do NOT accept English fallback voices (e.g. David, Zira)
+  // because English voices silently skip Indic characters and only read Latin words!
+  if (prefix === 'hi') {
+    return voices.find(v => 
+      v.lang.toLowerCase().startsWith('hi') ||
+      /hindi/i.test(v.name) ||
+      /हिन्दी/i.test(v.name) ||
+      /swara/i.test(v.name) ||
+      /kalpana/i.test(v.name) ||
+      /hemant/i.test(v.name)
+    ) || null;
+  }
+
+  if (prefix === 'bn') {
+    return voices.find(v => 
+      v.lang.toLowerCase().startsWith('bn') ||
+      /bengali/i.test(v.name) ||
+      /bangla/i.test(v.name) ||
+      /বাংলা/i.test(v.name) ||
+      /bashkar/i.test(v.name) ||
+      /tanisha/i.test(v.name)
+    ) || null;
+  }
+
+  if (prefix === 'pa') {
+    return voices.find(v => 
+      v.lang.toLowerCase().startsWith('pa') ||
+      /punjabi/i.test(v.name) ||
+      /ਪੰਜਾਬੀ/i.test(v.name)
+    ) || null;
+  }
+
+  if (prefix === 'te') {
+    return voices.find(v => 
+      v.lang.toLowerCase().startsWith('te') ||
+      /telugu/i.test(v.name) ||
+      /తెలుగు/i.test(v.name)
+    ) || null;
+  }
+
+  // For English
+  if (prefix === 'en') {
+    return voices.find(v => v.lang.toLowerCase().startsWith('en-in')) ||
+           voices.find(v => v.lang.toLowerCase().startsWith('en')) ||
+           voices[0] || null;
+  }
+
+  return voices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
+}
+
+/**
+ * Map SupportedLanguage to Google TTS tl parameter
+ */
+function getGoogleTtsLangCode(lang: SupportedLanguage): string {
+  switch (lang) {
+    case 'hi-IN': return 'hi';
+    case 'bn-IN': return 'bn';
+    case 'pa-IN': return 'pa';
+    case 'te-IN': return 'te';
+    case 'as-IN': return 'bn'; // Assamese phonetically aligns with Bengali TTS
+    case 'or-IN': return 'hi'; // Odia fallback to Hindi
+    case 'en-IN':
+    default:
+      return 'en';
+  }
+}
+
+/**
+ * Speaks text using either a genuine native browser voice or the Google TTS audio stream
+ */
+export function speakText(text: string, lang: SupportedLanguage, options?: SpeakOptions): void {
+  // Always stop previous playback first
+  stopSpeaking();
+  isTtsCancelled = false;
+
+  const cleanedText = sanitizeTextForSpeech(text, lang);
+  if (!cleanedText) {
+    options?.onEnd?.();
     return;
   }
 
-  window.speechSynthesis.cancel();
+  // 1. Check if browser has a genuine native voice installed for this language
+  const nativeVoice = findNativeSpeechVoice(lang);
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  const speechLang = LANGUAGES.find(l => l.code === lang)?.speechLang || 'en-IN';
-  utterance.lang = speechLang;
+  if (nativeVoice && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      const utterance = new SpeechSynthesisUtterance(cleanedText);
+      utterance.voice = nativeVoice;
+      utterance.lang = nativeVoice.lang;
+      utterance.rate = 0.95;
+      utterance.pitch = 1.0;
 
-  const voices = window.speechSynthesis.getVoices();
-  const matchedVoice = voices.find(v => v.lang.startsWith(speechLang.slice(0, 2)) || v.lang === speechLang);
-  if (matchedVoice) {
-    utterance.voice = matchedVoice;
+      utterance.onstart = () => {
+        options?.onStart?.();
+      };
+      utterance.onend = () => {
+        options?.onEnd?.();
+      };
+      utterance.onerror = (e) => {
+        console.warn('SpeechSynthesis error:', e);
+        options?.onError?.(e);
+      };
+
+      window.speechSynthesis.speak(utterance);
+      return;
+    } catch (e) {
+      console.warn('SpeechSynthesis failed, falling back to Google TTS audio:', e);
+    }
   }
 
-  utterance.rate = 0.95;
-  utterance.pitch = 1.0;
+  // 2. High-Fidelity Google TTS Audio Streaming (authentic native Indian pronunciation)
+  // Splits into sentence chunks and plays sequentially via HTML5 Audio
+  const ttsLang = getGoogleTtsLangCode(lang);
+  const chunks = splitIntoAudioChunks(cleanedText);
 
-  window.speechSynthesis.speak(utterance);
+  if (chunks.length === 0) {
+    options?.onEnd?.();
+    return;
+  }
+
+  options?.onStart?.();
+  activeAudioEndCallback = options?.onEnd || null;
+
+  let currentChunkIndex = 0;
+
+  function playNextChunk() {
+    if (isTtsCancelled || currentChunkIndex >= chunks.length) {
+      currentTtsAudio = null;
+      if (activeAudioEndCallback && !isTtsCancelled) {
+        activeAudioEndCallback();
+      }
+      activeAudioEndCallback = null;
+      return;
+    }
+
+    const chunk = chunks[currentChunkIndex];
+    currentChunkIndex++;
+
+    const encoded = encodeURIComponent(chunk);
+    const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=${ttsLang}&client=tw-ob`;
+
+    const audio = new Audio(audioUrl);
+    currentTtsAudio = audio;
+
+    audio.onended = () => {
+      if (!isTtsCancelled) {
+        playNextChunk();
+      }
+    };
+
+    audio.onerror = (err) => {
+      console.warn('Google TTS audio chunk playback error:', err);
+      // Attempt next chunk rather than hanging
+      if (!isTtsCancelled) {
+        playNextChunk();
+      }
+    };
+
+    audio.play().catch(playError => {
+      console.warn('Audio play() rejected:', playError);
+      if (!isTtsCancelled) {
+        options?.onError?.(playError);
+        playNextChunk();
+      }
+    });
+  }
+
+  playNextChunk();
 }
 
+/**
+ * Immediately halts any active speech synthesis or streaming audio playback
+ */
 export function stopSpeaking(): void {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
+  isTtsCancelled = true;
+
+  if (currentTtsAudio) {
+    try {
+      currentTtsAudio.pause();
+      currentTtsAudio.currentTime = 0;
+    } catch {
+      // Audio already destroyed
+    }
+    currentTtsAudio = null;
+  }
+
+  if (activeAudioEndCallback) {
+    const cb = activeAudioEndCallback;
+    activeAudioEndCallback = null;
+    cb();
+  }
+
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore
+    }
   }
 }
 
