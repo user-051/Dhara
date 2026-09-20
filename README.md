@@ -211,6 +211,20 @@ Open `http://127.0.0.1:5173/` in your browser.
 
 ---
 
+## 📚 Project Documentation Suite
+
+Comprehensive engineering, architectural, and governance documents are available in the [`docs/`](file:///c:/Users/kumar/Desktop/Dhara/docs/README.md) directory:
+- [**Product Requirements Document (PRD)**](file:///c:/Users/kumar/Desktop/Dhara/docs/prd.md)
+- [**System Architecture**](file:///c:/Users/kumar/Desktop/Dhara/docs/architecture.md)
+- [**UI/UX Design System**](file:///c:/Users/kumar/Desktop/Dhara/docs/design.md)
+- [**Engineering Rules & Guidelines**](file:///c:/Users/kumar/Desktop/Dhara/docs/rules.md)
+- [**Task Backlog & Roadmap**](file:///c:/Users/kumar/Desktop/Dhara/docs/tasks.md)
+- [**Architecture Decision Records (ADR)**](file:///c:/Users/kumar/Desktop/Dhara/docs/decisions.md)
+- [**Project Memory & Operational Knowledge**](file:///c:/Users/kumar/Desktop/Dhara/docs/memory.md)
+- [**Quality Assurance & Test Plan**](file:///c:/Users/kumar/Desktop/Dhara/docs/TEST_Plan.md)
+
+---
+
 ## 📜 License & Acknowledgments
 
 Developed for **Smart India Hackathon (SIH 2026)** — Problem Statement **SIH26074**.
