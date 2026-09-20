@@ -1,9 +1,15 @@
-import React from 'react';
 import {
   CheckCircle2, AlertTriangle, XCircle, Clock, Loader2,
   Droplets, Wind, Sun, Sprout, ShieldAlert, Sparkles, HelpCircle
 } from 'lucide-react';
-import { SupportedLanguage, getTranslation } from '../utils/i18n';
+import {
+  SupportedLanguage,
+  getTranslation,
+  getOperationWindowText,
+  getActionAdviceText,
+  getTriggerLabel,
+  getTriggerValue
+} from '../utils/i18n';
 import { LiveCurrentWeather, DailyForecastItem } from '../api/openMeteo';
 
 interface AgroOperationalMatrixProps {
@@ -115,11 +121,7 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
   const isSprayCaution = wind <= 18 && rainProb < 45 && precipSum < 3.0;
   const sprayStatus: OperationStatus = isSprayOptimal ? 'OPTIMAL' : isSprayCaution ? 'CAUTION' : 'RESTRICTED';
 
-  const sprayWindow = sprayStatus === 'OPTIMAL'
-    ? '07:00 AM - 10:00 AM (Calm Morning)'
-    : sprayStatus === 'CAUTION'
-    ? 'Late Afternoon (04:30 PM - 06:30 PM)'
-    : 'Postpone 24h (High Drift / Wash-off Risk)';
+  const sprayWindow = getOperationWindowText('spray', sprayStatus, language);
 
   const sprayReason = sprayStatus === 'OPTIMAL'
     ? (language === 'hi-IN' ? 'हवा की गति 14 किमी/घंटा से कम और बारिश की कोई संभावना नहीं। पत्तों पर दवा चिपकने हेतु अनुकूल।'
@@ -138,11 +140,7 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
   const isFertCaution = rainProb >= 30 && rainProb <= 55 && precipSum < 5.0;
   const fertStatus: OperationStatus = isFertOptimal ? 'OPTIMAL' : isFertCaution ? 'CAUTION' : 'RESTRICTED';
 
-  const fertWindow = fertStatus === 'OPTIMAL'
-    ? 'Morning Hours (08:00 AM - 11:00 AM)'
-    : fertStatus === 'CAUTION'
-    ? 'Split Dosage (Light Soil Dressing)'
-    : 'Hold Application (Heavy Leaching Risk)';
+  const fertWindow = getOperationWindowText('fertilizer', fertStatus, language);
 
   const fertReason = fertStatus === 'OPTIMAL'
     ? (language === 'hi-IN' ? 'जड़ क्षेत्र में पर्याप्त नमी है। यूरिया घुलनशीलता और अवशोषण के लिए आदर्श।'
@@ -161,11 +159,7 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
   const isHarvestCaution = rainProb >= 15 && rainProb < 40 && precipSum < 2.0;
   const harvestStatus: OperationStatus = isHarvestOptimal ? 'OPTIMAL' : isHarvestCaution ? 'CAUTION' : 'RESTRICTED';
 
-  const harvestWindow = harvestStatus === 'OPTIMAL'
-    ? 'Peak Solar Hours (10:00 AM - 04:00 PM)'
-    : harvestStatus === 'CAUTION'
-    ? 'Midday Harvesting (Keep Tarpaulins Ready)'
-    : 'Suspend Field Drying (Store Indoors)';
+  const harvestWindow = getOperationWindowText('harvest', harvestStatus, language);
 
   const harvestReason = harvestStatus === 'OPTIMAL'
     ? (language === 'hi-IN' ? 'तेज धूप और कम नमी। अनाज गहाई, मड़ाई और सुखाने के लिए सर्वोत्तम स्थिति।'
@@ -184,11 +178,7 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
   const isIrrigHold = rainProb >= 40 || precipSum >= 4.0;
   const irrigStatus: OperationStatus = isIrrigOptimal ? 'OPTIMAL' : isIrrigHold ? 'RESTRICTED' : 'CAUTION';
 
-  const irrigWindow = irrigStatus === 'OPTIMAL'
-    ? 'Early Morning (06:00 - 09:00 AM) or Late Evening'
-    : irrigStatus === 'CAUTION'
-    ? 'Light Micro-Irrigation (Check Soil Root Zone)'
-    : 'Hold Irrigation (Natural Rainfall Sufficient)';
+  const irrigWindow = getOperationWindowText('irrigation', irrigStatus, language);
 
   const irrigReason = irrigStatus === 'OPTIMAL'
     ? (language === 'hi-IN' ? `उच्च तापमान (${temp}°C) व वाष्पीकरण। दोपहर की तेज धूप में सिंचाई न करें; सुबह/शाम पानी दें।`
@@ -211,11 +201,11 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
       windowText: sprayWindow,
       scientificReason: sprayReason,
       triggers: [
-        { label: 'Wind', value: `${wind} km/h`, isWarning: wind > 15 },
-        { label: 'Rain Risk', value: `${rainProb}%`, isWarning: rainProb >= 40 },
-        { label: 'Threshold', value: '< 15 km/h, < 30%' }
+        { label: getTriggerLabel('Wind', language), value: `${wind} ${language === 'hi-IN' ? 'किमी/घंटा' : language === 'bn-IN' ? 'কিমি/ঘণ্টা' : 'km/h'}`, isWarning: wind > 15 },
+        { label: getTriggerLabel('Rain Risk', language), value: `${rainProb}%`, isWarning: rainProb >= 40 },
+        { label: getTriggerLabel('Threshold', language), value: language === 'hi-IN' ? '< 15 किमी/घंटा, < 30%' : language === 'bn-IN' ? '< ১৫ কিমি/ঘণ্টা, < ৩০%' : '< 15 km/h, < 30%' }
       ],
-      actionAdvice: sprayStatus === 'OPTIMAL' ? 'Safe to proceed' : sprayStatus === 'CAUTION' ? 'Observe calm hours' : 'Delay application'
+      actionAdvice: getActionAdviceText('spray', sprayStatus, language)
     },
     {
       id: 'fertilizer',
@@ -225,11 +215,11 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
       windowText: fertWindow,
       scientificReason: fertReason,
       triggers: [
-        { label: 'Precipitation', value: `${precipSum} mm`, isWarning: precipSum >= 5.0 },
-        { label: 'Soil Leaching', value: fertStatus === 'RESTRICTED' ? 'High Risk' : 'Low', isWarning: fertStatus === 'RESTRICTED' },
-        { label: 'Threshold', value: 'Rain < 2.0 mm' }
+        { label: getTriggerLabel('Precipitation', language), value: `${precipSum} ${language === 'hi-IN' ? 'मिमी' : language === 'bn-IN' ? 'মিমি' : 'mm'}`, isWarning: precipSum >= 5.0 },
+        { label: getTriggerLabel('Soil Leaching', language), value: getTriggerValue(fertStatus === 'RESTRICTED' ? 'High Risk' : 'Low', language), isWarning: fertStatus === 'RESTRICTED' },
+        { label: getTriggerLabel('Threshold', language), value: language === 'hi-IN' ? 'वर्षा < 2.0 मिमी' : language === 'bn-IN' ? 'বৃষ্টি < ২.০ মিমি' : 'Rain < 2.0 mm' }
       ],
-      actionAdvice: fertStatus === 'OPTIMAL' ? 'Ideal uptake' : fertStatus === 'CAUTION' ? 'Apply split dose' : 'Do not broadcast'
+      actionAdvice: getActionAdviceText('fertilizer', fertStatus, language)
     },
     {
       id: 'harvest',
@@ -239,11 +229,11 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
       windowText: harvestWindow,
       scientificReason: harvestReason,
       triggers: [
-        { label: 'Solar Dry', value: harvestStatus === 'OPTIMAL' ? 'Optimal' : 'Intermittent' },
-        { label: 'Humidity', value: `${humidity}%`, isWarning: humidity >= 80 },
-        { label: 'Threshold', value: 'RH < 75%, Rain < 0.5mm' }
+        { label: getTriggerLabel('Solar Dry', language), value: getTriggerValue(harvestStatus === 'OPTIMAL' ? 'Optimal' : 'Intermittent', language) },
+        { label: getTriggerLabel('Humidity', language), value: `${humidity}%`, isWarning: humidity >= 80 },
+        { label: getTriggerLabel('Threshold', language), value: language === 'hi-IN' ? 'नमी < 75%, वर्षा < 0.5 मिमी' : language === 'bn-IN' ? 'আর্দ্রতা < ৭৫%, বৃষ্টি < ০.৫ মিমি' : 'RH < 75%, Rain < 0.5mm' }
       ],
-      actionAdvice: harvestStatus === 'OPTIMAL' ? 'Thresh & dry freely' : harvestStatus === 'CAUTION' ? 'Cover ready' : 'Move to shelter'
+      actionAdvice: getActionAdviceText('harvest', harvestStatus, language)
     },
     {
       id: 'irrigation',
@@ -253,11 +243,11 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
       windowText: irrigWindow,
       scientificReason: irrigReason,
       triggers: [
-        { label: 'Temp', value: `${temp}°C`, isWarning: temp >= 34 },
-        { label: 'Evap Loss', value: temp >= 32 ? 'High Noon' : 'Normal' },
-        { label: 'Threshold', value: 'T >= 32°C, Rain < 2.5mm' }
+        { label: getTriggerLabel('Temp', language), value: `${temp}°C`, isWarning: temp >= 34 },
+        { label: getTriggerLabel('Evap Loss', language), value: getTriggerValue(temp >= 32 ? 'High Noon' : 'Normal', language) },
+        { label: getTriggerLabel('Threshold', language), value: language === 'hi-IN' ? 'तापमान ≥ 32°C, वर्षा < 2.5 मिमी' : language === 'bn-IN' ? 'তাপমাত্রা ≥ ৩২°C, বৃষ্টি < ২.৫ মিমি' : 'T >= 32°C, Rain < 2.5mm' }
       ],
-      actionAdvice: irrigStatus === 'OPTIMAL' ? 'Schedule early/late' : irrigStatus === 'CAUTION' ? 'Light wetting' : 'Hold irrigation'
+      actionAdvice: getActionAdviceText('irrigation', irrigStatus, language)
     }
   ];
 

@@ -5,7 +5,7 @@ import { PanchayatItem } from '../types';
 import { fetchBlocksGeoJson, fetchPanchayatsGeoJson } from '../api/client';
 import { TelemetryModal } from './TelemetryModal';
 import { ErrorBoundary } from './ErrorBoundary';
-import { SupportedLanguage, getTranslation, getLayerMeaning } from '../utils/i18n';
+import { SupportedLanguage, getTranslation, getLayerMeaning, formatDropdownOption, localizeSoilType, localizeDominantCrops } from '../utils/i18n';
 import { IntraBlockDifferentialCard } from './IntraBlockDifferentialCard';
 
 interface GisMapTabProps {
@@ -713,7 +713,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
             >
               <option value="">{getTranslation(language, 'all_districts_option')}</option>
               {districtsList.map(d => (
-                <option key={d} value={d}>{d}</option>
+                <option key={d} value={d}>{formatDropdownOption(d, language)}</option>
               ))}
             </select>
 
@@ -732,7 +732,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                 {selectedDistrict ? getTranslation(language, 'select_block_option') : getTranslation(language, 'choose_district_first')}
               </option>
               {blocksForDistrict.map(b => (
-                <option key={b} value={b}>{b}</option>
+                <option key={b} value={b}>{formatDropdownOption(b, language)}</option>
               ))}
             </select>
 
@@ -1146,8 +1146,8 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
                 <div className={`p-3 rounded-xl border space-y-1 ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
                   <span className={`text-[10px] uppercase font-bold block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{getTranslation(language, 'srtm_terrain_title')}</span>
                   <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'elevation_label')} <strong className="text-sky-600 dark:text-sky-400 font-mono">{selectedFeature.elevation_m || 25} m</strong></div>
-                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'soil_profile_label')} <strong className={isLight ? 'text-slate-900' : 'text-white'}>{selectedFeature.soil_type || 'Gangetic Deep Silt Loam'}</strong></div>
-                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'dominant_crops_label')} <strong className="text-emerald-600 dark:text-emerald-400">{selectedFeature.dominant_crop || 'Aman & Boro Paddy, Jute, Potato'}</strong></div>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'soil_profile_label')} <strong className={isLight ? 'text-slate-900' : 'text-white'}>{localizeSoilType(selectedFeature.soil_type, language)}</strong></div>
+                  <div className={isLight ? 'text-slate-700' : 'text-slate-300'}>{getTranslation(language, 'dominant_crops_label')} <strong className="text-emerald-600 dark:text-emerald-400">{localizeDominantCrops(selectedFeature.dominant_crop || selectedFeature.dominant_crops, language)}</strong></div>
                 </div>
 
                 <div className={`p-3 rounded-xl border space-y-1 ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950 border-slate-800'}`}>

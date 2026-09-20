@@ -1,14 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { GeospatialDashboard } from './components/GeospatialDashboard';
-import { OverviewTab } from './components/OverviewTab';
-import { ExplorerTab } from './components/ExplorerTab';
 import { GisMapTab } from './components/GisMapTab';
-import { ValidationTab } from './components/ValidationTab';
-import { AdvisoryTab } from './components/AdvisoryTab';
-import { PanchayatItem, SystemHealth, DatasetStatus } from './types';
-import { fetchHealth, fetchDatasetStatus } from './api/client';
-import { SupportedLanguage } from './utils/i18n';
+import { PanchayatItem } from './types';
+import { SupportedLanguage, getLocalizedPlaceName, formatDropdownOption } from './utils/i18n';
 import { getUserCoordinates, fetchLiveWeather, LiveWeatherResponse } from './api/openMeteo';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { DharaIcon } from './components/DharaLogo';
@@ -21,8 +16,6 @@ export const App: React.FC = () => {
   });
   const [language, setLanguage] = useState<SupportedLanguage>('en-IN');
   
-  const [health, setHealth] = useState<SystemHealth | null>(null);
-  const [datasetStatus, setDatasetStatus] = useState<DatasetStatus | null>(null);
   const [selectedPanchayat, setSelectedPanchayat] = useState<PanchayatItem | null>(null);
   const [liveWeather, setLiveWeather] = useState<LiveWeatherResponse | null>(null);
   const [isLoadingWeather, setIsLoadingWeather] = useState<boolean>(true);
@@ -57,9 +50,6 @@ export const App: React.FC = () => {
         })
         .finally(() => setIsLoadingWeather(false));
     });
-
-    fetchHealth().then(setHealth).catch(err => console.error('Health fetch error:', err));
-    fetchDatasetStatus().then(setDatasetStatus).catch(err => console.error('Dataset status error:', err));
   }, []);
 
   const handleSelectPanchayat = (p: PanchayatItem) => {
@@ -103,7 +93,11 @@ export const App: React.FC = () => {
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        pilotRegion={liveWeather?.current.locationName || 'Detecting Gram Panchayat Location...'}
+        pilotRegion={
+          selectedPanchayat
+            ? `${getLocalizedPlaceName(selectedPanchayat.name || selectedPanchayat.panchayat_name, language)} ${language === 'hi-IN' ? 'ग्राम पंचायत' : language === 'bn-IN' ? 'গ্রাম পঞ্চায়েত' : 'GP'}, ${getLocalizedPlaceName(selectedPanchayat.block_name, language)}`
+            : (liveWeather?.current.locationName ? formatDropdownOption(liveWeather.current.locationName, language) : (language === 'hi-IN' ? 'ग्राम पंचायत खोज रहे हैं...' : language === 'bn-IN' ? 'গ্রাম পঞ্চায়েতের অবস্থান খোঁজা হচ্ছে...' : 'Locating Panchayat...'))
+        }
         userRole={userRole}
         theme={theme}
         onToggleTheme={handleToggleTheme}
@@ -135,30 +129,6 @@ export const App: React.FC = () => {
               language={language}
               theme={theme}
             />
-          )}
-
-          {/* Panchayat Explorer (Strictly Isolated for Admin) */}
-          {activeTab === 'explorer' && userRole === 'admin' && (
-            <ExplorerTab
-              selectedPanchayat={selectedPanchayat}
-              setSelectedPanchayat={setSelectedPanchayat}
-              language={language}
-              theme={theme}
-            />
-          )}
-
-          {/* System Overview (Strictly Isolated for Admin) */}
-          {activeTab === 'overview' && userRole === 'admin' && (
-            <OverviewTab
-              health={health}
-              datasetStatus={datasetStatus}
-              onNavigateToExplorer={() => setActiveTab('explorer')}
-            />
-          )}
-
-          {/* Model Validation (Strictly Isolated for Admin) */}
-          {activeTab === 'validation' && userRole === 'admin' && (
-            <ValidationTab />
           )}
         </ErrorBoundary>
       </main>
@@ -264,7 +234,6 @@ export const App: React.FC = () => {
               <div className="flex flex-col gap-1.5 text-xs text-slate-500">
                 <div>Active Language: <strong className="text-emerald-600 font-mono">{language}</strong></div>
                 <div>Active Theme: <strong className="text-emerald-600 font-mono capitalize">{theme} Mode</strong></div>
-                <div>User Role: <strong className="text-emerald-600 font-mono uppercase">{userRole}</strong></div>
               </div>
             </div>
           </div>

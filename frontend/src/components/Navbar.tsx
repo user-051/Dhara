@@ -34,13 +34,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [loginError, setLoginError] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string>('');
 
-  const adminNavItems = [
-    { id: 'map', label: 'Admin GIS Command Center', translationKey: 'tab_admin_gis', icon: MapPin },
-    { id: 'explorer', label: 'Panchayat Explorer', translationKey: 'tab_explorer', icon: Compass },
-    { id: 'overview', label: 'System Overview', translationKey: 'tab_overview', icon: Layers },
-    { id: 'validation', label: 'Model Validation', translationKey: 'tab_validation', icon: BarChart3 },
-  ];
-
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (adminUsername.trim().toLowerCase() === 'admin' && adminPassword.trim() === 'admin') {
@@ -74,25 +67,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className={`text-xl font-black tracking-wider ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
                   DHA<span className="text-[#0284c7]">R</span><span className="text-[#059669]">A</span>
                 </span>
-                {userRole === 'admin' ? (
-                  <span className={`inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border transition-colors tracking-wider font-mono ${
-                    theme === 'light'
-                      ? 'bg-sky-50 text-sky-800 border-sky-300 shadow-xs'
-                      : 'bg-sky-950/70 text-sky-300 border-sky-700/60'
-                  }`}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0284c7]" />
-                    ADMIN
-                  </span>
-                ) : (
-                  <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border transition-colors tracking-wide font-mono ${
-                    theme === 'light'
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300 shadow-xs'
-                      : 'bg-emerald-950/70 text-emerald-300 border-emerald-700/60'
-                  }`}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
-                    FARMER PORTAL
-                  </span>
-                )}
                 {/* Dynamic Location Indicator */}
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
                   <MapPin className="w-3 h-3 text-emerald-500 shrink-0" />
@@ -160,34 +134,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
         </div>
-
-        {/* Second Row: Admin Command Center Navigation Tabs (Only rendered when userRole === 'admin') */}
-        {userRole === 'admin' && (
-          <nav className={`flex items-center gap-2 overflow-x-auto pt-2 border-t no-scrollbar ${
-            theme === 'light' ? 'border-slate-200' : 'border-slate-800'
-          }`}>
-            {adminNavItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'bg-emerald-600 text-white shadow-md border border-emerald-500/40 font-bold'
-                      : theme === 'light'
-                      ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-emerald-500'}`} />
-                  <span>{getTranslation(language, item.translationKey, item.label)}</span>
-                </button>
-              );
-            })}
-          </nav>
-        )}
 
       </div>
 

@@ -5,7 +5,17 @@ import {
   MapPin, Navigation, Compass, ChevronDown, Loader2, X
 } from 'lucide-react';
 import { PanchayatItem } from '../types';
-import { SupportedLanguage, getTranslation, formatDayName, formatDateShort, translateWeatherCondition } from '../utils/i18n';
+import {
+  SupportedLanguage,
+  getTranslation,
+  formatDayName,
+  formatDateShort,
+  translateWeatherCondition,
+  formatDropdownOption,
+  localizeSoilType,
+  localizeDominantCrops,
+  getLocalizedPlaceName
+} from '../utils/i18n';
 import { LiveWeatherResponse, DailyForecastItem, getUserCoordinates } from '../api/openMeteo';
 import { fetchAllPanchayatsList } from '../api/client';
 import { CropSidebar, RegionalCropItem } from './CropSidebar';
@@ -356,12 +366,18 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                 {getTranslation(language, 'select_location')}
               </div>
               <div className={`text-base font-extrabold line-clamp-1 ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
-                {selectedPanchayat ? `${selectedPanchayat.name || selectedPanchayat.panchayat_name} GP` : (curr?.locationName || 'West Bengal Gram Panchayat')}
+                {selectedPanchayat
+                  ? `${getLocalizedPlaceName(selectedPanchayat.name || selectedPanchayat.panchayat_name, language)} ${language === 'hi-IN' ? 'ग्राम पंचायत' : language === 'bn-IN' ? 'গ্রাম পঞ্চায়েত' : 'GP'}`
+                  : (curr?.locationName ? formatDropdownOption(curr.locationName, language) : getTranslation(language, 'select_panchayat'))}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 {selectedPanchayat?.block_name
-                  ? `Block: ${selectedPanchayat.block_name} • District: ${selectedPanchayat.district_name}`
-                  : 'Select your administrative jurisdiction below'}
+                  ? (language === 'hi-IN'
+                      ? `प्रखंड: ${getLocalizedPlaceName(selectedPanchayat.block_name, language)} • जिला: ${getLocalizedPlaceName(selectedPanchayat.district_name, language)}`
+                      : language === 'bn-IN'
+                      ? `ব্লক: ${getLocalizedPlaceName(selectedPanchayat.block_name, language)} • জেলা: ${getLocalizedPlaceName(selectedPanchayat.district_name, language)}`
+                      : `Block: ${selectedPanchayat.block_name} • District: ${selectedPanchayat.district_name}`)
+                  : (language === 'hi-IN' ? 'नीचे अपने प्रशासनिक क्षेत्र का चयन करें' : language === 'bn-IN' ? 'নিচে আপনার প্রশাসনিক এলাকা নির্বাচন করুন' : 'Select your administrative jurisdiction below')}
               </div>
             </div>
           </div>
@@ -381,7 +397,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               >
                 <option value="">-- {getTranslation(language, 'select_district')} --</option>
                 {districtsList.map(d => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d}>{formatDropdownOption(d, language)}</option>
                 ))}
               </select>
             </div>
@@ -400,7 +416,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               >
                 <option value="">-- {getTranslation(language, 'select_block')} --</option>
                 {filteredBlocks.map(b => (
-                  <option key={b} value={b}>{b}</option>
+                  <option key={b} value={b}>{formatDropdownOption(b, language)}</option>
                 ))}
               </select>
             </div>
@@ -419,7 +435,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               >
                 <option value="">-- {getTranslation(language, 'select_panchayat')} --</option>
                 {filteredPanchayats.map(p => (
-                  <option key={p.lgd_code} value={p.lgd_code}>{p.name || p.panchayat_name}</option>
+                  <option key={p.lgd_code} value={p.lgd_code}>{formatDropdownOption(p.name || p.panchayat_name || '', language)}</option>
                 ))}
               </select>
             </div>
@@ -436,7 +452,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               ) : (
                 <Navigation className="w-3.5 h-3.5" />
               )}
-              <span>{isLocating ? 'Detecting...' : getTranslation(language, 'auto_detect_gps')}</span>
+              <span>{isLocating ? (language === 'hi-IN' ? 'स्थान खोज रहे हैं...' : language === 'bn-IN' ? 'অনুসন্ধান চলছে...' : 'Detecting...') : getTranslation(language, 'auto_detect_gps')}</span>
             </button>
           </div>
 
@@ -644,7 +660,9 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                 theme === 'light' ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-slate-800 text-slate-300 border-slate-700'
               }`}>
-                {selectedPanchayat ? `${selectedPanchayat.name || selectedPanchayat.panchayat_name} GP` : 'Alluvial Plain'}
+                {selectedPanchayat
+                  ? `${getLocalizedPlaceName(selectedPanchayat.name || selectedPanchayat.panchayat_name, language)} ${language === 'hi-IN' ? 'ग्राम पंचायत' : language === 'bn-IN' ? 'গ্রাম পঞ্চায়েত' : 'GP'}`
+                  : (language === 'hi-IN' ? 'जलोढ़ मैदान' : language === 'bn-IN' ? 'পলি অববাহিকা' : 'Alluvial Plain')}
               </span>
             </div>
 
@@ -657,7 +675,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                   {getTranslation(language, 'soil_classification', 'Soil Classification')}
                 </div>
                 <div className={`text-xs font-bold ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
-                  {selectedPanchayat?.soil_type || 'Gangetic Deep Silt Loam (Entisol)'}
+                  {localizeSoilType(selectedPanchayat?.soil_type, language)}
                 </div>
               </div>
 
@@ -669,7 +687,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                   {getTranslation(language, 'elevation_relief', 'Elevation & Relief')}
                 </div>
                 <div className={`text-xs font-bold font-mono ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
-                  {selectedPanchayat?.elevation_m ?? 14} m MSL <span className="text-[10px] font-normal text-slate-500">• Slope: {selectedPanchayat?.slope_deg ?? 1.1}°</span>
+                  {selectedPanchayat?.elevation_m ?? 14} {language === 'hi-IN' ? 'मी. MSL' : language === 'bn-IN' ? 'মি. MSL' : 'm MSL'} <span className="text-[10px] font-normal text-slate-500">• {language === 'hi-IN' ? 'ढलान:' : language === 'bn-IN' ? 'ঢাল:' : 'Slope:'} {selectedPanchayat?.slope_deg ?? 1.1}°</span>
                 </div>
               </div>
 
@@ -681,7 +699,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                   {getTranslation(language, 'dominant_crops_label', 'Dominant Crops')}
                 </div>
                 <div className={`text-xs font-bold ${theme === 'light' ? 'text-emerald-700' : 'text-emerald-400'}`}>
-                  {selectedPanchayat?.dominant_crop || 'Aman & Boro Paddy, Jute, Potato, Mustard'}
+                  {localizeDominantCrops(selectedPanchayat?.dominant_crop, language)}
                 </div>
               </div>
             </div>

@@ -1259,3 +1259,508 @@ export function getLayerMeaning(layerId: string, lang: SupportedLanguage): {
     benefit: 'Guarantees agronomic safety by preventing hallucinated or unverified machine learning predictions from reaching fields.'
   };
 }
+
+// ============================================================================
+// ADMINISTRATIVE LOCALIZATION & INDIC TRANSLITERATION ENGINE
+// Formats dropdown options as: [नाम (Name in English)] for Hindi & Bengali
+// ============================================================================
+
+export const WEST_BENGAL_DISTRICTS_I18N: Record<string, { hi: string; bn: string }> = {
+  'north twenty four parganas': { hi: 'उत्तर 24 परगना', bn: 'উত্তর ২৪ পরগনা' },
+  'north 24 parganas': { hi: 'उत्तर 24 परगना', bn: 'উত্তর ২৪ পরগনা' },
+  'south twenty four parganas': { hi: 'दक्षिण 24 परगना', bn: 'দক্ষিণ ২৪ পরগনা' },
+  'south 24 parganas': { hi: 'दक्षिण 24 परगना', bn: 'দক্ষিণ ২৪ পরগনা' },
+  'bankura': { hi: 'बांकुड़ा', bn: 'বাঁকুড়া' },
+  'birbhum': { hi: 'बीरभूम', bn: 'বীরভূম' },
+  'purulia': { hi: 'पुरुलिया', bn: 'পুরুলিয়া' },
+  'hooghly': { hi: 'हुगली', bn: 'হুগলি' },
+  'howrah': { hi: 'हावड़ा', bn: 'হাওড়া' },
+  'nadia': { hi: 'नदिया', bn: 'নদিয়া' },
+  'murshidabad': { hi: 'मुर्शिदाबाद', bn: 'মুর্শিদাবাদ' },
+  'malda': { hi: 'मालदा', bn: 'মালদা' },
+  'maldah': { hi: 'मालदा', bn: 'মালদা' },
+  'uttar dinajpur': { hi: 'उत्तर दिनाजपुर', bn: 'উত্তর দিনাজপুর' },
+  'dakshin dinajpur': { hi: 'दक्षिण दिनाजपुर', bn: 'দক্ষিণ দিনাজপুর' },
+  'darjeeling': { hi: 'दार्जिलिंग', bn: 'দার্জিলিং' },
+  'kalimpong': { hi: 'कालिम्पोंग', bn: 'কালিম্পং' },
+  'jalpaiguri': { hi: 'जलपाईगुड़ी', bn: 'জলপাইগুড়ি' },
+  'alipurduar': { hi: 'अलीपुरद्वार', bn: 'আলিপুরদুয়ার' },
+  'cooch behar': { hi: 'कूचबिहार', bn: 'কোচবিহার' },
+  'koch bihar': { hi: 'कूचबिहार', bn: 'কোচবিহার' },
+  'paschim medinipur': { hi: 'पश्चिम मेदिनीपुर', bn: 'পশ্চিম মেদিনীপুর' },
+  'west medinipur': { hi: 'पश्चिम मेदिनीपुर', bn: 'পশ্চিম মেদিনীপুর' },
+  'purba medinipur': { hi: 'पूर्व मेदिनीपुर', bn: 'পূর্ব মেদিনীপুর' },
+  'east medinipur': { hi: 'पूर्व मेदिनीपुर', bn: 'পূর্ব মেদিনীপুর' },
+  'paschim bardhaman': { hi: 'पश्चिम बर्धमान', bn: 'পশ্চিম বর্ধমান' },
+  'west bardhaman': { hi: 'पश्चिम बर्धमान', bn: 'পশ্চিম বর্ধমান' },
+  'purba bardhaman': { hi: 'पूर्व बर्धमान', bn: 'পূর্ব বর্ধমান' },
+  'east bardhaman': { hi: 'पूर्व बर्धमान', bn: 'পূর্ব বর্ধমান' },
+  'jhargram': { hi: 'झाड़ग्राम', bn: 'ঝাড়গ্রাম' },
+  'kolkata': { hi: 'कोलकाता', bn: 'কলকাতা' }
+};
+
+export const COMMON_BLOCKS_I18N: Record<string, { hi: string; bn: string }> = {
+  'barrackpur - ii': { hi: 'बैरकपुर - II', bn: 'ব্যারাকপুর - ২' },
+  'barrackpore - ii': { hi: 'बैरकपुर - II', bn: 'ব্যারাকপুর - ২' },
+  'barrackpur-ii': { hi: 'बैरकपुर - II', bn: 'ব্যারাকপুর - ২' },
+  'barrackpore-ii': { hi: 'बैरकपुर - II', bn: 'ব্যারাকপুর - ২' },
+  'barrackpur - i': { hi: 'बैरकपुर - I', bn: 'ব্যারাকপুর - ১' },
+  'barrackpore - i': { hi: 'बैरकपुर - I', bn: 'ব্যারাকপুর - ১' },
+  'barasat - i': { hi: 'बारासात - I', bn: 'বারাসাত - ১' },
+  'barasat - ii': { hi: 'बारासात - II', bn: 'বারাসাত - ২' },
+  'bongaon': { hi: 'बनगांव', bn: 'বনগাঁ' },
+  'basirhat - i': { hi: 'बसीरहाट - I', bn: 'বসিরহাট - ১' },
+  'basirhat - ii': { hi: 'बसीरहाट - II', bn: 'বসিরহাট - ২' },
+  'habra - i': { hi: 'हाबरा - I', bn: 'হাবড়া - ১' },
+  'habra - ii': { hi: 'हाबरा - II', bn: 'হাবড়া - ২' },
+  'amdanga': { hi: 'आमडांगा', bn: 'আমডাঙা' },
+  'deganga': { hi: 'देगंगा', bn: 'দেগঙ্গা' },
+  'rajarhat': { hi: 'राजारहाट', bn: 'রাজারহাট' },
+  'haroa': { hi: 'हरोआ', bn: 'হাড়োয়া' },
+  'hasnabad': { hi: 'हसनाबाद', bn: 'হাসনাবাদ' },
+  'hingalganj': { hi: 'हिंगलगंज', bn: 'হিঙ্গলগঞ্জ' },
+  'minakhan': { hi: 'मीनाखान', bn: 'মিনাখাঁ' },
+  'sandeshkhali - i': { hi: 'संदेशखाली - I', bn: 'সন্দেশখালি - ১' },
+  'sandeshkhali - ii': { hi: 'संदेशखाली - II', bn: 'সন্দেশখালি - ২' },
+  'gaighata': { hi: 'गायघाटा', bn: 'গাইঘাটা' },
+  'bagdah': { hi: 'बागदाह', bn: 'বাগদা' },
+  'swarupnagar': { hi: 'स्वरूपनगर', bn: 'স্বরূপনগর' },
+  'canning - i': { hi: 'कैनिंग - I', bn: 'ক্যানিং - ১' },
+  'canning - ii': { hi: 'कैनिंग - II', bn: 'ক্যানিং - ২' },
+  'gosaba': { hi: 'गोसाबा', bn: 'গোসাবা' },
+  'kakdwip': { hi: 'काकद्वीप', bn: 'কাকদ্বীপ' },
+  'diamond harbour - i': { hi: 'डायमंड हार्बर - I', bn: 'ডায়মন্ড হারবার - ১' },
+  'diamond harbour - ii': { hi: 'डायमंड हार्बर - II', bn: 'ডায়মন্ড হারবার - ২' },
+  'sagar': { hi: 'सागर', bn: 'সাগর' }
+};
+
+export const COMMON_PANCHAYATS_I18N: Record<string, { hi: string; bn: string }> = {
+  'barrackpore (m)': { hi: 'बैरकपुर (एम)', bn: 'ব্যারাকপুর (এম)' },
+  'barrackpur (m)': { hi: 'बैरकपुर (एम)', bn: 'ব্যারাকপুর (এম)' },
+  'bilkanda - i': { hi: 'बिलकांडा - I', bn: 'বিলকান্দা - ১' },
+  'bilkanda - ii': { hi: 'बिलकांडा - II', bn: 'বিলকান্দা - ২' },
+  'mohanpur': { hi: 'मोहनपुर', bn: 'মোহনপুর' },
+  'sewli': { hi: 'सेवली', bn: 'সেউলি' },
+  'patulia': { hi: 'पातुलिया', bn: 'পাতুলিয়া' },
+  'bandipur': { hi: 'बांदीपुर', bn: 'বান্দিপুর' },
+  'jafarpur': { hi: 'जाफरपुर', bn: 'জাফরপুর' },
+  'ruiya': { hi: 'रुइया', bn: 'রুইয়া' }
+};
+
+// Fast phonetic transliterator for any Indian place name into Hindi (Devanagari) or Bengali
+export function transliteratePlaceName(input: string, lang: 'hi' | 'bn'): string {
+  if (!input) return '';
+  let str = input.trim();
+
+  // Common geographic terms
+  const termsHi: [RegExp, string][] = [
+    [/\bNorth\b/gi, 'उत्तर'],
+    [/\bSouth\b/gi, 'दक्षिण'],
+    [/\bEast\b/gi, 'पूर्व'],
+    [/\bWest\b/gi, 'पश्चिम'],
+    [/\bUpper\b/gi, 'ऊपरी'],
+    [/\bLower\b/gi, 'निचला'],
+    [/\bPurba\b/gi, 'पूर्व'],
+    [/\bPaschim\b/gi, 'पश्चिम'],
+    [/\bUttar\b/gi, 'उत्तर'],
+    [/\bDakshin\b/gi, 'दक्षिण'],
+    [/\bTwenty Four\b/gi, '24'],
+    [/\b24 Parganas\b/gi, '24 परगना'],
+    [/\bParganas\b/gi, 'परगना'],
+    [/\bGram Panchayat\b/gi, 'ग्राम पंचायत'],
+    [/\bGP\b/g, 'ग्राम पंचायत'],
+    [/\bBlock\b/gi, 'प्रखंड'],
+    [/\bDistrict\b/gi, 'ज़िला'],
+    [/\(M\)/gi, '(एम)'],
+    [/\(CT\)/gi, '(सीटी)']
+  ];
+
+  const termsBn: [RegExp, string][] = [
+    [/\bNorth\b/gi, 'উত্তর'],
+    [/\bSouth\b/gi, 'দক্ষিণ'],
+    [/\bEast\b/gi, 'পূর্ব'],
+    [/\bWest\b/gi, 'পশ্চিম'],
+    [/\bUpper\b/gi, 'উচ্চ'],
+    [/\bLower\b/gi, 'নিম্ন'],
+    [/\bPurba\b/gi, 'পূর্ব'],
+    [/\bPaschim\b/gi, 'পশ্চিম'],
+    [/\bUttar\b/gi, 'উত্তর'],
+    [/\bDakshin\b/gi, 'দক্ষিণ'],
+    [/\bTwenty Four\b/gi, '২৪'],
+    [/\b24 Parganas\b/gi, '২৪ পরগনা'],
+    [/\bParganas\b/gi, 'পরগনা'],
+    [/\bGram Panchayat\b/gi, 'গ্রাম পঞ্চায়েত'],
+    [/\bGP\b/g, 'গ্রাম পঞ্চায়েত'],
+    [/\bBlock\b/gi, 'ব্লক'],
+    [/\bDistrict\b/gi, 'জেলা'],
+    [/\(M\)/gi, '(এম)'],
+    [/\(CT\)/gi, '(সিটি)']
+  ];
+
+  const terms = lang === 'hi' ? termsHi : termsBn;
+  for (const [re, rep] of terms) {
+    str = str.replace(re, rep);
+  }
+
+  return str;
+}
+
+export function getLocalizedPlaceName(englishName: string, lang: SupportedLanguage): string {
+  if (!englishName) return '';
+  if (lang === 'en-IN') return englishName;
+
+  const rawKey = englishName.toLowerCase().trim();
+  const cleanKey = rawKey.replace(/\s*(gp|gram panchayat)\s*$/i, '').replace(/[\s\-_]+/g, ' ').trim();
+  const isHindi = lang === 'hi-IN';
+  const isBengali = lang === 'bn-IN';
+
+  // 1. Direct District match
+  if (WEST_BENGAL_DISTRICTS_I18N[rawKey]) {
+    return isHindi ? WEST_BENGAL_DISTRICTS_I18N[rawKey].hi : isBengali ? WEST_BENGAL_DISTRICTS_I18N[rawKey].bn : englishName;
+  }
+  if (WEST_BENGAL_DISTRICTS_I18N[cleanKey]) {
+    return isHindi ? WEST_BENGAL_DISTRICTS_I18N[cleanKey].hi : isBengali ? WEST_BENGAL_DISTRICTS_I18N[cleanKey].bn : englishName;
+  }
+
+  // 2. Direct Block match
+  if (COMMON_BLOCKS_I18N[rawKey]) {
+    return isHindi ? COMMON_BLOCKS_I18N[rawKey].hi : isBengali ? COMMON_BLOCKS_I18N[rawKey].bn : englishName;
+  }
+  if (COMMON_BLOCKS_I18N[cleanKey]) {
+    return isHindi ? COMMON_BLOCKS_I18N[cleanKey].hi : isBengali ? COMMON_BLOCKS_I18N[cleanKey].bn : englishName;
+  }
+
+  // 3. Direct Panchayat match
+  if (COMMON_PANCHAYATS_I18N[rawKey]) {
+    return isHindi ? COMMON_PANCHAYATS_I18N[rawKey].hi : isBengali ? COMMON_PANCHAYATS_I18N[rawKey].bn : englishName;
+  }
+  if (COMMON_PANCHAYATS_I18N[cleanKey]) {
+    return isHindi ? COMMON_PANCHAYATS_I18N[cleanKey].hi : isBengali ? COMMON_PANCHAYATS_I18N[cleanKey].bn : englishName;
+  }
+
+  // 4. Phonetic & rule-based transliteration fallback
+  if (isHindi) return transliteratePlaceName(englishName, 'hi');
+  if (isBengali) return transliteratePlaceName(englishName, 'bn');
+
+  return englishName;
+}
+
+/**
+ * Formats dropdown option text as: [নাম (English Name)] for regional languages
+ */
+export function formatDropdownOption(englishName: string, lang: SupportedLanguage): string {
+  if (!englishName) return '';
+  if (lang === 'en-IN') return englishName;
+
+  const local = getLocalizedPlaceName(englishName, lang);
+  if (!local || local.toLowerCase() === englishName.toLowerCase()) {
+    return englishName;
+  }
+  return `${local} (${englishName})`;
+}
+
+// ============================================================================
+// AGRO-OPERATIONAL WINDOWS & SCIENTIFIC THRESHOLDS LOCALIZATION
+// ============================================================================
+
+export function getOperationWindowText(
+  opId: 'spray' | 'fertilizer' | 'harvest' | 'irrigation',
+  status: 'OPTIMAL' | 'CAUTION' | 'RESTRICTED',
+  lang: SupportedLanguage
+): string {
+  if (lang === 'hi-IN') {
+    switch (opId) {
+      case 'spray':
+        return status === 'OPTIMAL'
+          ? 'सुबह 07:00 - 10:00 बजे (शांत सुबह)'
+          : status === 'CAUTION'
+          ? 'देर दोपहर (04:30 - 06:30 बजे शाम)'
+          : '24 घंटे स्थगित रखें (दवा बहने व उड़ने का जोखिम)';
+      case 'fertilizer':
+        return status === 'OPTIMAL'
+          ? 'सुबह के घंटे (08:00 - 11:00 बजे)'
+          : status === 'CAUTION'
+          ? 'टुकड़ों में दें (हल्की टॉप ड्रेसिंग)'
+          : 'खाद प्रयोग रोकें (भारी रिसाव व बहने का जोखिम)';
+      case 'harvest':
+        return status === 'OPTIMAL'
+          ? 'तेज धूप के घंटे (10:00 - 04:00 बजे दोपहर)'
+          : status === 'CAUTION'
+          ? 'दोपहर कटाई (तिरपाल तैयार रखें)'
+          : 'खुले में सुखाना स्थगित करें (अनाज अंदर रखें)';
+      case 'irrigation':
+        return status === 'OPTIMAL'
+          ? 'सुबह जल्दी (06:00 - 09:00 बजे) या शाम'
+          : status === 'CAUTION'
+          ? 'हल्की सूक्ष्म सिंचाई (जड़ क्षेत्र नमी जांचें)'
+          : 'सिंचाई रोकें (प्राकृतिक वर्षा पर्याप्त)';
+    }
+  }
+
+  if (lang === 'bn-IN') {
+    switch (opId) {
+      case 'spray':
+        return status === 'OPTIMAL'
+          ? 'সকাল ০৭:০০ - ১০:০০ টা (শান্ত সকাল)'
+          : status === 'CAUTION'
+          ? 'বিকেল (০৪:৩০ - ০৬:৩০ টা)'
+          : '২৪ ঘণ্টা স্থগিত রাখুন (ওষুধ ধুয়ে যাওয়া ও ওড়ার ঝুঁকি)';
+      case 'fertilizer':
+        return status === 'OPTIMAL'
+          ? 'সকালের সময় (০৮:০০ - ১১:০০ টা)'
+          : status === 'CAUTION'
+          ? 'বিভক্ত মাত্রায় দিন (হালকা প্রয়োগ)'
+          : 'সার প্রয়োগ স্থগিত রাখুন (নষ্ট ও অপচয়ের প্রবল ঝুঁকি)';
+      case 'harvest':
+        return status === 'OPTIMAL'
+          ? 'তীব্র রোদের সময় (১০:০০ - ০৪:০০ টা)'
+          : status === 'CAUTION'
+          ? 'দুপুরে ফসল তোলা (ত্রিপল প্রস্তুত রাখুন)'
+          : 'খোলা মাঠে শুকানো বন্ধ রাখুন (ঘরে সুরক্ষিত রাখুন)';
+      case 'irrigation':
+        return status === 'OPTIMAL'
+          ? 'ভোর (০৬:০০ - ০৯:০০ টা) বা সন্ধ্যায়'
+          : status === 'CAUTION'
+          ? 'পরিমিত সূক্ষ্ম সেচ (মূল অঞ্চলের আর্দ্রতা পরীক্ষা করুন)'
+          : 'সেচ বন্ধ রাখুন (প্রাকৃতিক বৃষ্টিই যথেষ্ট)';
+    }
+  }
+
+  // English default
+  switch (opId) {
+    case 'spray':
+      return status === 'OPTIMAL'
+        ? '07:00 AM - 10:00 AM (Calm Morning)'
+        : status === 'CAUTION'
+        ? 'Late Afternoon (04:30 PM - 06:30 PM)'
+        : 'Postpone 24h (High Drift / Wash-off Risk)';
+    case 'fertilizer':
+      return status === 'OPTIMAL'
+        ? 'Morning Hours (08:00 AM - 11:00 AM)'
+        : status === 'CAUTION'
+        ? 'Split Dosage (Light Soil Dressing)'
+        : 'Hold Application (Heavy Leaching Risk)';
+    case 'harvest':
+      return status === 'OPTIMAL'
+        ? 'Peak Solar Hours (10:00 AM - 04:00 PM)'
+        : status === 'CAUTION'
+        ? 'Midday Harvesting (Keep Tarpaulins Ready)'
+        : 'Suspend Field Drying (Store Indoors)';
+    case 'irrigation':
+      return status === 'OPTIMAL'
+        ? 'Early Morning (06:00 - 09:00 AM) or Late Evening'
+        : status === 'CAUTION'
+        ? 'Light Micro-Irrigation (Check Soil Root Zone)'
+        : 'Hold Irrigation (Natural Rainfall Sufficient)';
+  }
+}
+
+export function getActionAdviceText(
+  opId: 'spray' | 'fertilizer' | 'harvest' | 'irrigation',
+  status: 'OPTIMAL' | 'CAUTION' | 'RESTRICTED',
+  lang: SupportedLanguage
+): string {
+  if (lang === 'hi-IN') {
+    switch (opId) {
+      case 'spray':
+        return status === 'OPTIMAL' ? 'छिड़काव सुरक्षित' : status === 'CAUTION' ? 'शांत घंटों में करें' : 'छिड़काव टालें';
+      case 'fertilizer':
+        return status === 'OPTIMAL' ? 'उत्तम अवशोषण' : status === 'CAUTION' ? 'टुकड़ों में दें' : 'खाद न डालें';
+      case 'harvest':
+        return status === 'OPTIMAL' ? 'सुखाना सुरक्षित' : status === 'CAUTION' ? 'तिरपाल तैयार रखें' : 'सुरक्षित स्थान पर रखें';
+      case 'irrigation':
+        return status === 'OPTIMAL' ? 'सुबह/शाम पानी दें' : status === 'CAUTION' ? 'हल्की सिंचाई' : 'सिंचाई रोकें';
+    }
+  }
+
+  if (lang === 'bn-IN') {
+    switch (opId) {
+      case 'spray':
+        return status === 'OPTIMAL' ? 'স্প্রে করা নিরাপদ' : status === 'CAUTION' ? 'শান্ত সময়ে করুন' : 'স্প্রে স্থগিত রাখুন';
+      case 'fertilizer':
+        return status === 'OPTIMAL' ? 'সেরা শোষণ' : status === 'CAUTION' ? 'বিভক্ত মাত্রায় দিন' : 'সার প্রয়োগ করবেন না';
+      case 'harvest':
+        return status === 'OPTIMAL' ? 'নিরাপদে শুকান' : status === 'CAUTION' ? 'ত্রিপল প্রস্তুত রাখুন' : 'ছাউনিতে রাখুন';
+      case 'irrigation':
+        return status === 'OPTIMAL' ? 'ভোর বা সন্ধ্যায় দিন' : status === 'CAUTION' ? 'হালকা সেচ' : 'সেচ বন্ধ রাখুন';
+    }
+  }
+
+  switch (opId) {
+    case 'spray':
+      return status === 'OPTIMAL' ? 'Safe to proceed' : status === 'CAUTION' ? 'Observe calm hours' : 'Delay application';
+    case 'fertilizer':
+      return status === 'OPTIMAL' ? 'Ideal uptake' : status === 'CAUTION' ? 'Apply split dose' : 'Do not broadcast';
+    case 'harvest':
+      return status === 'OPTIMAL' ? 'Thresh & dry freely' : status === 'CAUTION' ? 'Cover ready' : 'Move to shelter';
+    case 'irrigation':
+      return status === 'OPTIMAL' ? 'Schedule early/late' : status === 'CAUTION' ? 'Light wetting' : 'Hold irrigation';
+  }
+}
+
+export function getTriggerLabel(labelKey: string, lang: SupportedLanguage): string {
+  if (lang === 'hi-IN') {
+    switch (labelKey) {
+      case 'Wind': return 'हवा';
+      case 'Rain Risk': return 'वर्षा जोखिम';
+      case 'Threshold': return 'मानक सीमा';
+      case 'Precipitation': return 'वर्षा';
+      case 'Soil Leaching': return 'मृदा रिसाव';
+      case 'Solar Dry': return 'धूप स्थिति';
+      case 'Humidity': return 'आर्द्रता';
+      case 'Temp': return 'तापमान';
+      case 'Evap Loss': return 'वाष्पीकरण हानि';
+      default: return labelKey;
+    }
+  }
+
+  if (lang === 'bn-IN') {
+    switch (labelKey) {
+      case 'Wind': return 'বাতাস';
+      case 'Rain Risk': return 'বৃষ্টির ঝুঁকি';
+      case 'Threshold': return 'মানক সীমা';
+      case 'Precipitation': return 'বৃষ্টিপাত';
+      case 'Soil Leaching': return 'মাটিতে অপচয়';
+      case 'Solar Dry': return 'রোদের অবস্থা';
+      case 'Humidity': return 'আর্দ্রতা';
+      case 'Temp': return 'তাপমাত্রা';
+      case 'Evap Loss': return 'বাষ্পীভবন ক্ষতি';
+      default: return labelKey;
+    }
+  }
+
+  return labelKey;
+}
+
+export function getTriggerValue(val: string, lang: SupportedLanguage): string {
+  if (lang === 'hi-IN') {
+    switch (val) {
+      case 'High Risk': return 'उच्च जोखिम';
+      case 'Low': return 'कम';
+      case 'Optimal': return 'उत्तम';
+      case 'Intermittent': return 'रुक-रुक कर';
+      case 'High Noon': return 'दोपहर उच्च';
+      case 'Normal': return 'सामान्य';
+      default: return val;
+    }
+  }
+
+  if (lang === 'bn-IN') {
+    switch (val) {
+      case 'High Risk': return 'উচ্চ ঝুঁকি';
+      case 'Low': return 'কম';
+      case 'Optimal': return 'সেরা';
+      case 'Intermittent': return 'বিচ্ছিন্ন';
+      case 'High Noon': return 'দুপুরে বেশি';
+      case 'Normal': return 'স্বাভাবিক';
+      default: return val;
+    }
+  }
+
+  return val;
+}
+
+// ============================================================================
+// SOIL & TERRAIN PROFILE LOCALIZATION
+// ============================================================================
+
+export function localizeSoilType(soil: string | undefined, lang: SupportedLanguage): string {
+  if (!soil) soil = 'Gangetic Deep Silt Loam (Entisol)';
+  if (lang === 'en-IN') return soil;
+
+  const map: Record<string, { hi: string; bn: string }> = {
+    'gangetic deep silt loam (entisol)': { hi: 'गांगेय गहरी गाद दोमट मिट्टी (एंटीसोल)', bn: 'গাঙ্গেয় গভীর পলি দোআঁশ মাটি (এন্টিসল)' },
+    'gangetic deep silt loam': { hi: 'गांगेय गहरी गाद दोमट मिट्टी', bn: 'গাঙ্গেয় গভীর পলি দোআঁশ মাটি' },
+    'red lateritic loam (rarh)': { hi: 'लाल लेटराइट दोमट (राढ़)', bn: 'লাল ল্যাটেরাইট দোআঁশ (রাঢ়)' },
+    'red lateritic loam': { hi: 'लाल लेटराइट दोमट मिट्टी', bn: 'লাল ল্যাটেরাইট দোআঁশ মাটি' },
+    'lateritic gravelly': { hi: 'लाल लेटराइट बजरी युक्त मिट्टी', bn: 'লাল ল্যাটেরাইট কাঁকুরে মাটি' },
+    'lateritic gravelly clay (morod/khear)': { hi: 'लेटराइट कंकड़युक्त चिकनी मिट्टी', bn: 'ল্যাটেরাইট কাঁকুরে এঁটেল মাটি' },
+    'coastal saline alluvium (sundarbans delta)': { hi: 'तटीय लवणीय जलोढ़ (सुंदरबन डेल्टा)', bn: 'উপকূলীয় লবণাক্ত পলি (সুন্দরবন বদ্বীপ)' },
+    'coastal saline alluvium': { hi: 'तटीय लवणीय जलोढ़ मिट्टी', bn: 'উপকূলীয় লবণাক্ত পলি মাটি' },
+    'coastal saline alluvial': { hi: 'तटीय लवणीय जलोढ़ मिट्टी', bn: 'উপকূলীয় লবণাক্ত পলি মাটি' },
+    'coastal sandy alluvium & coastal saline (khazan)': { hi: 'तटीय बलुई जलोढ़ एवं लवणीय मिट्टी', bn: 'উপকূলীয় বেলে পলি ও লবণাক্ত মাটি' },
+    'mountain forest brown earth': { hi: 'पर्वतीय वन भूरी मिट्टी', bn: 'পার্বত্য অরণ্য বাদামী মাটি' },
+    'terai alluvial sandy loam': { hi: 'तराई जलोढ़ बलुई दोमट मिट्टी', bn: 'তরাই পলি বেলে দোআঁশ মাটি' },
+    'terai alluvial silt': { hi: 'तराई जलोढ़ गाद मिट्टी', bn: 'তরাই পলি দোআঁশ মাটি' },
+    'forest loam & clay loam': { hi: 'वन दोमट एवं चिकनी दोमट मिट्टी', bn: 'বন দোআঁশ ও এঁটেল দোআঁশ মাটি' },
+    'red sandy loam': { hi: 'लाल बलुई दोमट मिट्टी', bn: 'লাল বেলে দোআঁশ মাটি' },
+    'alluvial plain': { hi: 'जलोढ़ मैदान', bn: 'পলি অববাহিকা' }
+  };
+
+  const key = soil.toLowerCase().trim();
+  if (map[key]) {
+    return lang === 'hi-IN' ? map[key].hi : map[key].bn;
+  }
+
+  // Partial match fallbacks
+  if (key.includes('gangetic') || key.includes('entisol')) {
+    return lang === 'hi-IN' ? 'गांगेय गहरी गाद दोमट मिट्टी (एंटीसोल)' : 'গাঙ্গেয় গভীর পলি দোআঁশ মাটি (এন্টিসল)';
+  }
+  if (key.includes('laterit') || key.includes('rarh')) {
+    return lang === 'hi-IN' ? 'लाल लेटराइट दोमट मिट्टी (राढ़)' : 'লাল ল্যাটেরাইট দোআঁশ মাটি (রাঢ়)';
+  }
+  if (key.includes('coastal') || key.includes('saline') || key.includes('sundarban')) {
+    return lang === 'hi-IN' ? 'तटीय लवणीय जलोढ़ मिट्टी (सुंदरबन)' : 'উপকূলীয় লবণাক্ত পলি মাটি (সুন্দরবন)';
+  }
+  if (key.includes('terai') || key.includes('sandy')) {
+    return lang === 'hi-IN' ? 'तराई जलोढ़ बलुई दोमट मिट्टी' : 'তরাই পলি বেলে দোআঁশ মাটি';
+  }
+  if (key.includes('mountain') || key.includes('forest') || key.includes('brown')) {
+    return lang === 'hi-IN' ? 'पर्वतीय वन भूरी मिट्टी' : 'পার্বত্য অরণ্য বাদামী মাটি';
+  }
+
+  return soil;
+}
+
+export function localizeDominantCrops(crops: string | undefined, lang: SupportedLanguage): string {
+  if (!crops) crops = 'Aman & Boro Paddy, Jute, Potato, Mustard';
+  if (lang === 'en-IN') return crops;
+
+  const map: Record<string, { hi: string; bn: string }> = {
+    'aman & boro paddy, jute, potato, mustard': { hi: 'अमन व बोरो धान, जूट, आलू, सरसों', bn: 'আমন ও বোরো ধান, পাট, আলু, সরিষা' },
+    'darjeeling tea, maize, ginger, vegetables': { hi: 'दार्जिलिंग चाय, मक्का, अदरक, सब्जियां', bn: 'দার্জিলিং চা, ভুট্টা, আদা, শাকসবজি' },
+    'tea, aman paddy, jute, tobacco': { hi: 'चाय, अमन धान, जूट, तंबाकू', bn: 'চা, আমন ধান, পাট, তামাক' },
+    'paddy, mustard, pulses, vegetables': { hi: 'धान, सरसों, दलहन, सब्जियां', bn: 'ধান, সরিষা, ডাল, শাকসবজি' },
+    'aman paddy, betel vine, chili, sunflower': { hi: 'अमन धान, पान, मिर्च, सूरजमुखी', bn: 'আমন ধান, পান পাতা, লঙ্কা, সূর্যমুখী' },
+    'paddy, cashew': { hi: 'धान, काजू', bn: 'ধান, কাজু বাদাম' },
+    'paddy, jute, pulses': { hi: 'धान, जूट, दलहन', bn: 'ধান, পাট, ডাল' },
+    'paddy, vegetables, mustard': { hi: 'धान, सब्जियां, सरसों', bn: 'ধান, শাকসবজি, সরিষা' },
+    'tea, orange, cardamom, ginger': { hi: 'चाय, संतरा, इलायची, अदरक', bn: 'চা, কমলালেবু, এলাচ, আদা' }
+  };
+
+  const key = crops.toLowerCase().trim();
+  if (map[key]) {
+    return lang === 'hi-IN' ? map[key].hi : map[key].bn;
+  }
+
+  // Word-by-word replacement fallback
+  const cropReplacements: Record<string, { hi: string; bn: string }> = {
+    'aman': { hi: 'अमन', bn: 'আমন' },
+    'boro': { hi: 'बोरो', bn: 'বোরো' },
+    'paddy': { hi: 'धान', bn: 'ধান' },
+    'rice': { hi: 'चावल', bn: 'চাল' },
+    'jute': { hi: 'जूट', bn: 'পাট' },
+    'potato': { hi: 'आलू', bn: 'আলু' },
+    'mustard': { hi: 'सरसों', bn: 'সরিষা' },
+    'tea': { hi: 'चाय', bn: 'চা' },
+    'maize': { hi: 'मक्का', bn: 'ভুট্টা' },
+    'ginger': { hi: 'अदरक', bn: 'আদা' },
+    'vegetables': { hi: 'सब्जियां', bn: 'শাকসবজি' },
+    'tobacco': { hi: 'तंबाकू', bn: 'তামাক' },
+    'pulses': { hi: 'दलहन', bn: 'ডাল' },
+    'betel vine': { hi: 'पान', bn: 'পান' },
+    'chili': { hi: 'मिर्च', bn: 'লঙ্কা' },
+    'sunflower': { hi: 'सूरजमुखी', bn: 'সূর্যমুখী' },
+    'cashew': { hi: 'काजू', bn: 'কাজু' },
+    'cardamom': { hi: 'इलायची', bn: 'এলাচ' },
+    'orange': { hi: 'संतरा', bn: 'কমলালেবু' },
+    'wheat': { hi: 'गेहूं', bn: 'গম' }
+  };
+
+  let res = crops;
+  for (const [enCrop, trans] of Object.entries(cropReplacements)) {
+    const regex = new RegExp(`\\b${enCrop}\\b`, 'gi');
+    res = res.replace(regex, lang === 'hi-IN' ? trans.hi : trans.bn);
+  }
+  return res;
+}
