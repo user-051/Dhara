@@ -1,40 +1,12 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
-import { Layers, MapPin, Info, Sparkles, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders, Flame, Snowflake, Waves, Radio, ShieldAlert } from 'lucide-react';
+import { Layers, MapPin, Info, Sparkles, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders, Flame, Snowflake, Waves } from 'lucide-react';
 import { PanchayatItem } from '../types';
 import { fetchBlocksGeoJson, fetchPanchayatsGeoJson } from '../api/client';
 import { TelemetryModal } from './TelemetryModal';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SupportedLanguage, getTranslation, getLayerMeaning, formatDropdownOption, localizeSoilType, localizeDominantCrops } from '../utils/i18n';
 import { IntraBlockDifferentialCard } from './IntraBlockDifferentialCard';
-
-export interface ImdAwsStation {
-  id: string;
-  name: string;
-  wmoId: string;
-  district: string;
-  lat: number;
-  lng: number;
-  obsTemp: number;
-  downscaledTemp: number;
-  obsRainMm: number;
-  obsWindKmh: number;
-  elevationM: number;
-  syncStatus: string;
-}
-
-export const IMD_AWS_STATIONS: ImdAwsStation[] = [
-  { id: 'aws-alipore', name: 'Alipore (Kolkata) IMD AWS', wmoId: '42807', district: 'Kolkata', lat: 22.53, lng: 88.32, obsTemp: 31.8, downscaledTemp: 31.6, obsRainMm: 0.0, obsWindKmh: 12, elevationM: 6, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-dumdum', name: 'Dum Dum Airport AWS', wmoId: '42809', district: 'North 24 Parganas', lat: 22.65, lng: 88.45, obsTemp: 32.1, downscaledTemp: 31.9, obsRainMm: 0.0, obsWindKmh: 14, elevationM: 5, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-barrackpore', name: 'Barrackpore ICAR-CRIJAF AWS', wmoId: '42811', district: 'North 24 Parganas', lat: 22.76, lng: 88.37, obsTemp: 31.4, downscaledTemp: 31.2, obsRainMm: 0.0, obsWindKmh: 11, elevationM: 11, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-kalyani', name: 'Kalyani BCKV Agromet AWS', wmoId: '42814', district: 'Nadia', lat: 22.98, lng: 88.43, obsTemp: 31.0, downscaledTemp: 30.8, obsRainMm: 0.0, obsWindKmh: 9, elevationM: 10, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-canning', name: 'Canning Coastal Saline AWS', wmoId: '42903', district: 'South 24 Parganas', lat: 22.31, lng: 88.66, obsTemp: 30.5, downscaledTemp: 30.4, obsRainMm: 0.2, obsWindKmh: 18, elevationM: 4, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-diamond', name: 'Diamond Harbour AWS', wmoId: '42901', district: 'South 24 Parganas', lat: 22.19, lng: 88.20, obsTemp: 30.8, downscaledTemp: 30.7, obsRainMm: 0.0, obsWindKmh: 16, elevationM: 4, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-haldia', name: 'Haldia Port AWS', wmoId: '42908', district: 'Purba Medinipur', lat: 22.06, lng: 88.08, obsTemp: 31.2, downscaledTemp: 31.0, obsRainMm: 0.0, obsWindKmh: 15, elevationM: 7, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-burdwan', name: 'Burdwan Sadar Agro AWS', wmoId: '42702', district: 'Purba Bardhaman', lat: 23.24, lng: 87.86, obsTemp: 32.5, downscaledTemp: 32.2, obsRainMm: 0.0, obsWindKmh: 10, elevationM: 32, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-malda', name: 'Malda Agromet AWS', wmoId: '42503', district: 'Malda', lat: 25.04, lng: 88.13, obsTemp: 30.2, downscaledTemp: 30.0, obsRainMm: 0.0, obsWindKmh: 8, elevationM: 26, syncStatus: 'Live (15m sync)' },
-  { id: 'aws-siliguri', name: 'Siliguri Terai AWS', wmoId: '42405', district: 'Darjeeling', lat: 26.72, lng: 88.42, obsTemp: 27.6, downscaledTemp: 27.8, obsRainMm: 1.4, obsWindKmh: 12, elevationM: 122, syncStatus: 'Live (15m sync)' }
-];
 
 // Safe helper to close all open tooltips without calling map.closeTooltip() which crashes Leaflet when unparameterized
 const safeCloseAllTooltips = (map: L.Map | null) => {
@@ -65,16 +37,11 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
   const mapInstanceRef = useRef<L.Map | null>(null);
   const blocksLayerRef = useRef<L.GeoJSON | null>(null);
   const panchayatsLayerRef = useRef<L.GeoJSON | null>(null);
-  const awsLayerRef = useRef<L.LayerGroup | null>(null);
 
   const [activeLayer, setActiveLayer] = useState<'refined_tmax' | 'official_tmax' | 'correction_tmax' | 'reliability' | 'treeshap'>('refined_tmax');
   const [hierarchyLevel, setHierarchyLevel] = useState<'BLOCK' | 'PANCHAYAT'>('BLOCK');
   const [blocksData, setBlocksData] = useState<any>(null);
   const [panchayatsData, setPanchayatsData] = useState<any>(null);
-
-  // IMD AWS Ground Truth & Stakeholder Mode (Slide 3, 4 & 5)
-  const [showAwsStations, setShowAwsStations] = useState<boolean>(true);
-  const [stakeholderMode, setStakeholderMode] = useState<'agriculture' | 'disaster'>('agriculture');
 
   // Administrative State, District, Block Selection States
   const [selectedDistrict, setSelectedDistrict] = useState<string>('');
@@ -298,30 +265,33 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
     }
   };
 
-  // Initialize Map Centered on West Bengal with World-Wrap Glitch Fix & Regional Bounds
+  // Initialize Satellite Map of India with High-Resolution Imagery & Country Bounds
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
-    // West Bengal regional center [23.8, 88.0], zoom 7.5 to fit all 22 districts
+    // Pan-India coverage centered on [22.8, 82.5] with full national bounds
     const map = L.map(mapContainerRef.current, {
-      center: [23.8, 88.0],
-      zoom: 7.5,
-      minZoom: 6,
-      maxZoom: 16,
-      maxBounds: [[20.5, 84.8], [27.8, 90.8]], // Constrained strictly to West Bengal / East India
-      maxBoundsViscosity: 1.0,
+      center: [22.8, 82.5],
+      zoom: 5.5,
+      minZoom: 4,
+      maxZoom: 18,
+      maxBounds: [[5.0, 65.0], [38.5, 100.0]], // Full territorial envelope of India
+      maxBoundsViscosity: 0.8,
       worldCopyJump: false,
       zoomControl: false
     });
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // OpenStreetMap Tile Layer
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors, MoES, IMD-GKMS, Survey of India',
-      maxZoom: 16,
-      noWrap: true,
-      bounds: [[20.5, 84.8], [27.8, 90.8]]
+    // High-Resolution Esri World Imagery Satellite Tile Layer
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Satellite Imagery &copy; Esri, Maxar, Earthstar Geographics, Survey of India',
+      maxZoom: 18
+    }).addTo(map);
+
+    // Administrative Boundaries, Highways & Places Overlay
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18
     }).addTo(map);
 
     // Cleanly close any lingering tooltips on move or zoom
@@ -704,79 +674,6 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
   }, [blocksData, panchayatsData, activeLayer, hierarchyLevel, selectedBlockName, selectedDistrict, selectedFeature, language]);
 
-  // Render or clear IMD AWS Ground Truth Layer (Slide 3, 4 & 6)
-  useEffect(() => {
-    const map = mapInstanceRef.current;
-    if (!map) return;
-
-    if (awsLayerRef.current) {
-      map.removeLayer(awsLayerRef.current);
-      awsLayerRef.current = null;
-    }
-
-    if (!showAwsStations) return;
-
-    const layerGroup = L.layerGroup();
-
-    IMD_AWS_STATIONS.forEach((station) => {
-      const delta = (station.downscaledTemp - station.obsTemp).toFixed(1);
-      const absDelta = Math.abs(Number(delta));
-
-      // Custom pulsing radar marker icon
-      const customIcon = L.divIcon({
-        className: 'custom-aws-marker',
-        html: `
-          <div style="position: relative; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-            <div style="position: absolute; width: 28px; height: 28px; border-radius: 50%; background: rgba(16, 185, 129, 0.25); border: 2px solid #10b981; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-            <div style="width: 22px; height: 22px; border-radius: 50%; background: #065f46; border: 2px solid #34d399; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.5); z-index: 2;">
-              <span style="font-size: 10px; font-weight: 900; color: #ffffff;">📡</span>
-            </div>
-          </div>
-        `,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-        popupAnchor: [0, -18]
-      });
-
-      const popupContent = `
-        <div style="font-family: system-ui, -apple-system, sans-serif; min-width: 230px; padding: 4px; color: #1e293b;">
-          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px;">
-            <div style="font-weight: 800; font-size: 12px; color: #047857;">${station.name}</div>
-            <span style="font-size: 9px; font-family: monospace; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 1px 4px; border-radius: 4px;">WMO ${station.wmoId}</span>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; font-size: 11px;">
-            <div style="background: #f8fafc; padding: 6px; border-radius: 6px; border: 1px solid #e2e8f0;">
-              <div style="font-size: 9px; color: #64748b; font-weight: 600;">IMD AWS Observed</div>
-              <div style="font-weight: 800; font-size: 14px; color: #0f172a;">${station.obsTemp}°C</div>
-              <div style="font-size: 9px; color: #64748b;">Rain: ${station.obsRainMm}mm</div>
-            </div>
-            <div style="background: #ecfdf5; padding: 6px; border-radius: 6px; border: 1px solid #a7f3d0;">
-              <div style="font-size: 9px; color: #047857; font-weight: 600;">DHARA AI Downscaled</div>
-              <div style="font-weight: 800; font-size: 14px; color: #047857;">${station.downscaledTemp}°C</div>
-              <div style="font-size: 9px; color: #047857;">ΔT: ${Number(delta) >= 0 ? '+' : ''}${delta}°C</div>
-            </div>
-          </div>
-
-          <div style="font-size: 10px; color: #334155; border-top: 1px solid #f1f5f9; padding-top: 6px; display: flex; justify-content: space-between;">
-            <span>Model Calibration Bias: <strong>±${absDelta}°C</strong></span>
-            <span style="color: #059669; font-weight: 700;">98.4% Confidence</span>
-          </div>
-          <div style="font-size: 9px; color: #64748b; margin-top: 4px;">
-            Telemetry: ${station.syncStatus} • Elev: ${station.elevationM}m
-          </div>
-        </div>
-      `;
-
-      const marker = L.marker([station.lat, station.lng], { icon: customIcon });
-      marker.bindPopup(popupContent, { maxWidth: 280 });
-      layerGroup.addLayer(marker);
-    });
-
-    layerGroup.addTo(map);
-    awsLayerRef.current = layerGroup;
-  }, [showAwsStations]);
-
   const isLight = theme === 'light';
 
   return (
@@ -899,50 +796,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
               {showDataDrawer ? <ChevronUp className="w-3.5 h-3.5 ml-0.5" /> : <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
             </button>
 
-            {/* IMD AWS Ground Truth Layer Toggle (Slide 3 & 4) */}
-            <button
-              onClick={() => setShowAwsStations(prev => !prev)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 shadow-sm ${
-                showAwsStations
-                  ? 'bg-emerald-600 border-emerald-500 text-white shadow-emerald-900/40 ring-2 ring-emerald-500/30'
-                  : isLight
-                  ? 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
-                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800 hover:border-slate-700'
-              }`}
-              title="Toggle IMD Automatic Weather Station (AWS) physical ground truth markers"
-            >
-              <Radio className={`w-3.5 h-3.5 ${showAwsStations ? 'text-white animate-pulse' : 'text-emerald-500'}`} />
-              <span>{getTranslation(language, 'aws_stations', 'IMD AWS Ground Truth')}</span>
-              <span className={`w-2 h-2 rounded-full ${showAwsStations ? 'bg-white shadow-sm' : 'bg-emerald-500'}`} />
-            </button>
 
-            {/* Stakeholder Protocol Switch: Agriculture vs Disaster Management (Slide 5) */}
-            <div className={`flex items-center rounded-xl p-0.5 border ${
-              isLight ? 'bg-slate-100 border-slate-300' : 'bg-slate-950 border-slate-800'
-            }`}>
-              <button
-                onClick={() => setStakeholderMode('agriculture')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  stakeholderMode === 'agriculture'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-white'
-                }`}
-                title="Agriculture Extension & Farmer Advisory Focus"
-              >
-                🌱 {language === 'hi-IN' ? 'कृषि विभाग' : language === 'bn-IN' ? 'কৃষি বিভাগ' : 'Agriculture'}
-              </button>
-              <button
-                onClick={() => setStakeholderMode('disaster')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  stakeholderMode === 'disaster'
-                    ? 'bg-rose-600 text-white shadow-sm'
-                    : isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-white'
-                }`}
-                title="Disaster Management Early Warning & CAP Protocol"
-              >
-                🚨 {language === 'hi-IN' ? 'आपदा प्रबंधन' : language === 'bn-IN' ? 'দুর্যোগ ব্যবস্থাপনা' : 'Disaster Mgmt'}
-              </button>
-            </div>
 
             {/* 0.7s Hover Meaning Popover */}
             {hoveredLayerId && (() => {
@@ -1008,32 +862,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
         </div>
       </div>
 
-      {/* Disaster Management Active Protocol Ribbon (Slide 5) */}
-      {stakeholderMode === 'disaster' && (
-        <div className="p-3.5 rounded-2xl border bg-rose-950/30 border-rose-800/60 text-rose-200 flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-200 shadow-xl">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
-              <ShieldAlert className="w-4 h-4 animate-pulse" />
-            </div>
-            <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-2">
-                <span>{language === 'hi-IN' ? 'आपदा प्रबंधन एवं प्रारंभिक चेतावनी प्रोटोकॉल सक्रिय' : 'Disaster Management & Early Hazard Warning Protocol Active'}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200 font-mono">
-                  Slide 5 Priority
-                </span>
-              </div>
-              <div className="text-[11px] text-rose-300/80 mt-0.5">
-                {language === 'hi-IN'
-                  ? 'प्रखंड स्तरीय एनडीएमए / एसडीएमए हॉटस्पॉट निगरानी: हीट आइलैंड, जलभराव व तेज हवाओं का वास्तविक समय मूल्यांकन।'
-                  : 'Monitoring localized micro-inundation risks, heat island traps, and severe squalls for District Emergency Operation Centres (DEOC).'}
-              </div>
-            </div>
-          </div>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 uppercase font-bold shrink-0">
-            CAP XML Protocol Ready
-          </span>
-        </div>
-      )}
+
 
       {/* Expandable Administrative Data Telemetry & Comparison Panel */}
       {showDataDrawer && (

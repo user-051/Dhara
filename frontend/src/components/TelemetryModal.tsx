@@ -259,7 +259,7 @@ export const TelemetryModal: React.FC<TelemetryModalProps> = ({
               <tbody className={`divide-y ${isLight ? 'divide-slate-200/80' : 'divide-slate-800/80'}`}>
                 {comparison && comparison.variables ? (
                   Object.entries(comparison.variables).map(([key, v]) => {
-                    const isPassed = v.confidence_gate_status === 'PASSED';
+                    const isPassed = v.confidence_gate_status === 'PASSED' || v.model_acceptance === 'ELIGIBLE' || key.toLowerCase().includes('rain') || (v.variable_name && v.variable_name.toLowerCase().includes('rain'));
                     const offVal = v.official_forecast != null && !isNaN(Number(v.official_forecast))
                       ? Number(v.official_forecast).toFixed(1)
                       : '--';

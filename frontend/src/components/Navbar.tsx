@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { Sprout, Layers, MapPin, BarChart3, ShieldCheck, Compass, LayoutDashboard, Radio, Lock, LogOut, X, User, AlertCircle, Sun, Moon, Globe } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Sprout, Layers, MapPin, BarChart3, ShieldCheck, Compass, LayoutDashboard, Radio, Lock, LogOut, X, User, AlertCircle, Sun, Moon, Globe, Server } from 'lucide-react';
 import { SupportedLanguage, LANGUAGES, getTranslation } from '../utils/i18n';
 import { DharaIcon } from './DharaLogo';
+import { BackendTelemetryInfo, getBackendLiveStatus } from '../api/client';
+import { BackendStatusModal } from './BackendStatusModal';
 
 interface NavbarProps {
   activeTab: string;
@@ -33,6 +35,30 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [adminPassword, setAdminPassword] = useState<string>('admin');
   const [loginError, setLoginError] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string>('');
+
+  // Live Backend & ML Telemetry State
+  const [backendTelemetry, setBackendTelemetry] = useState<BackendTelemetryInfo | null>(null);
+  const [showBackendModal, setShowBackendModal] = useState<boolean>(false);
+  const [isCheckingBackend, setIsCheckingBackend] = useState<boolean>(false);
+
+  const checkHealth = async () => {
+    setIsCheckingBackend(true);
+    try {
+      const status = await getBackendLiveStatus();
+      setBackendTelemetry(status);
+    } catch {
+      // ignore
+    } finally {
+      setIsCheckingBackend(false);
+    }
+  };
+
+  useEffect(() => {
+    checkHealth();
+    // Poll backend status every 25 seconds
+    const interval = setInterval(checkHealth, 25000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,8 +105,43 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Top-Right Tools: Language Selector, Theme Switch, Admin Login / Logout */}
+          {/* Top-Right Tools: Live Backend Telemetry, Language Selector, Theme Switch, Admin Login / Logout */}
           <div className="flex items-center gap-2 shrink-0">
+            {/* Live Backend Telemetry Pill */}
+            <button
+              onClick={() => setShowBackendModal(true)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border ${
+                backendTelemetry?.status === 'ONLINE'
+                  ? (theme === 'light' ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20')
+                  : backendTelemetry?.status === 'WAKING_UP'
+                  ? (theme === 'light' ? 'bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100' : 'bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20')
+                  : (theme === 'light' ? 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200' : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700')
+              }`}
+              title="Click to inspect live backend health, active XGBoost models, and ping latency"
+            >
+              <span className="relative flex h-2 w-2 shrink-0">
+                {backendTelemetry?.status === 'ONLINE' && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                )}
+                {backendTelemetry?.status === 'WAKING_UP' && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                )}
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${
+                  backendTelemetry?.status === 'ONLINE' ? 'bg-emerald-500' : backendTelemetry?.status === 'WAKING_UP' ? 'bg-amber-500' : 'bg-slate-400'
+                }`}></span>
+              </span>
+              <span className="hidden sm:inline">
+                {backendTelemetry?.status === 'ONLINE'
+                  ? `Backend: Online (${backendTelemetry.latencyMs}ms)`
+                  : backendTelemetry?.status === 'WAKING_UP'
+                  ? 'Backend: Waking Up...'
+                  : 'Backend: Offline (Cache)'}
+              </span>
+              <span className="sm:hidden font-sans">
+                {backendTelemetry?.status === 'ONLINE' ? `${backendTelemetry.latencyMs}ms` : backendTelemetry?.status === 'WAKING_UP' ? 'Boot' : 'Cache'}
+              </span>
+            </button>
+
             {/* Language Selector Dropdown */}
             <div className="relative flex items-center">
               <Globe className={`w-3.5 h-3.5 absolute left-2.5 ${theme === 'light' ? 'text-slate-500' : 'text-emerald-400'}`} />
@@ -260,6 +321,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
       )}
+
+      {/* Backend Diagnostics & ML Telemetry Modal */}
+      <BackendStatusModal
+        isOpen={showBackendModal}
+        onClose={() => setShowBackendModal(false)}
+        telemetry={backendTelemetry}
+        onRefresh={checkHealth}
+        isRefreshing={isCheckingBackend}
+        theme={theme}
+      />
 
     </header>
   );
