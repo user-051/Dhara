@@ -297,19 +297,18 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
       maxZoom: 18
     }).addTo(map);
 
-    // Administrative Boundaries, Highways & Places Overlay (Rendered in top labelsPane above polygons)
+    // Administrative Boundaries, Cities & Places Overlay (Rendered in top labelsPane above polygons - 100% Free, No API Key, No Watermark)
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
       pane: 'labelsPane',
       maxZoom: 18,
       opacity: 1.0
     }).addTo(map);
 
-    // High-contrast English & Regional Location Labels (CartoDB Voyager Labels on top labelsPane)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+    // Transportation, Highways & Major Road Labels (100% Free, No API Key, No Watermark)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
       pane: 'labelsPane',
-      subdomains: 'abcd',
       maxZoom: 18,
-      opacity: 1.0
+      opacity: 0.85
     }).addTo(map);
 
     // Cleanly close any lingering tooltips on move or zoom

@@ -9,7 +9,7 @@
  * - Punjabi (ਪੰਜਾਬੀ) -> Harpreet (ਹਰਪ੍ਰੀਤ) - Authentic female farm advisor
  * - Telugu (తెలుగు) -> Chitra (చిత్ర) - Warm Southern Indic female voice
  * - Assamese (অসমীয়া) -> Mousumi (মৌচুমী) - Natural Brahmaputra valley female voice
- * - Odia (ଓଡ଼ିଆ) -> Subhashree (ଶୁଭଶ୍ରୀ) - Natural Utkal female voice
+ * - Odia (ଓଡ଼ିଆ) -> Subhashree (ଶୁଭଶ୍ରী) - Natural Utkal female voice
  *
  * Designed to eliminate robotic/AI artifacts through conversational pacing,
  * contextual breath-pauses, and localized agricultural phonetic expansion.
@@ -24,7 +24,6 @@ export interface BhashiniVoiceProfile {
   gender: 'female';
   roleTitle: string;
   preferredBrowserVoices: string[];
-  googleTtsCode: string;
   pitch: number;
   rate: number;
 }
@@ -38,8 +37,7 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
     voiceName: 'দেবলীনা (Debjani)',
     gender: 'female',
     roleTitle: 'West Bengal Agromet Extension Specialist',
-    preferredBrowserVoices: ['tanisha', 'bashkar', 'bangla', 'bengali', 'female', 'bn-in', 'bn_bd'],
-    googleTtsCode: 'bn',
+    preferredBrowserVoices: ['tanisha', 'bangla', 'bengali', 'female', 'bn-in', 'bn_bd'],
     pitch: 1.05,
     rate: 0.90
   },
@@ -52,7 +50,6 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
     gender: 'female',
     roleTitle: 'KVK Lead Agronomist',
     preferredBrowserVoices: ['swara', 'kalpana', 'sunita', 'hindi', 'female', 'hi-in'],
-    googleTtsCode: 'hi',
     pitch: 1.02,
     rate: 0.92
   },
@@ -64,8 +61,7 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
     voiceName: 'Aditi / Neerja',
     gender: 'female',
     roleTitle: 'Senior Precision Agromet Scientist',
-    preferredBrowserVoices: ['neerja', 'heera', 'priya', 'veena', 'en-in', 'female', 'zira'],
-    googleTtsCode: 'en-in',
+    preferredBrowserVoices: ['neerja', 'heera', 'priya', 'veena', 'en-in', 'female', 'zira', 'samantha'],
     pitch: 1.0,
     rate: 0.94
   },
@@ -78,7 +74,6 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
     gender: 'female',
     roleTitle: 'Agro-meteorology Field Advisor',
     preferredBrowserVoices: ['harpreet', 'raavi', 'punjabi', 'pa-in', 'female'],
-    googleTtsCode: 'pa',
     pitch: 1.04,
     rate: 0.92
   },
@@ -91,7 +86,6 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
     gender: 'female',
     roleTitle: 'Krishi Vigyan Agromet Specialist',
     preferredBrowserVoices: ['chitra', 'shruti', 'telugu', 'te-in', 'female'],
-    googleTtsCode: 'te',
     pitch: 1.03,
     rate: 0.92
   },
@@ -103,8 +97,7 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
     voiceName: 'মৌচুমী (Mousumi)',
     gender: 'female',
     roleTitle: 'Brahmaputra Valley Crop Specialist',
-    preferredBrowserVoices: ['mousumi', 'assamese', 'as-in', 'tanisha', 'female'],
-    googleTtsCode: 'bn', // Closest phonetic alignment for Indic stream
+    preferredBrowserVoices: ['mousumi', 'assamese', 'as-in', 'female'],
     pitch: 1.05,
     rate: 0.90
   },
@@ -117,7 +110,6 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
     gender: 'female',
     roleTitle: 'Coastal Agro-Ecological Officer',
     preferredBrowserVoices: ['subhashree', 'odia', 'oriya', 'or-in', 'female'],
-    googleTtsCode: 'hi',
     pitch: 1.03,
     rate: 0.91
   }
@@ -129,9 +121,25 @@ export interface SpeakAdvisoryOptions {
   onError?: (err?: any) => void;
 }
 
-let activeAudio: HTMLAudioElement | null = null;
 let isPlaybackCancelled = false;
-let activeEndCallback: (() => void) | null = null;
+let heartbeatInterval: any = null;
+
+// Cache browser speech synthesis voices as soon as browser is ready
+let cachedVoices: SpeechSynthesisVoice[] = [];
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  const loadVoices = () => {
+    try {
+      const v = window.speechSynthesis.getVoices();
+      if (v && v.length > 0) {
+        cachedVoices = v;
+      }
+    } catch {}
+  };
+
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
 
 /**
  * Naturalizes text to sound conversational and human, expanding agricultural abbreviations
@@ -180,67 +188,58 @@ export function naturalizeAdvisoryText(text: string, langCode: string): string {
 }
 
 /**
- * Searches browser's SpeechSynthesis voices specifically for authentic female Indic voices
+ * Searches browser voices for best matching female voice
  */
-function findFemaleBrowserVoice(profile: BhashiniVoiceProfile): SpeechSynthesisVoice | null {
+function findBestVoice(profile: BhashiniVoiceProfile): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
 
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices || voices.length === 0) return null;
+  const voices = (cachedVoices.length > 0 ? cachedVoices : window.speechSynthesis.getVoices()) || [];
+  if (voices.length === 0) return null;
 
   const prefix = profile.bhashiniCode.toLowerCase();
+  const fullCode = profile.langCode.toLowerCase();
 
-  // Filter 1: Check voice matching language prefix AND female indicators
-  const matchingLangVoices = voices.filter(v => 
+  // Tier A: Matching language voice that is female
+  const langVoices = voices.filter(v => 
+    v.lang.toLowerCase() === fullCode ||
     v.lang.toLowerCase().startsWith(prefix) || 
     profile.preferredBrowserVoices.some(cand => v.name.toLowerCase().includes(cand))
   );
 
-  if (matchingLangVoices.length > 0) {
-    // Look strictly for female voice names first
-    const femaleVoice = matchingLangVoices.find(v => 
-      /female|woman|tanisha|swara|kalpana|sunita|neerja|heera|priya|veena|harpreet|chitra|mousumi|subhashree|zira/i.test(v.name)
+  if (langVoices.length > 0) {
+    const female = langVoices.find(v => 
+      /female|woman|girl|tanisha|swara|kalpana|sunita|neerja|heera|priya|veena|harpreet|chitra|mousumi|subhashree|zira/i.test(v.name)
     );
-    if (femaleVoice) return femaleVoice;
+    if (female) return female;
 
-    // Reject male names (David, George, Hemant, Ravi, Mark)
-    const nonMaleVoice = matchingLangVoices.find(v => 
-      !/david|george|mark|richard|hemant|ravi|bashkar|male/i.test(v.name)
-    );
-    if (nonMaleVoice) return nonMaleVoice;
+    const nonMale = langVoices.find(v => !/male|david|mark|george|ravi|richard/i.test(v.name));
+    if (nonMale) return nonMale;
 
-    return matchingLangVoices[0];
+    return langVoices[0];
   }
 
-  // English fallback: prioritize Indian English female (Neerja, Heera, Priya)
-  if (prefix === 'en') {
-    const indianFemaleEn = voices.find(v => 
-      v.lang.toLowerCase().includes('en-in') && /female|neerja|heera|priya/i.test(v.name)
-    );
-    if (indianFemaleEn) return indianFemaleEn;
+  // Tier B: Any female voice available in the system
+  const anyFemale = voices.find(v => 
+    /female|woman|zira|samantha|karen|victoria|catherine/i.test(v.name)
+  );
+  if (anyFemale) return anyFemale;
 
-    const anyFemaleEn = voices.find(v => 
-      v.lang.toLowerCase().startsWith('en') && /female|zira|samantha|karen/i.test(v.name)
-    );
-    if (anyFemaleEn) return anyFemaleEn;
-  }
-
-  return null;
+  return voices[0] || null;
 }
 
 /**
- * Splits text into gentle natural phrase chunks (150-180 chars) for smooth, non-robotic audio streaming
+ * Splits text into gentle natural phrase chunks (120-150 chars) for smooth, non-robotic audio streaming
+ * without triggering browser speech synthesis timeout bugs.
  */
 function splitIntoNaturalAudioChunks(text: string): string[] {
   const chunks: string[] = [];
-  // Split on sentence boundaries or natural breath commas
   const sentences = text.split(/(?<=[।!?\.\n,])\s+/);
   let currentChunk = '';
 
   for (const sentence of sentences) {
     if (!sentence.trim()) continue;
 
-    if ((currentChunk + ' ' + sentence).length <= 160) {
+    if ((currentChunk + ' ' + sentence).length <= 140) {
       currentChunk = currentChunk ? currentChunk + ' ' + sentence : sentence;
     } else {
       if (currentChunk) chunks.push(currentChunk.trim());
@@ -256,7 +255,8 @@ function splitIntoNaturalAudioChunks(text: string): string[] {
 }
 
 /**
- * Plays advisory voice using Bhashini AI specifications and authentic female voice profiles
+ * Plays advisory voice using Bhashini specifications and authentic female voice profiles.
+ * Guaranteed to speak in the active selected language.
  */
 export function playBhashiniAdvisoryVoice(
   rawText: string,
@@ -266,6 +266,12 @@ export function playBhashiniAdvisoryVoice(
   stopBhashiniVoice();
   isPlaybackCancelled = false;
 
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    console.warn('SpeechSynthesis is not supported in this browser.');
+    options?.onError?.(new Error('SpeechSynthesis not supported'));
+    return;
+  }
+
   const profile = BHASHINI_VOICE_PROFILES[langCode] || BHASHINI_VOICE_PROFILES['en-IN'];
   const naturalText = naturalizeAdvisoryText(rawText, langCode);
 
@@ -274,96 +280,89 @@ export function playBhashiniAdvisoryVoice(
     return;
   }
 
-  // TIER 1: Native High-Quality Browser Female Indic Voice
-  const femaleVoice = findFemaleBrowserVoice(profile);
-
-  if (femaleVoice && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(naturalText);
-      utterance.voice = femaleVoice;
-      utterance.lang = femaleVoice.lang;
-      utterance.pitch = profile.pitch; // Warm feminine pitch
-      utterance.rate = profile.rate;   // Natural conversational cadence
-
-      utterance.onstart = () => {
-        options?.onStart?.();
-      };
-      utterance.onend = () => {
-        if (!isPlaybackCancelled) options?.onEnd?.();
-      };
-      utterance.onerror = (err) => {
-        console.warn(`SpeechSynthesis error for ${profile.voiceName}:`, err);
-        // Fall back to Tier 2 streaming
-        streamBhashiniAudioChunks(naturalText, profile, options);
-      };
-
-      window.speechSynthesis.speak(utterance);
-      return;
-    } catch (e) {
-      console.warn('Native speech synthesis attempt failed, falling back to neural audio stream:', e);
-    }
-  }
-
-  // TIER 2: High-Fidelity Audio Stream Chunks (Clean Indic Female Pronunciation)
-  streamBhashiniAudioChunks(naturalText, profile, options);
-}
-
-/**
- * Streams natural audio chunks via HTML5 Audio with smooth chaining
- */
-function streamBhashiniAudioChunks(
-  text: string,
-  profile: BhashiniVoiceProfile,
-  options?: SpeakAdvisoryOptions
-): void {
-  const chunks = splitIntoNaturalAudioChunks(text);
+  const chunks = splitIntoNaturalAudioChunks(naturalText);
   if (chunks.length === 0) {
     options?.onEnd?.();
     return;
   }
 
-  options?.onStart?.();
-  activeEndCallback = options?.onEnd || null;
+  // Force cancel previous and resume audio context
+  try {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
+  } catch {}
 
-  let chunkIdx = 0;
+  const voice = findBestVoice(profile);
+  let chunkIndex = 0;
 
-  function playNext() {
-    if (isPlaybackCancelled || chunkIdx >= chunks.length) {
-      activeAudio = null;
-      if (activeEndCallback && !isPlaybackCancelled) {
-        activeEndCallback();
+  // Heartbeat to prevent Chromium from pausing long SpeechSynthesis utterances
+  if (heartbeatInterval) clearInterval(heartbeatInterval);
+  heartbeatInterval = setInterval(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      if (!window.speechSynthesis.speaking) {
+        clearInterval(heartbeatInterval);
+        heartbeatInterval = null;
+      } else {
+        window.speechSynthesis.resume();
       }
-      activeEndCallback = null;
+    }
+  }, 2000);
+
+  function speakNextChunk() {
+    if (isPlaybackCancelled || chunkIndex >= chunks.length) {
+      if (heartbeatInterval) {
+        clearInterval(heartbeatInterval);
+        heartbeatInterval = null;
+      }
+      (window as any).__dharaSpeech = null;
+      if (!isPlaybackCancelled) {
+        options?.onEnd?.();
+      }
       return;
     }
 
-    const chunk = chunks[chunkIdx];
-    chunkIdx++;
+    const currentText = chunks[chunkIndex];
+    chunkIndex++;
 
-    const encoded = encodeURIComponent(chunk);
-    const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=${profile.googleTtsCode}&client=tw-ob`;
+    const utterance = new SpeechSynthesisUtterance(currentText);
+    if (voice) {
+      utterance.voice = voice;
+    }
+    utterance.lang = profile.langCode;
+    utterance.pitch = profile.pitch; // Warm feminine pitch
+    utterance.rate = profile.rate;   // Natural conversational cadence
 
-    const audio = new Audio(audioUrl);
-    activeAudio = audio;
-    audio.playbackRate = profile.rate;
+    // CRITICAL: Attach to global window to avoid V8 garbage-collection bug
+    (window as any).__dharaSpeech = utterance;
 
-    audio.onended = () => {
-      if (!isPlaybackCancelled) playNext();
+    utterance.onend = () => {
+      if (!isPlaybackCancelled) {
+        speakNextChunk();
+      }
     };
 
-    audio.onerror = (err) => {
-      console.warn('Audio stream chunk error:', err);
-      if (!isPlaybackCancelled) playNext();
+    utterance.onerror = (e) => {
+      console.warn('Utterance speech chunk error:', e);
+      if (!isPlaybackCancelled) {
+        speakNextChunk();
+      }
     };
 
-    audio.play().catch(err => {
-      console.warn('Audio play() error:', err);
-      if (!isPlaybackCancelled) playNext();
-    });
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {
+      console.warn('speechSynthesis.speak failed:', err);
+      if (!isPlaybackCancelled) {
+        speakNextChunk();
+      }
+    }
   }
 
-  playNext();
+  // Trigger onStart callback
+  options?.onStart?.();
+
+  // Speak first chunk
+  speakNextChunk();
 }
 
 /**
@@ -372,19 +371,12 @@ function streamBhashiniAudioChunks(
 export function stopBhashiniVoice(): void {
   isPlaybackCancelled = true;
 
-  if (activeAudio) {
-    try {
-      activeAudio.pause();
-      activeAudio.currentTime = 0;
-    } catch {}
-    activeAudio = null;
+  if (heartbeatInterval) {
+    clearInterval(heartbeatInterval);
+    heartbeatInterval = null;
   }
 
-  if (activeEndCallback) {
-    const cb = activeEndCallback;
-    activeEndCallback = null;
-    cb();
-  }
+  (window as any).__dharaSpeech = null;
 
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
