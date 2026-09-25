@@ -3,9 +3,11 @@ FastAPI Router implementing all required endpoints for DHARA (SIH26074).
 """
 
 import json
+import urllib.request
+import urllib.parse
 from pathlib import Path
 from typing import List, Dict, Any, Optional
-from fastapi import APIRouter, HTTPException, Depends, Header, BackgroundTasks
+from fastapi import APIRouter, HTTPException, Depends, Header, BackgroundTasks, Response
 from backend.app.config import settings
 from backend.app.services.forecast_service import forecast_service
 from backend.app.data.imd_client import imd_client, imd_live, bharatfs_ingestion, imdaa_ingestion
@@ -341,4 +343,39 @@ def bhashini_tts_endpoint(payload: Dict[str, Any]):
         "sampling_rate": voice_info["sample_rate"],
         "char_count": len(text)
     }
+
+@router.get("/tts/voice")
+def get_tts_voice(text: str = "", lang: str = "bn"):
+    """
+    Streams natural human female audio in Indic languages (Bengali, Hindi, English, Punjabi, Telugu, Odia).
+    """
+    if not text:
+        raise HTTPException(status_code=400, detail="Missing text parameter")
+
+    tl = "en"
+    l_lower = lang.lower()
+    if l_lower.startswith("hi"):
+        tl = "hi"
+    elif l_lower.startswith("bn"):
+        tl = "bn"
+    elif l_lower.startswith("pa"):
+        tl = "pa"
+    elif l_lower.startswith("te"):
+        tl = "te"
+    elif l_lower.startswith("or"):
+        tl = "or"
+    elif l_lower.startswith("as"):
+        tl = "bn"
+    elif l_lower.startswith("en"):
+        tl = "en"
+
+    tts_url = f"https://translate.google.com/translate_tts?ie=UTF-8&q={urllib.parse.quote(text)}&tl={tl}&client=tw-ob"
+    req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    try:
+        response = urllib.request.urlopen(req, timeout=10)
+        audio_data = response.read()
+        return Response(content=audio_data, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400"})
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
 

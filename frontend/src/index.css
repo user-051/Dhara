@@ -165,21 +165,32 @@ html.light .shadcn-card:hover, .light .shadcn-card:hover {
   display: none !important;
 }
 
+/* Tooltip & Popup Panes - Always in front of map layers, labels, and roads */
+.leaflet-pane.leaflet-tooltip-pane {
+  z-index: 9000 !important;
+}
+
+.leaflet-pane.leaflet-popup-pane {
+  z-index: 9500 !important;
+}
+
 .block-map-tooltip, .panchayat-map-tooltip {
-  background: rgba(15, 23, 42, 0.95) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(16, 185, 129, 0.5) !important;
+  z-index: 9999 !important;
+  background: #090e1a !important;
+  background-color: #090e1a !important;
+  border: 1.5px solid #10b981 !important;
   border-radius: 10px !important;
   color: #f8fafc !important;
-  padding: 6px 10px !important;
-  font-size: 11px !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7) !important;
+  padding: 8px 12px !important;
+  font-size: 11.5px !important;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.9), 0 0 15px rgba(16, 185, 129, 0.35) !important;
   pointer-events: none !important;
   user-select: none !important;
 }
 
 .block-map-tooltip::before, .panchayat-map-tooltip::before {
-  border-top-color: rgba(15, 23, 42, 0.95) !important;
+  border-top-color: #090e1a !important;
+  z-index: 9999 !important;
 }
 
 /* Utility Class for Cursor Pointer on Interactive Elements */
@@ -187,10 +198,11 @@ button, a, select, [role="button"] {
   cursor: pointer !important;
 }
 
-/* Leaflet Top-Level Labels Pane (Places, Cities & Districts rendered cleanly above polygon overlays) */
+/* Leaflet Labels Pane (Places, Cities & Districts rendered cleanly above polygon overlays at 400, but strictly below tooltips at 9000) */
 .leaflet-pane.leaflet-labelsPane-pane {
-  z-index: 650 !important;
+  z-index: 450 !important;
   pointer-events: none !important;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.95)) contrast(1.2) brightness(1.08);
 }
+
 

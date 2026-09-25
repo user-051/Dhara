@@ -910,6 +910,14 @@ export function stopSpeaking(): void {
 export function translateCropGrowthStage(stage: string, lang: SupportedLanguage): string {
   if (lang === 'hi-IN') {
     const map: Record<string, string> = {
+      'Tuber Bulking': 'कंद विकास (ट्यूबर बल्किंग)',
+      'Tillering / Grain Filling': 'कल्ले निकलना व दाने भरना',
+      'Stem Elongation / Vegetative': 'तना वृद्धि व वानस्पतिक विकास',
+      'Siliqua Formation': 'फलियां बनना (सिलिकुआ निर्माण)',
+      'Crown Root / Heading': 'मुकुट जड़ व बाली निकलना',
+      'Fruiting & Ripening': 'फल लगना व पकना',
+      'Tasseling & Silking': 'मंजरी व भुट्टा बाल निकलना',
+      'Vegetative & Fruiting': 'वानस्पतिक वृद्धि व फल लगना',
       'Vegetative': 'वानस्पतिक वृद्धि',
       'Tillering': 'कल्ले निकलना',
       'Flowering': 'फूल आना',
@@ -923,6 +931,14 @@ export function translateCropGrowthStage(stage: string, lang: SupportedLanguage)
   }
   if (lang === 'bn-IN') {
     const map: Record<string, string> = {
+      'Tuber Bulking': 'কন্দ বৃদ্ধি (টিউবার বাল্কিং)',
+      'Tillering / Grain Filling': 'কুশি গজানো ও দানা গঠন',
+      'Stem Elongation / Vegetative': 'কাণ্ড বৃদ্ধি ও অঙ্গজ বিকাশ',
+      'Siliqua Formation': 'শুঁটি গঠন (সিলিকুয়া তৈরি)',
+      'Crown Root / Heading': 'শিকড় গঠন ও শিষ বের হওয়া',
+      'Fruiting & Ripening': 'ফল ধারণ ও পাকা',
+      'Tasseling & Silking': 'মঞ্জরী ও শিষ বের হওয়া',
+      'Vegetative & Fruiting': 'অঙ্গজ বৃদ্ধি ও ফল ধারণ',
       'Vegetative': 'অঙ্গজ বৃদ্ধি',
       'Tillering': 'কুশি গজানো',
       'Flowering': 'ফুল আসা',
@@ -944,6 +960,10 @@ export function translateCropSeason(season: string, lang: SupportedLanguage): st
       'Kharif': 'खरीफ',
       'Rabi': 'रबी',
       'Zaid': 'जायद',
+      'Aman & Boro': 'अमन व बोरो',
+      'Winter / Spring': 'शीतकालीन व वसंत',
+      'Kharif / Rabi': 'खरीफ व रबी',
+      'All Season': 'सभी मौसम',
       'Annual': 'वार्षिक',
       'Perennial': 'बारहमासी'
     };
@@ -954,6 +974,10 @@ export function translateCropSeason(season: string, lang: SupportedLanguage): st
       'Kharif': 'খরিফ',
       'Rabi': 'রবি',
       'Zaid': 'জায়েদ',
+      'Aman & Boro': 'আমন ও বোরো',
+      'Winter / Spring': 'শীতকালীন ও বসন্ত',
+      'Kharif / Rabi': 'খরিফ ও রবি',
+      'All Season': 'সারা বছর',
       'Annual': 'বার্ষিক',
       'Perennial': 'বারোমাসি'
     };

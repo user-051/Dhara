@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Volume2, Square, Sprout, Thermometer, Droplet, Wind, ShieldAlert, CheckCircle2, AlertTriangle, ExternalLink, Bug } from 'lucide-react';
 import { RegionalCropItem, calculateCropPestRisk } from './CropSidebar';
-import { SupportedLanguage, LANGUAGES, getTranslation, speakText, stopSpeaking } from '../utils/i18n';
-import { BHASHINI_VOICE_PROFILES } from '../services/bhashiniService';
+import { SupportedLanguage, LANGUAGES, getTranslation, speakText, stopSpeaking, translateCropGrowthStage, translateCropSeason, localizeSoilType } from '../utils/i18n';
 import { LiveCurrentWeather } from '../api/openMeteo';
 import { PanchayatItem } from '../types';
 
@@ -236,90 +235,97 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
     }
   }
 
-  // Generate authentic conversational advisory text tailored to each Bhashini female voice
+  // Generate comprehensive agromet advisory explaining all visible card & modal details in the active webpage language
   const buildSpokenAdvisoryForLanguage = (targetLang: SupportedLanguage): string => {
     const cropName = getTranslation(targetLang, crop.key);
+    const stage = translateCropGrowthStage(crop.growthStage, targetLang);
+    const season = translateCropSeason(crop.season, targetLang);
     const pMgt = getCropPestManagement(crop.key, pestInfo.pestName, targetLang);
-    const locName = selectedPanchayat?.name || currentWeather?.locationName || 'West Bengal';
-
-    if (targetLang === 'bn-IN') {
-      let bodyText = '';
-      let sprayText = '';
-      if (rainProb >= 40) {
-        bodyText = `বৃষ্টির সম্ভাবনা বেশি, ${rainProb} শতাংশ। কীটনাশক বা ছত্রাকনাশক স্প্রে এবং সারের উপরি প্রয়োগ আপাতত স্থগিত রাখুন। জমিতে জল নিষ্কাশন নিশ্চিত করুন।`;
-        sprayText = `বৃষ্টির আশঙ্কায় স্প্রে করা অনুচিত।`;
-      } else if (temp >= 32) {
-        bodyText = `উচ্চ তাপমাত্রার সতর্কতা, ${temp} ডিগ্রি সেলসিয়াস। ফসলে আর্দ্রতার টান কমাতে ভোরে অথবা সন্ধ্যায় হালকা সেচ দিন।`;
-        sprayText = isSprayFavourable
-          ? `ভোরের স্প্রে করার জন্য অত্যন্ত অনুকূল সময়, বাতাসের গতিবেগ ${wind} কিলোমিটার প্রতি ঘণ্টা।`
-          : `স্প্রে করা অনুচিত, কারণ বাতাসের গতিবেগ বেশি।`;
-      } else {
-        bodyText = `${cropName} ফসলের জন্য বর্তমান আবহাওয়া অনুকূল। জমিতে প্রয়োজনীয় আর্দ্রতা বজায় রাখুন।`;
-        sprayText = `আজ সকালে স্প্রে করার জন্য শান্ত ও অনুকূল পরিবেশ রয়েছে।`;
-      }
-      return `${cropName} কৃষি পরামর্শ। ${locName} এলাকার আবহাওয়া পূর্বাভাস: তাপমাত্রা ${temp} ডিগ্রি সেলসিয়াস, বৃষ্টির সম্ভাবনা ${rainProb} শতাংশ, বাতাসের গতিবেগ ${wind} কিলোমিটার প্রতি ঘণ্টা। ${bodyText} ${sprayText} বালাই সতর্কতা: ${pMgt.pathogen}। সুরক্ষামূলক পরামর্শ: ${pMgt.preventiveAction}`;
-    }
+    const locName = selectedPanchayat?.name || selectedPanchayat?.panchayat_name || currentWeather?.locationName || 'West Bengal';
+    const soil = localizeSoilType(selectedPanchayat?.soil_type, targetLang);
 
     if (targetLang === 'hi-IN') {
-      let bodyText = '';
-      let sprayText = '';
-      if (rainProb >= 40) {
-        bodyText = `वर्षा की संभावना अधिक है, ${rainProb} प्रतिशत। कीटनाशक छिड़काव और खाद का प्रयोग टालें। जल निकासी का ध्यान रखें।`;
-        sprayText = `बारिश के कारण छिड़काव के लिए प्रतिकूल समय है।`;
-      } else if (temp >= 32) {
-        bodyText = `उच्च तापमान चेतावनी, ${temp} डिग्री सेल्सियस। फसलों को नमी के तनाव से बचाने के लिए सुबह या शाम को हल्की सिंचाई करें।`;
-        sprayText = isSprayFavourable
-          ? `सुबह के समय छिड़काव के लिए अनुकूल मौसम है, हवा की गति ${wind} किलोमीटर प्रति घंटा है।`
-          : `हवा की गति अधिक होने के कारण छिड़काव टालें।`;
-      } else {
-        bodyText = `${cropName} फसल के लिए मौसम अनुकूल बना हुआ है। फसल की नियमित निगरानी रखें।`;
-        sprayText = `कीटनाशक छिड़काव के लिए आज का मौसम अनुकूल है।`;
-      }
-      return `${cropName} कृषि सलाह। ${locName} क्षेत्र का मौसम पूर्वानुमान: तापमान ${temp} डिग्री सेल्सियस, वर्षा की संभावना ${rainProb} प्रतिशत, हवा की गति ${wind} किलोमीटर प्रति घंटा। ${bodyText} ${sprayText} कीट चेतावनी: ${pMgt.pathogen}। अनुशंसित उपाय: ${pMgt.preventiveAction}`;
+      const intro = `${cropName} फसल की विस्तृत कृषि सलाह। यह ${season} मौसम की फसल है और वर्तमान में इसकी विकास अवस्था ${stage} है।`;
+      const telemetry = `वर्तमान मौसम विश्लेषण: तापमान ${temp} डिग्री सेल्सियस, बारिश की संभावना ${rainProb} प्रतिशत, हवा की गति ${wind} किलोमीटर प्रति घंटा और सापेक्षिक आर्द्रता ${humidity} प्रतिशत है।`;
+      const riskText = riskLevel === 'HIGH' ? 'उच्च जोखिम' : riskLevel === 'MODERATE' ? 'मध्यम जोखिम' : 'अनुकूल सामान्य स्थिति';
+      const recomText = `मौसम का जोखिम स्तर ${riskText} है। ${advisoryBody}`;
+      const sprayText = isSprayFavourable
+        ? `कीटनाशक छिड़काव के लिए आज अनुकूल स्थिति है। हवा की गति ${wind} किलोमीटर प्रति घंटा सुरक्षित सीमा में है। सुबह 07:00 से 10:00 बजे का समय छिड़काव के लिए सबसे सुरक्षित और प्रभावी है।`
+        : `छिड़काव के लिए आज प्रतिकूल स्थिति है। ${sprayRecommendation}`;
+      const pestLevelText = pestInfo.level === 'HIGH' ? 'अधिक' : pestInfo.level === 'MODERATE' ? 'मध्यम' : 'सामान्य';
+      const pestText = `कीट एवं रोग चेतावनी: ${pMgt.pathogen}। जोखिम स्तर ${pestLevelText} है। संक्रमण का कारण: ${pMgt.triggerCondition}। अनुशंसित रोकथाम उपाय: ${pMgt.preventiveAction}।`;
+      const localText = `${locName} क्षेत्र की मिट्टी मुख्य रूप से ${soil} है।`;
+      return `${intro} ${telemetry} ${recomText} ${sprayText} ${pestText} ${localText}`;
+    }
+
+    if (targetLang === 'bn-IN') {
+      const intro = `${cropName} ফসলের বিস্তারিত ক্ষেত্র ভিত্তিক কৃষি পরামর্শ। এটি ${season} মরশুমের ফসল এবং বর্তমানে এর বৃদ্ধির পর্যায় হলো ${stage}।`;
+      const telemetry = `বর্তমান আবহাওয়া পর্যবেক্ষণ: বাতাসের তাপমাত্রা ${temp} ডিগ্রি সেলসিয়াস, বৃষ্টির সম্ভাবনা ${rainProb} শতাংশ, বাতাসের গতিবেগ ${wind} কিলোমিটার প্রতি ঘণ্টা এবং আপেক্ষিক আর্দ্রতা ${humidity} শতাংশ।`;
+      const riskText = riskLevel === 'HIGH' ? 'উচ্চ ঝুঁকি' : riskLevel === 'MODERATE' ? 'মাঝারি ঝুঁকি' : 'স্বাভাবিক ও অনুকূল পরিবেশ';
+      const recomText = `আবহাওয়ার ঝুঁকি স্তর ${riskText}। ${advisoryBody}`;
+      const sprayText = isSprayFavourable
+        ? `আজ জমিতে বালাইনাশক স্প্রে করার জন্য অনুকূল সময়। বাতাসের গতিবেগ ${wind} কিলোমিটার প্রতি ঘণ্টা যা নিরাপদ সীমার মধ্যে রয়েছে। শান্ত আবহাওয়া চলাকালীন সকাল ৭টা থেকে ১০টার মধ্যে স্প্রে করার পরামর্শ দেওয়া হচ্ছে।`
+        : `আজ জমিতে স্প্রে করার জন্য প্রতিকূল পরিবেশ। ${sprayRecommendation}`;
+      const pestLevelText = pestInfo.level === 'HIGH' ? 'উচ্চ' : pestInfo.level === 'MODERATE' ? 'মাঝারি' : 'স্বাভাবিক';
+      const pestText = `বালাই ও রোগ সতর্কতা: ${pMgt.pathogen}। ঝুঁকির মাত্রা ${pestLevelText}। সংক্রমণের কারণ: ${pMgt.triggerCondition}। সুরক্ষামূলক ব্যবস্থা: ${pMgt.preventiveAction}।`;
+      const localText = `${locName} এলাকার মাটি প্রধানত ${soil}, যা এই ফসলের জন্য উপযোগী।`;
+      return `${intro} ${telemetry} ${recomText} ${sprayText} ${pestText} ${localText}`;
     }
 
     if (targetLang === 'pa-IN') {
-      let bodyText = rainProb >= 40
-        ? `ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ਜ਼ਿਆਦਾ ਹੈ (${rainProb} ਪ੍ਰਤੀਸ਼ਤ)। ਦਵਾਈ ਦਾ ਛਿੜਕਾਅ ਰੋਕੋ।`
-        : `ਮੌਸਮ ਫ਼ਸਲ ਲਈ ਅਨੁਕੂਲ ਹੈ। ਨਿਯਮਤ ਨਿਗਰਾਨੀ ਰੱਖੋ।`;
-      let sprayText = isSprayFavourable ? `ਛਿੜਕਾਅ ਲਈ ਸਵੇਰ ਦਾ ਸਮਾਂ ਵਧੀਆ ਹੈ।` : `ਤੇਜ਼ ਹਵਾ ਕਰਕੇ ਛਿੜਕਾਅ ਨਾ ਕਰੋ।`;
-      return `${cropName} ਖੇਤੀਬਾੜੀ ਸਲਾਹ। ${locName} ਖੇਤਰ: ਤਾਪਮਾਨ ${temp} ਡਿਗਰੀ ਸੈਲਸੀਅਸ, ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ${rainProb} ਪ੍ਰਤੀਸ਼ਤ, ਹਵਾ ਦੀ ਰਫ਼ਤਾਰ ${wind} ਕਿਲੋਮੀਟਰ। ${bodyText} ${sprayText} ਕੀਟ ਚਿਤਾਵਨੀ: ${pMgt.pathogen}।`;
+      const intro = `${cropName} ਫ਼ਸਲ ਲਈ ਖੇਤੀਬਾੜੀ ਸਲਾਹ। ਮੌਸਮ: ${season}, ਮੌਜੂਦਾ ਵਿਕਾਸ ਪੜਾਅ: ${stage}।`;
+      const telemetry = `ਮੌਸਮ ਵੇਰਵਾ: ਤਾਪਮਾਨ ${temp} ਡਿਗਰੀ ਸੈਲਸੀਅਸ, ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ${rainProb} ਪ੍ਰਤੀਸ਼ਤ, ਹਵਾ ਦੀ ਰਫ਼ਤਾਰ ${wind} ਕਿਲੋਮੀਟਰ ਪ੍ਰਤੀ ਘੰਟਾ ਅਤੇ ਨਮੀ ${humidity} ਪ੍ਰਤੀਸ਼ਤ ਹੈ।`;
+      const recomText = `ਜੋਖਮ ਪੱਧਰ: ${riskLevel}। ${advisoryBody}`;
+      const sprayText = isSprayFavourable
+        ? `ਛਿੜਕਾਅ ਲਈ ਸਵੇਰ ਦਾ ਸਮਾਂ 07:00 ਤੋਂ 10:00 ਵਜੇ ਤੱਕ ਅਨੁਕੂਲ ਹੈ। ਹਵਾ ਦੀ ਰਫ਼ਤਾਰ ${wind} ਕਿਲੋਮੀਟਰ ਸੁਰੱਖਿਅਤ ਹੈ।`
+        : `ਤੇਜ਼ ਹਵਾ ਜਾਂ ਮੀਂਹ ਕਰਕੇ ਛਿੜਕਾਅ ਰੋਕੋ। ${sprayRecommendation}`;
+      const pestText = `ਕੀਟ ਅਤੇ ਬਿਮਾਰੀ ਚੇਤਾਵਨੀ: ${pMgt.pathogen}। ਬਚਾਅ ਉਪਾਅ: ${pMgt.preventiveAction}।`;
+      return `${intro} ${telemetry} ${recomText} ${sprayText} ${pestText}`;
     }
 
     if (targetLang === 'te-IN') {
-      let bodyText = rainProb >= 40
-        ? `వర్షం పడే అవకాశం ఎక్కువగా ఉంది (${rainProb} శాతం). మందుల పిచికారీని వాయిదా వేయండి.`
-        : `వాతావరణం అనుకూలంగా ఉంది. పంటను గమనిస్తూ ఉండండి.`;
-      let sprayText = isSprayFavourable ? `ఉదయం వేళ పిచికారీ చేయడానికి అనుకూలం.` : `గాలి వేగం ఎక్కువగా ఉన్నందున పిచికారీ చేయవద్దు.`;
-      return `${cropName} వ్యవసాయ సలహా. ${locName} ప్రాంతం: ఉష్ణోగ్రత ${temp} డిగ్రీల సెల్సియస్, వర్షం సంభావ్యత ${rainProb} శాతం, గాలి వేగం ${wind} కిలోమీటర్లు. ${bodyText} ${sprayText} తెగుళ్ల హెచ్చరిక: ${pMgt.pathogen}.`;
+      const intro = `${cropName} పంట కోసం సమగ్ర వ్యవసాయ సలహా. సీజన్: ${season}, ప్రస్తుత దశ: ${stage}.`;
+      const telemetry = `ప్రత్యక్ష వాతావరణం: ఉష్ణోగ్రత ${temp} డిగ్రీల సెల్సియస్, వర్షం సంభావ్యత ${rainProb} శాతం, గాలి వేగం ${wind} కిలోమీటర్లు, తేమ ${humidity} శాతం.`;
+      const recomText = `ప్రస్తుత ప్రమాద స్థాయి: ${riskLevel}. ${advisoryBody}`;
+      const sprayText = isSprayFavourable
+        ? `మందుల పిచికారీకి ఉదయం 07:00 నుండి 10:00 గంటల వరకు అనుకూల సమయం. గాలి వేగం సురక్షిత పరిమితిలో ఉంది.`
+        : `వాతావరణ పరిస్థితుల వల్ల పిచికారీని వాయిదా వేయండి. ${sprayRecommendation}`;
+      const pestText = `తెగుళ్ల హెచ్చరిక: ${pMgt.pathogen}. నివారణ చర్య: ${pMgt.preventiveAction}.`;
+      return `${intro} ${telemetry} ${recomText} ${sprayText} ${pestText}`;
     }
 
     if (targetLang === 'as-IN') {
-      let bodyText = rainProb >= 40
-        ? `বৰষুণৰ সম্ভাৱনা বেছি (${rainProb} শতাংশ)। স্প্ৰে কৰা বন্ধ ৰাখক।`
-        : `বতৰ খেতিৰ বাবে অনুকূল। নিয়মীয়া যত্ন লওক।`;
-      let sprayText = isSprayFavourable ? `পুৱাৰ ভাগত স্প্ৰে কৰিবলৈ অনুকূল।` : `বতাহ বেছি হোৱাৰ বাবে স্প্ৰে কৰা অনুচিত।`;
-      return `${cropName} কৃষি পৰামৰ্শ। ${locName} অঞ্চল: উষ্ণতা ${temp} ডিগ্ৰী চেলচিয়াছ, বৰষুণৰ সম্ভাৱনা ${rainProb} শতাংশ, বতাহৰ গতি ${wind} কিলোমিটাৰ। ${bodyText} ${sprayText} সতৰ্কতা: ${pMgt.pathogen}।`;
+      const intro = `${cropName} খেতিৰ বাবে বিতং কৃষি পৰামৰ্শ। বতৰ: ${season}, বৰ্তমান বৃদ্ধিৰ পৰ্যায়: ${stage}।`;
+      const telemetry = `বতৰৰ বিৱৰণ: উষ্ণতা ${temp} ডিগ্ৰী চেলচিয়াছ, বৰষুণৰ সম্ভাৱনা ${rainProb} শতাংশ, বতাহৰ গতি ${wind} কিলোমিটাৰ প্ৰতি ঘণ্টা আৰু আৰ্দ্ৰতা ${humidity} শতাংশ।`;
+      const recomText = `ঝুঁকিৰ মাত্ৰা: ${riskLevel}। ${advisoryBody}`;
+      const sprayText = isSprayFavourable
+        ? `পুৱা ৭:০০ বজাৰ পৰা ১০:০০ বজালৈ স্প্ৰে কৰিবলৈ অনুকূল সময়।`
+        : `স্প্ৰে কৰা স্থগিত ৰাখক। ${sprayRecommendation}`;
+      const pestText = `কীট-পতঙ্গ আৰু বেমাৰৰ সতৰ্কতা: ${pMgt.pathogen}। প্ৰতিৰোধমূলক ব্যৱস্থা: ${pMgt.preventiveAction}।`;
+      return `${intro} ${telemetry} ${recomText} ${sprayText} ${pestText}`;
     }
 
     if (targetLang === 'or-IN') {
-      let bodyText = rainProb >= 40
-        ? `ବର୍ଷା ସମ୍ଭାବନା ଅଧିକ ରହିଛି (${rainProb} ପ୍ରତିଶତ)। କୀଟନାଶକ ପ୍ରୟୋଗ ସ୍ଥଗିତ ରଖନ୍ତୁ।`
-        : `ପାଣିପାଗ ଅନୁକୂଳ ରହିଛି। ନିୟମିତ ତଦାରଖ କରନ୍ତୁ।`;
-      let sprayText = isSprayFavourable ? `ସକାଳ ସମୟରେ ସ୍ପ୍ରେ କରିବା ଅନୁକୂଳ।` : `ପବନର ବେଗ ଅଧିକ ଥିବାରୁ ସ୍ପ୍ରେ କରନ୍ତୁ ନାହିଁ।`;
-      return `${cropName} କୃଷି ପରାମର୍ଶ। ${locName} ଅଞ୍ଚଳ: ତାପମାତ୍ରା ${temp} ଡିଗ୍ରୀ ସେଲସିୟସ, ବର୍ଷା ସମ୍ଭାବନା ${rainProb} ପ୍ରତିଶତ, ପବନର ବେଗ ${wind} କିଲୋମିଟର। ${bodyText} ${sprayText} କୀଟ ସତର୍କତା: ${pMgt.pathogen}।`;
+      const intro = `${cropName} ଫସଲ ପାଇଁ ବିସ୍ତୃତ କୃଷି ପରାମର୍ଶ। ଋତୁ: ${season}, ବର୍ତ୍ତମାନର ବୃଦ୍ଧି ପର୍ଯ୍ୟାୟ: ${stage}।`;
+      const telemetry = `ପାଣିପାଗ ବିବରଣୀ: ତାପମାତ୍ରା ${temp} ଡିଗ୍ରୀ ସେଲସିୟସ, ବର୍ଷା ସମ୍ଭାବନା ${rainProb} ପ୍ରତିଶତ, ପବନର ବେଗ ${wind} କିଲୋମିଟର ଏବଂ ଆର୍ଦ୍ରତା ${humidity} ପ୍ରତିଶତ।`;
+      const recomText = `ବିପଦ ସ୍ତର: ${riskLevel}। ${advisoryBody}`;
+      const sprayText = isSprayFavourable
+        ? `ସକାଳ ୭:୦୦ ରୁ ୧୦:୦୦ ମଧ୍ୟରେ ସ୍ପ୍ରେ କରିବା ଅନୁକୂଳ ଅଟେ।`
+        : `ସ୍ପ୍ରେ କରିବା ସ୍ଥଗିତ ରଖନ୍ତୁ। ${sprayRecommendation}`;
+      const pestText = `କୀଟ ଓ ରୋଗ ସତର୍କତା: ${pMgt.pathogen}। ନିରାକରଣ ବ୍ୟବସ୍ଥା: ${pMgt.preventiveAction}।`;
+      return `${intro} ${telemetry} ${recomText} ${sprayText} ${pestText}`;
     }
 
     // Default English
-    let bodyText = rainProb >= 40
-      ? `Rain probability is high (${rainProb} percent). Postpone pesticide or fungicide application and top-dressing fertilizers. Ensure proper field drainage to prevent root rot.`
-      : temp >= 32
-      ? `High temperature alert (${temp} degrees Celsius). Provide light, frequent micro-irrigation during early morning or late evening to mitigate moisture stress.`
-      : `Microclimate conditions are optimal for ${crop.nameEn} during ${crop.growthStage}. Maintain standard soil moisture and monitor for localized pest emergence.`;
-    let sprayText = isSprayFavourable
-      ? `Favourable conditions for early morning spraying (07:00 AM to 10:00 AM). Wind speed ${wind} kilometers per hour is safe.`
-      : `Unfavourable for spraying. Wind speed ${wind} kilometers per hour exceeds the safe fifteen kilometer per hour threshold.`;
-    return `${crop.nameEn} Precision Agromet Advisory for ${locName}. Current forecast: temperature ${temp} degrees Celsius, rain probability ${rainProb} percent, wind speed ${wind} kilometers per hour. ${bodyText} ${sprayText} Pest Alert: ${pMgt.pathogen}. Recommended action: ${pMgt.preventiveAction}`;
+    const intro = `Detailed Agromet Advisory for ${crop.nameEn}. Season: ${crop.season}. Current growth stage: ${crop.growthStage}.`;
+    const telemetry = `Live microclimate telemetry: Temperature is ${temp} degrees Celsius, rain probability is ${rainProb} percent, wind speed is ${wind} kilometers per hour, and relative humidity is ${humidity} percent.`;
+    const recomText = `Current agromet risk level is ${riskLevel}. ${advisoryBody}`;
+    const sprayText = isSprayFavourable
+      ? `Favourable conditions for pesticide spraying today. Wind speed ${wind} kilometers per hour is within safe limits. Recommended spraying window is early morning between 07:00 AM and 10:00 AM.`
+      : `Unfavourable for spraying. ${sprayRecommendation}`;
+    const pestText = `Pathogen and pest alert: ${pMgt.pathogen}. Risk level is ${pestInfo.level}. Trigger conditions: ${pMgt.triggerCondition}. Recommended protective action: ${pMgt.preventiveAction}.`;
+    const localText = `${locName} soil profile is predominantly ${soil}.`;
+    return `${intro} ${telemetry} ${recomText} ${sprayText} ${pestText} ${localText}`;
   };
 
   const handlePlayVoice = () => {
@@ -592,7 +598,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
               )}
             </button>
 
-            {isPlayingAudio ? (
+            {isPlayingAudio && (
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
                 <div className="flex items-end gap-0.5 h-3.5">
                   <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:0ms] h-2.5" />
@@ -601,15 +607,9 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
                   <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:450ms] h-3" />
                 </div>
                 <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                  Speaking: {BHASHINI_VOICE_PROFILES[language]?.voiceName || 'Female Voice'} ({LANGUAGES.find(l => l.code === language)?.nativeName || language})
+                  {getTranslation(language, 'playing_audio', 'Speaking Agromet Advisory...')} ({LANGUAGES.find(l => l.code === language)?.nativeName || language})
                 </span>
               </div>
-            ) : (
-              <span className={`text-[11px] font-medium hidden sm:inline ${
-                theme === 'light' ? 'text-slate-500' : 'text-slate-400'
-              }`}>
-                Bhashini Female Voice: {BHASHINI_VOICE_PROFILES[language]?.voiceName || 'Female Voice'} ({LANGUAGES.find(l => l.code === language)?.nativeName || 'Female'})
-              </span>
             )}
           </div>
 

@@ -283,12 +283,24 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // Dedicated Top-Level Labels Pane to ensure all cities, towns, and location names stay 100% visible above colored polygons
+    // Dedicated Labels Pane to ensure all cities, towns, and location names stay visible above colored polygons (overlayPane = 400)
+    // but strictly BEHIND hover tooltips (9000) and detail popups (9500)
     map.createPane('labelsPane');
     const labelsPane = map.getPane('labelsPane');
     if (labelsPane) {
-      labelsPane.style.zIndex = '650'; // On top of overlayPane (400) and markerPane (600)
+      labelsPane.style.zIndex = '450'; // On top of overlayPane (400), but below markerPane (600) and tooltipPane (9000)
       labelsPane.style.pointerEvents = 'none'; // Critical: allow clicks and hovers to pass through to polygons
+    }
+
+    // Elevate tooltipPane and popupPane to ensure all hover tooltips and detail popups always render in front of all tiles and roads
+    const tooltipPane = map.getPane('tooltipPane');
+    if (tooltipPane) {
+      tooltipPane.style.zIndex = '9000';
+    }
+
+    const popupPane = map.getPane('popupPane');
+    if (popupPane) {
+      popupPane.style.zIndex = '9500';
     }
 
     // High-Resolution Esri World Imagery Satellite Tile Layer (Bottom Base)
@@ -468,18 +480,21 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
         onEachFeature: (feature, layer) => {
           const props = feature.properties || {};
 
-          // Hover Tooltip with block name and instruction (NOT sticky, closes cleanly)
+          // Hover Tooltip with block name and instruction (renders in tooltipPane at zIndex 9000 in front of map)
           layer.bindTooltip(
-            `<div style="font-family: sans-serif; font-size: 11px;">
-               <strong style="color: #34d399; font-size: 12px;">${props.block_name}</strong>
-               <div style="color: #cbd5e1; font-size: 10px;">${getTranslation(language, 'district_label')} ${props.district_name}</div>
-               <div style="font-size: 9.5px; color: #10b981; margin-top: 2px;">${getTranslation(language, 'tooltip_click_zoom')}</div>
+            `<div style="font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 11.5px; line-height: 1.45; text-align: left;">
+               <div style="font-weight: 800; color: #34d399; font-size: 13.5px; letter-spacing: 0.2px; margin-bottom: 3px;">${props.block_name}</div>
+               <div style="color: #cbd5e1; font-size: 11px; font-weight: 500;">${getTranslation(language, 'district_label')} <span style="color: #ffffff; font-weight: 600;">${props.district_name}</span></div>
+               <div style="font-size: 10px; color: #6ee7b7; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 4px;">
+                 <span>👉</span> <span>${getTranslation(language, 'tooltip_click_zoom')}</span>
+               </div>
              </div>`,
             {
               sticky: false,
               direction: 'top',
-              offset: [0, -10],
-              opacity: 0.95,
+              offset: [0, -12],
+              opacity: 1.0,
+              pane: 'tooltipPane',
               className: 'block-map-tooltip'
             }
           );
@@ -576,19 +591,20 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
         onEachFeature: (feature, layer) => {
           const props = feature.properties || {};
 
-          // Clean on-hover tooltip (NOT permanent, eliminates visual clutter)
+          // Clean on-hover tooltip (renders in tooltipPane at zIndex 9000 in front of map)
           layer.bindTooltip(`
-            <div style="font-family: sans-serif; font-size: 11px; text-align: center;">
-              <strong style="color: #34d399; font-size: 12px;">${props.panchayat_name} GP</strong>
-              <div style="color: #94a3b8; font-size: 10px;">${getTranslation(language, 'village_label')} ${props.village_name || props.panchayat_name}</div>
-              <div style="font-size: 10px; color: #38bdf8; font-weight: 700; margin-top: 2px;">${getTranslation(language, 'ai_refined_label')} ${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
-              <div style="font-size: 9px; color: #a7f3d0; margin-top: 2px;">${getTranslation(language, 'tooltip_click_telemetry')}</div>
+            <div style="font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 11.5px; line-height: 1.45; text-align: left;">
+              <div style="font-weight: 800; color: #34d399; font-size: 13px; margin-bottom: 2px;">${props.panchayat_name} GP</div>
+              <div style="color: #cbd5e1; font-size: 10.5px;">${getTranslation(language, 'village_label')} <span style="color: #ffffff; font-weight: 600;">${props.village_name || props.panchayat_name}</span></div>
+              <div style="font-size: 11px; color: #38bdf8; font-weight: 700; margin-top: 3px;">${getTranslation(language, 'ai_refined_label')} ${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
+              <div style="font-size: 10px; color: #a7f3d0; font-weight: 600; margin-top: 3px;">${getTranslation(language, 'tooltip_click_telemetry')}</div>
             </div>
           `, {
             permanent: false,
             direction: 'top',
-            offset: [0, -10],
-            opacity: 0.95,
+            offset: [0, -12],
+            opacity: 1.0,
+            pane: 'tooltipPane',
             className: 'panchayat-map-tooltip'
           });
 
