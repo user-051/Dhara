@@ -14,7 +14,8 @@ import {
   formatDropdownOption,
   localizeSoilType,
   localizeDominantCrops,
-  getLocalizedPlaceName
+  getLocalizedPlaceName,
+  stopSpeaking
 } from '../utils/i18n';
 import { LiveWeatherResponse, DailyForecastItem, getUserCoordinates } from '../api/openMeteo';
 import { fetchAllPanchayatsList } from '../api/client';
@@ -542,7 +543,10 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
             <CropSidebar
               language={language}
               selectedCropId={selectedCrop?.id}
-              onSelectCrop={(crop) => setSelectedCrop(crop)}
+              onSelectCrop={(crop) => {
+                stopSpeaking();
+                setSelectedCrop(crop);
+              }}
               theme={theme}
               selectedPanchayat={selectedPanchayat}
               currentWeather={curr}
@@ -896,7 +900,10 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
       {selectedCrop && (
         <CropAdvisoryModal
           crop={selectedCrop}
-          onClose={() => setSelectedCrop(null)}
+          onClose={() => {
+            stopSpeaking();
+            setSelectedCrop(null);
+          }}
           language={language}
           currentWeather={curr || null}
           theme={theme}

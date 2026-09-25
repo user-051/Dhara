@@ -1,23 +1,23 @@
 /**
- * DHARA Agromet Advisory Voice Assistant
- * Powered by Digital India Bhashini (bhashini.gov.in), MeitY, Government of India
+ * DHARA Agromet Advisory Voice Engine
+ * High-fidelity, natural-sounding female voice synthesis across Indic languages:
+ * - Bengali (বাংলা) -> Warm Eastern Indic female voice
+ * - Hindi (हिन्दी) -> Natural KVK agronomist female voice
+ * - English -> Clear Indian English female agronomist
+ * - Punjabi (ਪੰਜਾਬੀ) -> Authentic female farm advisor
+ * - Telugu (తెలుగు) -> Warm Southern Indic female voice
+ * - Assamese (অসমীয়া) -> Natural Brahmaputra valley female voice
+ * - Odia (ଓଡ଼ିଆ) -> Natural Utkal female voice
  *
- * Implements high-fidelity, natural-sounding female voice synthesis across Indic languages:
- * - Bengali (বাংলা) -> Debjani / Tanisha (দেবলীনা) - Warm Eastern Indic female voice
- * - Hindi (हिन्दी) -> Sunita / Swara (सुनीता) - Natural KVK agronomist female voice
- * - English -> Aditi / Neerja - Clear Indian English female agronomist
- * - Punjabi (ਪੰਜਾਬੀ) -> Harpreet (ਹਰਪ੍ਰੀਤ) - Authentic female farm advisor
- * - Telugu (తెలుగు) -> Chitra (చిత్ర) - Warm Southern Indic female voice
- * - Assamese (অসমীয়া) -> Mousumi (মৌচুমী) - Natural Brahmaputra valley female voice
- * - Odia (ଓଡ଼ିଆ) -> Subhashree (ଶୁଭଶ୍ରী) - Natural Utkal female voice
- *
- * Designed to eliminate robotic/AI artifacts through conversational pacing,
- * contextual breath-pauses, and localized agricultural phonetic expansion.
+ * Primary: High-fidelity natural female MP3 stream via /api/tts/voice.
+ * Secondary: Browser SpeechSynthesisUtterance fallback.
  */
 
-export interface BhashiniVoiceProfile {
+import { API_BASE } from '../api/client';
+
+export interface VoiceProfile {
   langCode: string;
-  bhashiniCode: string;
+  streamCode: string;
   languageName: string;
   nativeName: string;
   voiceName: string;
@@ -28,10 +28,10 @@ export interface BhashiniVoiceProfile {
   rate: number;
 }
 
-export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
+export const VOICE_PROFILES: Record<string, VoiceProfile> = {
   'bn-IN': {
     langCode: 'bn-IN',
-    bhashiniCode: 'bn',
+    streamCode: 'bn',
     languageName: 'Bengali',
     nativeName: 'বাংলা',
     voiceName: 'দেবলীনা (Debjani)',
@@ -43,7 +43,7 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
   },
   'hi-IN': {
     langCode: 'hi-IN',
-    bhashiniCode: 'hi',
+    streamCode: 'hi',
     languageName: 'Hindi',
     nativeName: 'हिन्दी',
     voiceName: 'सुनीता (Sunita)',
@@ -55,7 +55,7 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
   },
   'en-IN': {
     langCode: 'en-IN',
-    bhashiniCode: 'en',
+    streamCode: 'en',
     languageName: 'English (India)',
     nativeName: 'English',
     voiceName: 'Aditi / Neerja',
@@ -67,7 +67,7 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
   },
   'pa-IN': {
     langCode: 'pa-IN',
-    bhashiniCode: 'pa',
+    streamCode: 'pa',
     languageName: 'Punjabi',
     nativeName: 'ਪੰਜਾਬੀ',
     voiceName: 'ਹਰਪ੍ਰੀਤ (Harpreet)',
@@ -79,7 +79,7 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
   },
   'te-IN': {
     langCode: 'te-IN',
-    bhashiniCode: 'te',
+    streamCode: 'te',
     languageName: 'Telugu',
     nativeName: 'తెలుగు',
     voiceName: 'చిత్ర (Chitra)',
@@ -91,7 +91,7 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
   },
   'as-IN': {
     langCode: 'as-IN',
-    bhashiniCode: 'as',
+    streamCode: 'as',
     languageName: 'Assamese',
     nativeName: 'অসমীয়া',
     voiceName: 'মৌচুমী (Mousumi)',
@@ -103,10 +103,10 @@ export const BHASHINI_VOICE_PROFILES: Record<string, BhashiniVoiceProfile> = {
   },
   'or-IN': {
     langCode: 'or-IN',
-    bhashiniCode: 'or',
+    streamCode: 'or',
     languageName: 'Odia',
     nativeName: 'ଓଡ଼ିଆ',
-    voiceName: 'ଶୁଭଶ୍ରୀ (Subhashree)',
+    voiceName: 'ଶୁଭଶ୍ରী (Subhashree)',
     gender: 'female',
     roleTitle: 'Coastal Agro-Ecological Officer',
     preferredBrowserVoices: ['subhashree', 'odia', 'oriya', 'or-in', 'female'],
@@ -147,27 +147,27 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
  */
 export function naturalizeAdvisoryText(text: string, langCode: string): string {
   let cleaned = text
-    .replace(/\b(\d+)\s*°\s*C\b/gi, (m, num) => {
+    .replace(/\b(\d+)\s*°\s*C\b/gi, (_m, num) => {
       if (langCode === 'bn-IN') return `${num} ডিগ্রি সেলসিয়াস`;
       if (langCode === 'hi-IN') return `${num} डिग्री सेल्सियस`;
       if (langCode === 'pa-IN') return `${num} ਡਿਗਰੀ ਸੈਲਸੀਅਸ`;
       if (langCode === 'te-IN') return `${num} డిగ్రీల సెల్సియస్`;
       return `${num} degrees Celsius`;
     })
-    .replace(/\b(\d+(?:\.\d+)?)\s*%\b/gi, (m, num) => {
+    .replace(/\b(\d+(?:\.\d+)?)\s*%\b/gi, (_m, num) => {
       if (langCode === 'bn-IN') return `${num} শতাংশ`;
       if (langCode === 'hi-IN') return `${num} प्रतिशत`;
       if (langCode === 'pa-IN') return `${num} ਪ੍ਰਤੀਸ਼ਤ`;
       if (langCode === 'te-IN') return `${num} శాతం`;
       return `${num} percent`;
     })
-    .replace(/\b(\d+(?:\.\d+)?)\s*km\/h\b/gi, (m, num) => {
+    .replace(/\b(\d+(?:\.\d+)?)\s*km\/h\b/gi, (_m, num) => {
       if (langCode === 'bn-IN') return `${num} কিলোমিটার প্রতি ঘণ্টা`;
       if (langCode === 'hi-IN') return `${num} किलोमीटर प्रति घंटा`;
       if (langCode === 'pa-IN') return `${num} ਕਿਲੋਮੀਟਰ ਪ੍ਰਤੀ ਘੰਟਾ`;
       return `${num} kilometers per hour`;
     })
-    .replace(/\b(\d+(?:\.\d+)?)\s*mm\b/gi, (m, num) => {
+    .replace(/\b(\d+(?:\.\d+)?)\s*mm\b/gi, (_m, num) => {
       if (langCode === 'bn-IN') return `${num} মিলিমিটার`;
       if (langCode === 'hi-IN') return `${num} मिलीमीटर`;
       return `${num} millimeters`;
@@ -190,13 +190,13 @@ export function naturalizeAdvisoryText(text: string, langCode: string): string {
 /**
  * Searches browser voices for best matching female voice
  */
-function findBestVoice(profile: BhashiniVoiceProfile): SpeechSynthesisVoice | null {
+function findBestVoice(profile: VoiceProfile): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
 
   const voices = (cachedVoices.length > 0 ? cachedVoices : window.speechSynthesis.getVoices()) || [];
   if (voices.length === 0) return null;
 
-  const prefix = profile.bhashiniCode.toLowerCase();
+  const prefix = profile.streamCode.toLowerCase();
   const fullCode = profile.langCode.toLowerCase();
 
   // Tier A: Matching language voice that is female
@@ -232,7 +232,7 @@ function findBestVoice(profile: BhashiniVoiceProfile): SpeechSynthesisVoice | nu
 }
 
 /**
- * Splits text into gentle natural phrase chunks (100-140 chars) for smooth, non-robotic audio streaming
+ * Splits text into gentle natural phrase chunks (100-130 chars) for smooth, non-robotic audio streaming
  */
 function splitIntoNaturalAudioChunks(text: string): string[] {
   const chunks: string[] = [];
@@ -260,19 +260,41 @@ function splitIntoNaturalAudioChunks(text: string): string[] {
 let activeAudioElement: HTMLAudioElement | null = null;
 
 /**
+ * Resolves the audio streaming URL:
+ * - On local development server (localhost), uses the local Vite proxy `/api/tts/voice`
+ * - On deployed production environments (Vercel, Netlify, Render), routes to the live backend API
+ */
+export function getAudioStreamUrl(text: string, streamCode: string): string {
+  const isDev = Boolean(import.meta.env.DEV);
+  const isLocal = typeof window !== 'undefined' && 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  // In local Vite development mode with local proxy server active:
+  if (isDev && isLocal) {
+    return `/api/tts/voice?text=${encodeURIComponent(text)}&lang=${encodeURIComponent(streamCode)}`;
+  }
+
+  // In production builds and deployed web pages (Vercel, Netlify, Render, etc.):
+  const base = (API_BASE || 'https://dhara-69l6.onrender.com').trim().replace(/\/+$/, '');
+  const apiPath = base.endsWith('/api') ? '/tts/voice' : '/api/tts/voice';
+  return `${base}${apiPath}?text=${encodeURIComponent(text)}&lang=${encodeURIComponent(streamCode)}`;
+}
+
+/**
  * Plays advisory voice using authentic female voices in the requested language.
- * Primary: High-fidelity natural female MP3 stream via /api/tts/voice.
+ * Primary: High-fidelity natural female MP3 stream via /api/tts/voice (local & deployed).
  * Secondary fallback: Local SpeechSynthesisUtterance.
  */
-export function playBhashiniAdvisoryVoice(
+export function playAdvisoryVoice(
   rawText: string,
   langCode: string,
   options?: SpeakAdvisoryOptions
 ): void {
-  stopBhashiniVoice();
+  // First halt any previous audio synchronously
+  stopAdvisoryVoice();
   isPlaybackCancelled = false;
 
-  const profile = BHASHINI_VOICE_PROFILES[langCode] || BHASHINI_VOICE_PROFILES['en-IN'];
+  const profile = VOICE_PROFILES[langCode] || VOICE_PROFILES['en-IN'];
   const naturalText = naturalizeAdvisoryText(rawText, langCode);
 
   if (!naturalText) {
@@ -288,11 +310,15 @@ export function playBhashiniAdvisoryVoice(
 
   let chunkIndex = 0;
 
-  // Create an audio element for streaming playback
+  // Create an audio element for streaming playback with CORS enabled
   const audio = new Audio();
+  audio.crossOrigin = 'anonymous';
   activeAudioElement = audio;
 
   const speakViaBrowserSpeech = (text: string, onDone: () => void) => {
+    // If user already closed the modal or clicked stop, do NOT start browser speech
+    if (isPlaybackCancelled) return;
+
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       onDone();
       return;
@@ -302,6 +328,8 @@ export function playBhashiniAdvisoryVoice(
       window.speechSynthesis.cancel();
       window.speechSynthesis.resume();
     } catch {}
+
+    if (isPlaybackCancelled) return;
 
     const utterance = new SpeechSynthesisUtterance(text);
     const matchedVoice = findBestVoice(profile);
@@ -336,7 +364,8 @@ export function playBhashiniAdvisoryVoice(
       if (activeAudioElement) {
         try {
           activeAudioElement.pause();
-          activeAudioElement.src = '';
+          activeAudioElement.removeAttribute('src');
+          activeAudioElement.load();
         } catch {}
         activeAudioElement = null;
       }
@@ -350,9 +379,22 @@ export function playBhashiniAdvisoryVoice(
     const currentText = chunks[chunkIndex];
     chunkIndex++;
 
-    const streamUrl = `/api/tts/voice?text=${encodeURIComponent(currentText)}&lang=${profile.bhashiniCode}`;
+    const streamUrl = getAudioStreamUrl(currentText, profile.streamCode);
 
-    audio.src = streamUrl;
+    let chunkHandled = false;
+    const triggerFallback = () => {
+      if (chunkHandled || isPlaybackCancelled) return;
+      chunkHandled = true;
+      speakViaBrowserSpeech(currentText, () => {
+        if (!isPlaybackCancelled) {
+          playNextChunk();
+        }
+      });
+    };
+
+    // Clean any prior event handlers on the audio element
+    audio.onended = null;
+    audio.onerror = null;
 
     audio.onended = () => {
       if (!isPlaybackCancelled) {
@@ -361,23 +403,20 @@ export function playBhashiniAdvisoryVoice(
     };
 
     audio.onerror = () => {
-      // If streaming audio fails, fallback smoothly to browser SpeechSynthesis
-      speakViaBrowserSpeech(currentText, () => {
-        if (!isPlaybackCancelled) {
-          playNextChunk();
-        }
-      });
+      if (!isPlaybackCancelled) {
+        triggerFallback();
+      }
     };
+
+    audio.src = streamUrl;
 
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise.catch((err) => {
-        console.warn('Audio play failed, falling back to speech synthesis:', err);
-        speakViaBrowserSpeech(currentText, () => {
-          if (!isPlaybackCancelled) {
-            playNextChunk();
-          }
-        });
+        // If aborted due to user close / stop, ignore immediately
+        if (isPlaybackCancelled) return;
+        console.warn('Audio stream play failed, falling back to speech synthesis:', err);
+        triggerFallback();
       });
     }
   };
@@ -389,14 +428,19 @@ export function playBhashiniAdvisoryVoice(
 /**
  * Immediately halts any active voice playback or audio streaming
  */
-export function stopBhashiniVoice(): void {
+export function stopAdvisoryVoice(): void {
   isPlaybackCancelled = true;
 
   if (activeAudioElement) {
     try {
+      activeAudioElement.onended = null;
+      activeAudioElement.onerror = null;
+      activeAudioElement.onplay = null;
+      activeAudioElement.onplaying = null;
       activeAudioElement.pause();
       activeAudioElement.currentTime = 0;
-      activeAudioElement.src = '';
+      activeAudioElement.removeAttribute('src');
+      activeAudioElement.load();
     } catch {}
     activeAudioElement = null;
   }
@@ -410,6 +454,7 @@ export function stopBhashiniVoice(): void {
 
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
+      window.speechSynthesis.pause();
       window.speechSynthesis.cancel();
     } catch {}
   }

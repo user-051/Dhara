@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
-import { Layers, MapPin, Info, Sparkles, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders, Flame, Snowflake, Waves } from 'lucide-react';
+import { Layers, MapPin, Info, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders, Flame, Snowflake, Waves, Sprout } from 'lucide-react';
 import { PanchayatItem } from '../types';
 import { fetchBlocksGeoJson, fetchPanchayatsGeoJson } from '../api/client';
 import { TelemetryModal } from './TelemetryModal';
@@ -788,29 +788,126 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
           </div>
 
           {/* Layer Switches & 0.7s Hover Meaning Box & Data Drawer Toggle */}
-          <div className="relative flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {[
               { id: 'refined_tmax', label: getTranslation(language, 'layer_refined_tmax') },
               { id: 'official_tmax', label: getTranslation(language, 'layer_official_tmax') },
               { id: 'correction_tmax', label: getTranslation(language, 'layer_correction_tmax') },
               { id: 'reliability', label: getTranslation(language, 'layer_reliability') }
-            ].map(layer => (
-              <button
-                key={layer.id}
-                onClick={() => handleLayerClick(layer.id)}
-                onMouseEnter={() => handleLayerMouseEnter(layer.id)}
-                onMouseLeave={handleLayerMouseLeave}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer relative ${
-                  activeLayer === layer.id
-                    ? 'bg-emerald-600 border-emerald-500 text-white shadow-sm'
-                    : isLight
-                    ? 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
-                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                {layer.label}
-              </button>
-            ))}
+            ].map((layer, idx) => {
+              const isHovered = hoveredLayerId === layer.id;
+              const meaning = isHovered ? getLayerMeaning(layer.id, language) : null;
+
+              return (
+                <div key={layer.id} className="relative">
+                  <button
+                    onClick={() => handleLayerClick(layer.id)}
+                    onMouseEnter={() => handleLayerMouseEnter(layer.id)}
+                    onMouseLeave={handleLayerMouseLeave}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer relative ${
+                      activeLayer === layer.id
+                        ? 'bg-emerald-600 border-emerald-500 text-white shadow-sm'
+                        : isLight
+                        ? 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
+                        : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    {layer.label}
+                  </button>
+
+                  {/* 0.7s Hover Meaning Popover Anchored Directly Below THIS Button */}
+                  {isHovered && meaning && (
+                    <div 
+                      className={`absolute top-full mt-2.5 z-[1100] w-[370px] sm:w-[410px] max-w-[calc(100vw-2.5rem)] p-4 rounded-2xl border shadow-2xl animate-in fade-in zoom-in-95 duration-150 pointer-events-auto backdrop-blur-2xl box-border overflow-hidden ${
+                        idx === 0
+                          ? 'left-0'
+                          : idx === 1
+                          ? 'left-0 sm:-left-6'
+                          : idx === 2
+                          ? 'left-0 sm:-left-20'
+                          : 'right-0 sm:right-0'
+                      } ${
+                        isLight
+                          ? 'bg-white/98 border-emerald-400/60 text-slate-900 shadow-slate-300/70'
+                          : 'bg-slate-900/98 border-emerald-500/60 text-white shadow-black/80'
+                      }`}
+                      onMouseEnter={() => {}}
+                      onMouseLeave={handleLayerMouseLeave}
+                    >
+                      {/* Upward Pointer Caret Arrow pointing directly to the button */}
+                      <div className={`absolute -top-1.5 w-3 h-3 rotate-45 border-t border-l ${
+                        idx === 0
+                          ? 'left-6'
+                          : idx === 1
+                          ? 'left-10'
+                          : idx === 2
+                          ? 'left-24'
+                          : 'right-10'
+                      } ${
+                        isLight ? 'bg-white border-emerald-400/60' : 'bg-slate-900 border-emerald-500/60'
+                      }`} />
+
+                      <div className={`border-b pb-2.5 mb-3 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
+                        <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase font-bold tracking-wider mb-1 flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse shrink-0" />
+                          <span>{meaning.badge}</span>
+                        </div>
+                        <h4 className={`text-[13.5px] font-black mb-2.5 leading-snug ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                          <span>{meaning.title}</span>
+                        </h4>
+
+                        <div className={`p-2 rounded-lg border text-[11px] font-mono font-medium flex items-start gap-2 max-w-full overflow-hidden ${
+                          isLight 
+                            ? 'bg-emerald-50/90 border-emerald-300 text-emerald-900' 
+                            : 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
+                        }`}>
+                          <span className="text-[9.5px] uppercase font-sans font-bold text-emerald-600 dark:text-emerald-400 shrink-0 tracking-wider pt-0.5">
+                            {language === 'hi-IN' ? 'नियम / सूत्र:' : language === 'bn-IN' ? 'নিয়ম / সূত্র:' : 'Rule / Logic:'}
+                          </span>
+                          <span className="break-words font-mono select-all leading-relaxed flex-1">
+                            {meaning.formula}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2.5 text-xs">
+                        <p className={`leading-relaxed font-medium ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>
+                          {meaning.summary}
+                        </p>
+
+                        <div className={`p-2.5 rounded-xl border space-y-1 ${
+                          isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950/90 border-slate-800/90'
+                        }`}>
+                          <div className="text-[10.5px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <Compass className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                            <span>
+                              {language === 'hi-IN' ? 'वैज्ञानिक आधार एवं डाउनस्केलिंग' : language === 'bn-IN' ? 'বৈজ্ঞানিক ভিত্তি ও ডাউনস্কেলিং' : 'Physical Science & Downscaling'}
+                            </span>
+                          </div>
+                          <p className={`text-[11px] leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                            {meaning.science}
+                          </p>
+                        </div>
+
+                        <div className={`p-2.5 rounded-xl border space-y-1 ${
+                          isLight ? 'bg-emerald-50 border-emerald-200' : 'bg-emerald-950/40 border-emerald-800/50'
+                        }`}>
+                          <div className="text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <Sprout className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                            <span>
+                              {language === 'hi-IN' ? 'कृषि एवं फसल सुरक्षा लाभ' : language === 'bn-IN' ? 'কৃষি ও ফসল সুরক্ষা সুবিধা' : 'Agronomic Impact & Safety'}
+                            </span>
+                          </div>
+                          <p className={`text-[11px] leading-relaxed ${isLight ? 'text-emerald-800' : 'text-emerald-200'}`}>
+                            {meaning.benefit}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
 
             {/* Admin Live Data Telemetry Expand/Collapse Button */}
             <button
@@ -828,69 +925,6 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
               <span>{showDataDrawer ? getTranslation(language, 'btn_hide_data') : getTranslation(language, 'btn_compare_data')}</span>
               {showDataDrawer ? <ChevronUp className="w-3.5 h-3.5 ml-0.5" /> : <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
             </button>
-
-
-
-            {/* 0.7s Hover Meaning Popover */}
-            {hoveredLayerId && (() => {
-              const meaning = getLayerMeaning(hoveredLayerId, language);
-              return (
-                <div 
-                  className={`absolute top-full right-0 mt-3 z-[1100] w-96 max-w-[90vw] p-4 rounded-2xl border shadow-2xl animate-in fade-in zoom-in-95 duration-200 pointer-events-auto backdrop-blur-2xl ${
-                    isLight
-                      ? 'bg-white/98 border-emerald-400/50 text-slate-900 shadow-slate-300/60'
-                      : 'bg-slate-900/98 border-emerald-500/50 text-white shadow-black/60'
-                  }`}
-                  onMouseEnter={() => {}}
-                  onMouseLeave={handleLayerMouseLeave}
-                >
-                  <div className={`flex items-start justify-between gap-2 border-b pb-2.5 mb-3 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
-                    <div>
-                      <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase font-bold tracking-wider mb-0.5">
-                        {meaning.badge}
-                      </div>
-                      <h4 className={`text-sm font-black flex items-center gap-1.5 ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                        <Sparkles className="w-4 h-4 text-emerald-500 shrink-0" />
-                        {meaning.title}
-                      </h4>
-                    </div>
-                    <span className={`font-mono text-[10px] px-2 py-0.5 rounded-md border font-semibold shrink-0 ${
-                      isLight ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-emerald-950/90 border-emerald-500/40 text-emerald-300'
-                    }`}>
-                      {meaning.formula}
-                    </span>
-                  </div>
-
-                  <div className="space-y-2.5 text-xs">
-                    <p className={`leading-relaxed font-medium ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>
-                      {meaning.summary}
-                    </p>
-
-                    <div className={`p-2.5 rounded-xl border space-y-1 ${
-                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950/90 border-slate-800/90'
-                    }`}>
-                      <div className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wide flex items-center gap-1">
-                        <span>ðŸ”¬ {language === 'hi-IN' ? 'à¤µà¥ˆà¤œà¥à¤žà¤¾à¤¨à¤¿à¤• à¤†à¤§à¤¾à¤° à¤à¤µà¤‚ à¤¡à¤¾à¤‰à¤¨à¤¸à¥à¤•à¥‡à¤²à¤¿à¤‚à¤—' : language === 'bn-IN' ? 'à¦¬à§ˆà¦œà§à¦žà¦¾à¦¨à¦¿à¦• à¦­à¦¿à¦¤à§à¦¤à¦¿ à¦“ à¦¡à¦¾à¦‰à¦¨à¦¸à§à¦•à§‡à¦²à¦¿à¦‚' : 'Physical Science & Downscaling'}</span>
-                      </div>
-                      <p className={`text-[11px] leading-normal ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                        {meaning.science}
-                      </p>
-                    </div>
-
-                    <div className={`p-2.5 rounded-xl border space-y-1 ${
-                      isLight ? 'bg-emerald-50 border-emerald-200' : 'bg-emerald-950/40 border-emerald-800/50'
-                    }`}>
-                      <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wide flex items-center gap-1">
-                        <span>ðŸŒ± {language === 'hi-IN' ? 'à¤•à¥ƒà¤·à¤¿ à¤à¤µà¤‚ à¤«à¤¸à¤² à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤²à¤¾à¤­' : language === 'bn-IN' ? 'à¦•à§ƒà¦·à¦¿ à¦“ à¦«à¦¸à¦² à¦¸à§à¦°à¦•à§à¦·à¦¾ à¦¸à§à¦¬à¦¿à¦§à¦¾' : 'Agronomic Impact & Safety'}</span>
-                      </div>
-                      <p className={`text-[11px] leading-normal ${isLight ? 'text-emerald-800' : 'text-emerald-200'}`}>
-                        {meaning.benefit}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
           </div>
         </div>
       </div>

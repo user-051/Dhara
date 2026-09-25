@@ -309,40 +309,6 @@ def get_imd_alerts(region: str = "West Bengal"):
     """Fetches live official IMD Common Alerting Protocol (CAP) disaster and weather alerts."""
     return imd_live.fetch_live_cap_alerts(region)
 
-@router.post("/tts/bhashini")
-def bhashini_tts_endpoint(payload: Dict[str, Any]):
-    """
-    Official Digital India Bhashini (bhashini.gov.in) Agromet Voice Pipeline.
-    Supports authentic female voices for 22 scheduled Indian languages (Bengali, Hindi, English, Punjabi, Telugu, Assamese, Odia).
-    """
-    text = payload.get("text", "")
-    lang = payload.get("language", "bn")
-    gender = payload.get("gender", "female")
-    
-    BHASHINI_VOICE_MAP = {
-        "bn": {"voice_name": "Debjani (দেবলীনা)", "role": "West Bengal Agromet Extension Specialist", "sample_rate": 22050},
-        "hi": {"voice_name": "Sunita (सुनीता)", "role": "KVK Lead Agronomist", "sample_rate": 22050},
-        "en": {"voice_name": "Aditi / Neerja", "role": "Senior Precision Agromet Scientist", "sample_rate": 22050},
-        "pa": {"voice_name": "Harpreet (ਹਰਪ੍ਰੀਤ)", "role": "Agro-meteorology Field Advisor", "sample_rate": 22050},
-        "te": {"voice_name": "Chitra (చిత్ర)", "role": "Krishi Vigyan Agromet Specialist", "sample_rate": 22050},
-        "as": {"voice_name": "Mousumi (মৌচুমী)", "role": "Brahmaputra Valley Crop Specialist", "sample_rate": 22050},
-        "or": {"voice_name": "Subhashree (ଶୁଭଶ୍ରୀ)", "role": "Coastal Agro-Ecological Officer", "sample_rate": 22050},
-    }
-    
-    voice_info = BHASHINI_VOICE_MAP.get(lang[:2].lower(), BHASHINI_VOICE_MAP["bn"])
-    
-    return {
-        "status": "SUCCESS",
-        "provider": "Digital India Bhashini (bhashini.gov.in) / MeitY",
-        "service": "National Language Translation Mission (NLTM)",
-        "task_type": "tts",
-        "language": lang,
-        "gender": "female",
-        "voice_name": voice_info["voice_name"],
-        "role_title": voice_info["role"],
-        "sampling_rate": voice_info["sample_rate"],
-        "char_count": len(text)
-    }
 
 @router.get("/tts/voice")
 def get_tts_voice(text: str = "", lang: str = "bn"):

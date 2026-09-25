@@ -165,12 +165,36 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
 }) => {
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
 
+  const handleStopVoice = () => {
+    stopSpeaking();
+    setIsPlayingAudio(false);
+  };
+
+  const handleClose = () => {
+    handleStopVoice();
+    onClose();
+  };
+
+  // Ensure voice is immediately stopped when modal unmounts, crop changes, or user presses Escape
   useEffect(() => {
-    // Stop speech synthesis when modal closes or crop changes
-    return () => {
-      stopSpeaking();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleStopVoice();
+        onClose();
+      }
     };
-  }, [crop?.id]);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      handleStopVoice();
+    };
+  }, [crop?.id, onClose]);
+
+  // Stop playback if language switches
+  useEffect(() => {
+    handleStopVoice();
+  }, [language]);
 
   if (!crop) return null;
 
@@ -343,17 +367,9 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
     }
   };
 
-  const handleStopVoice = () => {
-    stopSpeaking();
-    setIsPlayingAudio(false);
-  };
-
   return (
     <div 
-      onClick={() => {
-        handleStopVoice();
-        onClose();
-      }}
+      onClick={handleClose}
       className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 font-sans backdrop-blur-md transition-colors cursor-pointer ${
         theme === 'light' ? 'bg-slate-500/20' : 'bg-slate-950/80'
       }`}
@@ -382,7 +398,18 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
               : 'from-slate-900 via-slate-900/60 to-transparent'
           }`} />
           
-          {/* Note: X button is removed as requested: close button is already provided at the bottom and clicking outside dismisses */}
+          {/* Top-Right Quick Close Button */}
+          <button
+            onClick={handleClose}
+            aria-label="Close Crop Advisory Modal"
+            className={`absolute top-3 right-3 z-30 p-2 rounded-full backdrop-blur-md transition-all cursor-pointer shadow-lg hover:scale-105 active:scale-95 ${
+              theme === 'light'
+                ? 'bg-white/90 hover:bg-white text-slate-700 hover:text-slate-950 border border-slate-200 shadow-slate-400/20'
+                : 'bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 shadow-black/50'
+            }`}
+          >
+            <X className="w-4 h-4" />
+          </button>
 
           <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
             <div>
@@ -614,10 +641,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
           </div>
 
           <button
-            onClick={() => {
-              handleStopVoice();
-              onClose();
-            }}
+            onClick={handleClose}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
               theme === 'light'
                 ? 'bg-white hover:bg-slate-200 border-slate-300 text-slate-800 shadow-sm'

@@ -1,6 +1,6 @@
-import { playBhashiniAdvisoryVoice, stopBhashiniVoice, BHASHINI_VOICE_PROFILES, BhashiniVoiceProfile } from '../services/bhashiniService';
-export { BHASHINI_VOICE_PROFILES };
-export type { BhashiniVoiceProfile };
+import { playAdvisoryVoice, stopAdvisoryVoice, VOICE_PROFILES, VoiceProfile, SpeakAdvisoryOptions } from '../services/voiceService';
+export { VOICE_PROFILES };
+export type { VoiceProfile, SpeakAdvisoryOptions };
 
 export type SupportedLanguage = 'en-IN' | 'hi-IN' | 'bn-IN' | 'pa-IN' | 'as-IN' | 'te-IN' | 'or-IN';
 
@@ -891,18 +891,18 @@ function getGoogleTtsLangCode(lang: SupportedLanguage): string {
 }
 
 /**
- * Speaks text using the official Digital India Bhashini (bhashini.gov.in) Female Voice Engine.
+ * Speaks text using the Agromet Advisory Voice Engine.
  * Supports distinct human-like female agromet specialist voices across all 7 Indian languages.
  */
-export function speakText(text: string, lang: SupportedLanguage, options?: SpeakOptions): void {
-  playBhashiniAdvisoryVoice(text, lang, options);
+export function speakText(text: string, lang: SupportedLanguage, options?: SpeakAdvisoryOptions): void {
+  playAdvisoryVoice(text, lang, options);
 }
 
 /**
  * Immediately halts any active speech synthesis or streaming audio playback
  */
 export function stopSpeaking(): void {
-  stopBhashiniVoice();
+  stopAdvisoryVoice();
 }
 
 
