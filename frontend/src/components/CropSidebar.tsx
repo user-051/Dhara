@@ -168,8 +168,8 @@ export const CropSidebar: React.FC<CropSidebarProps> = ({
         {getTranslation(language, 'click_for_advisory')}
       </p>
 
-      {/* Scrollable list of crops expanded to fill available height */}
-      <div className="flex flex-col gap-2 flex-1 overflow-y-auto pr-1">
+      {/* Scrollable list of crops expanded to fill available height on desktop, capped with smooth scroll on mobile */}
+      <div className="flex flex-col gap-2 flex-1 overflow-y-auto pr-1 max-h-[360px] lg:max-h-none">
         {sortedCrops.map((crop) => {
           const isSelected = selectedCropId === crop.id;
           const isLocal = isCropLocalStaple(crop.key, dominantCropStr);
@@ -199,7 +199,7 @@ export const CropSidebar: React.FC<CropSidebarProps> = ({
                   : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 text-slate-200 hover:bg-slate-800/80'
               }`}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 <div className={`w-11 h-11 rounded-xl overflow-hidden border shrink-0 aspect-square flex items-center justify-center relative ${
                   theme === 'light' ? 'border-slate-200 bg-slate-100' : 'border-slate-700 bg-slate-800'
                 }`}>
@@ -209,7 +209,7 @@ export const CropSidebar: React.FC<CropSidebarProps> = ({
                     className="w-full h-full object-cover aspect-square"
                   />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className={`font-bold text-xs transition-colors ${
                       theme === 'light'

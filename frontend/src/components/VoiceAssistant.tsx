@@ -126,7 +126,7 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
   const isLight = theme === 'light';
 
   return (
-    <div className="fixed bottom-3 right-3 z-[9000] font-sans max-w-sm sm:max-w-md w-full">
+    <div className="fixed bottom-3 right-3 left-3 sm:left-auto z-[9000] font-sans sm:max-w-sm w-auto">
       <div className={`border backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden transition-all duration-200 ${
         isLight
           ? 'bg-white/95 border-slate-200 shadow-slate-300/40'

@@ -370,13 +370,13 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
   return (
     <div 
       onClick={handleClose}
-      className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 font-sans backdrop-blur-md transition-colors cursor-pointer ${
+      className={`fixed inset-0 z-[9999] flex items-center justify-center p-2.5 sm:p-4 font-sans backdrop-blur-md transition-colors cursor-pointer ${
         theme === 'light' ? 'bg-slate-500/20' : 'bg-slate-950/80'
       }`}
     >
       <div 
         onClick={(e) => e.stopPropagation()}
-        className={`border rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200 cursor-default ${
+        className={`border rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200 cursor-default ${
           theme === 'light'
             ? 'bg-white border-slate-200 text-slate-900 shadow-slate-300/50'
             : 'bg-slate-900 border-slate-800 text-white shadow-black/80'
@@ -384,7 +384,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
       >
         
         {/* Header Bar */}
-        <div className={`relative h-44 w-full overflow-hidden border-b ${
+        <div className={`relative h-36 sm:h-44 w-full overflow-hidden border-b shrink-0 ${
           theme === 'light' ? 'border-slate-200' : 'border-slate-800'
         }`}>
           <img
@@ -402,7 +402,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
           <button
             onClick={handleClose}
             aria-label="Close Crop Advisory Modal"
-            className={`absolute top-3 right-3 z-30 p-2 rounded-full backdrop-blur-md transition-all cursor-pointer shadow-lg hover:scale-105 active:scale-95 ${
+            className={`absolute top-2.5 right-2.5 z-30 p-1.5 sm:p-2 rounded-full backdrop-blur-md transition-all cursor-pointer shadow-lg hover:scale-105 active:scale-95 ${
               theme === 'light'
                 ? 'bg-white/90 hover:bg-white text-slate-700 hover:text-slate-950 border border-slate-200 shadow-slate-400/20'
                 : 'bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 shadow-black/50'
@@ -411,7 +411,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
             <X className="w-4 h-4" />
           </button>
 
-          <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
+          <div className="absolute bottom-2.5 left-3 sm:left-4 right-3 sm:right-4 flex items-end justify-between">
             <div>
               <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-mono mb-1 ${
                 theme === 'light'
@@ -421,7 +421,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
                 <Sprout className="w-3 h-3 text-emerald-500" />
                 <span>ICAR-CRIJAF & IMD GKMS Advisory Protocol</span>
               </div>
-              <h2 className={`text-2xl font-black ${
+              <h2 className={`text-xl sm:text-2xl font-black ${
                 theme === 'light' ? 'text-slate-900' : 'text-white'
               }`}>
                 {translatedCropName} {translatedCropName !== crop.nameEn && (
@@ -435,10 +435,10 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 space-y-4 max-h-[60vh] overflow-y-auto">
+        <div className="p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 max-h-[60vh] overflow-y-auto flex-1">
           
           {/* Live Microclimate Telemetry Grid */}
-          <div className={`grid grid-cols-4 gap-2 p-3 rounded-xl border text-xs ${
+          <div className={`grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 sm:p-3 rounded-xl border text-xs ${
             theme === 'light'
               ? 'bg-slate-100/90 border-slate-200 text-slate-800'
               : 'bg-slate-950 border-slate-800 text-slate-200'
@@ -598,15 +598,15 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
         </div>
 
         {/* Modal Footer with Voice Playback (Speaks in Webpage Language) & Close Button */}
-        <div className={`p-4 border-t flex items-center justify-between gap-3 ${
+        <div className={`p-3 sm:p-4 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0 ${
           theme === 'light'
             ? 'bg-slate-100 border-slate-200'
             : 'bg-slate-950 border-slate-800'
         }`}>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 flex-1">
             <button
               onClick={handlePlayVoice}
-              className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 transition-all cursor-pointer shadow-md ${
+              className={`w-full sm:w-auto px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-md ${
                 isPlayingAudio
                   ? 'bg-amber-600 hover:bg-amber-500 text-white ring-2 ring-amber-400/50'
                   : 'bg-emerald-600 hover:bg-emerald-500 text-white ring-2 ring-emerald-500/20 hover:scale-[1.02]'
@@ -614,26 +614,26 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
             >
               {isPlayingAudio ? (
                 <>
-                  <Square className="w-4 h-4 fill-current" />
+                  <Square className="w-4 h-4 fill-current shrink-0" />
                   <span>{getTranslation(language, 'stop_audio', 'Stop Voice')}</span>
                 </>
               ) : (
                 <>
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 className="w-4 h-4 shrink-0" />
                   <span>{getTranslation(language, 'listen_advisory', 'Listen Advisory (Voice)')}</span>
                 </>
               )}
             </button>
 
             {isPlayingAudio && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+              <div className="flex items-center justify-center sm:justify-start gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
                 <div className="flex items-end gap-0.5 h-3.5">
                   <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:0ms] h-2.5" />
                   <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:150ms] h-3.5" />
                   <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:300ms] h-2" />
                   <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:450ms] h-3" />
                 </div>
-                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">
                   {getTranslation(language, 'playing_audio', 'Speaking Agromet Advisory...')} ({LANGUAGES.find(l => l.code === language)?.nativeName || language})
                 </span>
               </div>
@@ -642,7 +642,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
 
           <button
             onClick={handleClose}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+            className={`w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border text-center shrink-0 ${
               theme === 'light'
                 ? 'bg-white hover:bg-slate-200 border-slate-300 text-slate-800 shadow-sm'
                 : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'

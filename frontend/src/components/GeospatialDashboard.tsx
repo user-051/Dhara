@@ -385,88 +385,94 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
             </div>
           </div>
 
-          {/* Cascading Dropdowns: [District] -> [Block] -> [Gram Panchayat] + GPS Button */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            {/* 1. District Dropdown */}
-            <div className="flex-1 sm:flex-initial min-w-[150px]">
-              <select
-                value={selectedDistrict}
-                onChange={(e) => handleDistrictChange(e.target.value)}
-                className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors ${
-                  theme === 'light'
-                    ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
-                    : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
-                }`}
-              >
-                <option value="">-- {getTranslation(language, 'select_district')} --</option>
-                {districtsList.map(d => (
-                  <option key={d} value={d}>{formatDropdownOption(d, language)}</option>
-                ))}
-              </select>
+          {/* Cascading Dropdowns: [District] -> [Block] -> [Gram Panchayat] + Action Buttons */}
+          <div className="w-full lg:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
+            {/* 3 Dropdowns Grid: 1 column on mobile, 3 columns on tablet, flex on desktop */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto lg:flex lg:items-center">
+              {/* 1. District Dropdown */}
+              <div className="w-full sm:w-auto lg:min-w-[150px]">
+                <select
+                  value={selectedDistrict}
+                  onChange={(e) => handleDistrictChange(e.target.value)}
+                  className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors ${
+                    theme === 'light'
+                      ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                      : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
+                  }`}
+                >
+                  <option value="">-- {getTranslation(language, 'select_district')} --</option>
+                  {districtsList.map(d => (
+                    <option key={d} value={d}>{formatDropdownOption(d, language)}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* 2. Block Dropdown */}
+              <div className="w-full sm:w-auto lg:min-w-[150px]">
+                <select
+                  value={selectedBlock}
+                  onChange={(e) => handleBlockChange(e.target.value)}
+                  disabled={!selectedDistrict}
+                  className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    theme === 'light'
+                      ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                      : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
+                  }`}
+                >
+                  <option value="">-- {getTranslation(language, 'select_block')} --</option>
+                  {filteredBlocks.map(b => (
+                    <option key={b} value={b}>{formatDropdownOption(b, language)}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* 3. Gram Panchayat Dropdown */}
+              <div className="w-full sm:w-auto lg:min-w-[170px]">
+                <select
+                  value={selectedPanchayatCode}
+                  onChange={(e) => handlePanchayatChange(e.target.value)}
+                  disabled={!selectedBlock}
+                  className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    theme === 'light'
+                      ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
+                      : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
+                  }`}
+                >
+                  <option value="">-- {getTranslation(language, 'select_panchayat')} --</option>
+                  {filteredPanchayats.map(p => (
+                    <option key={p.lgd_code} value={p.lgd_code}>{formatDropdownOption(p.name || p.panchayat_name || '', language)}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {/* 2. Block Dropdown */}
-            <div className="flex-1 sm:flex-initial min-w-[150px]">
-              <select
-                value={selectedBlock}
-                onChange={(e) => handleBlockChange(e.target.value)}
-                disabled={!selectedDistrict}
-                className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                  theme === 'light'
-                    ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
-                    : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
-                }`}
+            {/* Action Buttons: 2 equal-width columns on mobile, flex on desktop */}
+            <div className="grid grid-cols-2 gap-2.5 w-full sm:w-auto sm:flex sm:items-center shrink-0">
+              {/* 4. GPS Auto-Detect Button */}
+              <button
+                onClick={handleGpsLocate}
+                disabled={isLocating}
+                className="w-full sm:w-auto px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                title="Detect your exact location and snap to nearest West Bengal Gram Panchayat"
               >
-                <option value="">-- {getTranslation(language, 'select_block')} --</option>
-                {filteredBlocks.map(b => (
-                  <option key={b} value={b}>{formatDropdownOption(b, language)}</option>
-                ))}
-              </select>
-            </div>
+                {isLocating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Navigation className="w-3.5 h-3.5" />
+                )}
+                <span className="truncate">{isLocating ? (language === 'hi-IN' ? 'स्थान खोज रहे...' : language === 'bn-IN' ? 'অনুসন্ধান...' : 'Detecting...') : getTranslation(language, 'auto_detect_gps')}</span>
+              </button>
 
-            {/* 3. Gram Panchayat Dropdown */}
-            <div className="flex-1 sm:flex-initial min-w-[180px]">
-              <select
-                value={selectedPanchayatCode}
-                onChange={(e) => handlePanchayatChange(e.target.value)}
-                disabled={!selectedBlock}
-                className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                  theme === 'light'
-                    ? 'bg-slate-50 border-slate-300 text-slate-900 hover:bg-slate-100'
-                    : 'bg-slate-950 border-slate-700 text-slate-100 hover:bg-slate-900'
-                }`}
+              {/* 5. Multi-Channel Advisory Broadcast Trigger */}
+              <button
+                onClick={() => setIsDeliveryModalOpen(true)}
+                className="w-full sm:w-auto px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0 border border-emerald-400/30 active:scale-95"
+                title="Broadcast precision agromet advisory via WhatsApp, rural SMS gateway (mKisan), or emergency alert"
               >
-                <option value="">-- {getTranslation(language, 'select_panchayat')} --</option>
-                {filteredPanchayats.map(p => (
-                  <option key={p.lgd_code} value={p.lgd_code}>{formatDropdownOption(p.name || p.panchayat_name || '', language)}</option>
-                ))}
-              </select>
+                <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-200 shrink-0" />
+                <span className="truncate">{language === 'hi-IN' ? 'सलाह प्रसारण' : language === 'bn-IN' ? 'পরামর্শ প্রচার' : 'Advisory Gateway'}</span>
+              </button>
             </div>
-
-            {/* 4. GPS Auto-Detect Button */}
-            <button
-              onClick={handleGpsLocate}
-              disabled={isLocating}
-              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-              title="Detect your exact location and snap to nearest West Bengal Gram Panchayat"
-            >
-              {isLocating ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Navigation className="w-3.5 h-3.5" />
-              )}
-              <span>{isLocating ? (language === 'hi-IN' ? 'स्थान खोज रहे हैं...' : language === 'bn-IN' ? 'অনুসন্ধান চলছে...' : 'Detecting...') : getTranslation(language, 'auto_detect_gps')}</span>
-            </button>
-
-            {/* 5. Multi-Channel Advisory Broadcast Trigger */}
-            <button
-              onClick={() => setIsDeliveryModalOpen(true)}
-              className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0 border border-emerald-400/30 active:scale-95"
-              title="Broadcast precision agromet advisory via WhatsApp, rural SMS gateway (mKisan), or emergency alert"
-            >
-              <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-200" />
-              <span>{language === 'hi-IN' ? 'सलाह प्रसारण गेटवे' : language === 'bn-IN' ? 'পরামর্শ প্রচার গেটওয়ে' : 'Advisory Gateway'}</span>
-            </button>
           </div>
 
         </div>
@@ -534,9 +540,9 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
       {/* TWO-COLUMN TOP SECTION: Left Column (Crop Sidebar) & Right Column (Weather + Operational Matrix) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full items-stretch">
         
-        {/* ================= LEFT COLUMN: REGIONAL CROP SIDEBAR (4 cols) ================= */}
+        {/* ================= LEFT COLUMN: REGIONAL CROP SIDEBAR (4 cols on desktop, 2nd on mobile) ================= */}
         {/* Expands vertically to match the height down till Agro-Operational Windows */}
-        <div className="lg:col-span-4 flex flex-col h-full">
+        <div className="order-2 lg:order-1 lg:col-span-4 flex flex-col h-full">
           <div className={`rounded-2xl p-4 border shadow-xl backdrop-blur-xl h-full flex flex-col ${
             theme === 'light' ? 'bg-white/95 border-slate-200 shadow-slate-200/50' : 'bg-slate-900/95 border-slate-800 shadow-black/50'
           }`}>
@@ -554,8 +560,8 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
           </div>
         </div>
 
-        {/* ================= CENTER / MAIN COLUMN (8 cols) ================= */}
-        <div className="lg:col-span-8 flex flex-col gap-4">
+        {/* ================= CENTER / MAIN COLUMN (8 cols on desktop, 1st on mobile) ================= */}
+        <div className="order-1 lg:order-2 lg:col-span-8 flex flex-col gap-4">
           
           {/* REAL-TIME LIVE WEATHER METRICS CARD */}
           <div className={`rounded-2xl p-5 border shadow-xl backdrop-blur-xl transition-all ${
@@ -751,7 +757,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
             {/* 1. TOP ROW: 7 WEEKDAY CARDS */}
             <div className="mb-5 pb-4 border-b border-slate-200/60 dark:border-slate-800/80">
               
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+              <div className="flex overflow-x-auto sm:grid sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pb-2 -mx-1 px-1 snap-x scrollbar-none">
                 {forecast7Day.map((item, idx) => {
                   const isSelected = selectedDayIdx === idx;
                   const displayDayName = formatDayName(item.date, language, idx === 0);
@@ -761,7 +767,7 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                     <button
                       key={idx}
                       onClick={() => setSelectedDayIdx(idx)}
-                      className={`flex flex-col items-center justify-between p-3 rounded-2xl font-bold transition-all cursor-pointer border text-center ${
+                      className={`flex flex-col items-center justify-between p-3 rounded-2xl font-bold transition-all cursor-pointer border text-center min-w-[110px] sm:min-w-0 snap-start flex-1 ${
                         isSelected
                           ? 'bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-600/30 ring-2 ring-emerald-400/50 scale-105 z-10'
                           : theme === 'light'
