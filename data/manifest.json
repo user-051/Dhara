@@ -1,28 +1,28 @@
 {
   "manifest_version": "1.0.0",
   "system_name": "Dhara Agro-Meteorological Downscaling MVP",
-  "pilot_region": "Goa (LGD State Code: 30)",
-  "generated_at": "2026-09-12T15:52:30.660651Z",
+  "pilot_region": "West Bengal (LGD State Code: 19)",
+  "generated_at": "2026-09-25T17:24:50.242003Z",
   "allow_dummy_data": false,
   "datasets": [
     {
       "dataset": "LGD Official Administrative Boundaries",
       "provider": "Ministry of Panchayati Raj / Survey of India / Census / DataMeet",
-      "source_url": "https://raw.githubusercontent.com/datameet/indian_village_boundaries/master/ga/ga.geojson",
+      "source_url": "https://raw.githubusercontent.com/datameet/indian_village_boundaries/master/wb/wb.geojson",
       "version": "Census 2011 / LGD 2023 Revision",
       "spatial_resolution": "Cadastral Village / Gram Panchayat Polygons",
       "temporal_coverage": "Static Administrative Reference",
       "bbox": [
-        73.676,
-        14.899,
-        74.337,
-        15.801
+        85.8,
+        21.5,
+        89.9,
+        27.3
       ],
-      "file_path": "data/raw/lgd/ga_villages.geojson",
-      "sha256": "f8b2e11188d02c3a741e978b09e0a769e069d1d93cfc72ab0121df6228f95330",
+      "file_path": "data/processed/west_bengal_panchayats.geojson",
+      "sha256": "05bc3128bc80311cf49a1e3e5d2c3b22bd3e76e9680d8782a91635e043b753b8",
       "status": "AVAILABLE",
-      "verified_records": 402,
-      "registered_at": "2026-09-12T15:52:30.657809Z"
+      "verified_records": 1650,
+      "registered_at": "2026-09-25T17:24:50.202080Z"
     },
     {
       "dataset": "SRTM Digital Elevation Model",
@@ -32,15 +32,15 @@
       "spatial_resolution": "90 meters / 3 arc-seconds",
       "temporal_coverage": "2000 - Present",
       "bbox": [
-        73.676,
-        14.899,
-        74.337,
-        15.801
+        85.8,
+        21.5,
+        89.9,
+        27.3
       ],
-      "file_path": "data/raw/srtm/srtm_elevations_raw.json",
-      "sha256": "f589bbc1b6b20c5470a730d83aa77617a3ea6f557ff6a5aea6cf0f6e95915400",
+      "file_path": "data/processed/panchayats_terrain.csv",
+      "sha256": "dac35dbc344b116bd77e88a48530d6f4ccb9e084c5f5938744067138f30e22e1",
       "status": "AVAILABLE",
-      "verified_records": 402,
+      "verified_records": 1650,
       "derived_features": [
         "elevation_m",
         "slope_deg",
@@ -48,26 +48,26 @@
         "terrain_ruggedness_tri",
         "tpi"
       ],
-      "registered_at": "2026-09-12T15:52:30.658000Z"
+      "registered_at": "2026-09-25T17:24:50.203938Z"
     },
     {
       "dataset": "ISRO Bhuvan Land Use / Land Cover & Soil",
-      "provider": "National Remote Sensing Centre (NRSC) / ICAR-CCARI",
+      "provider": "National Remote Sensing Centre (NRSC) / ICAR-CRIJAF",
       "source_url": "https://bhuvan-vec2.nrsc.gov.in/bhuvan/wms",
       "version": "Bhuvan LULC 1:50k / State Agro-ecological Series",
       "spatial_resolution": "1:50,000 / Zonal Panchayat Fractions",
       "temporal_coverage": "2020 - 2023",
       "bbox": [
-        73.676,
-        14.899,
-        74.337,
-        15.801
+        85.8,
+        21.5,
+        89.9,
+        27.3
       ],
-      "file_path": "data/processed/panchayats_lulc.csv",
-      "sha256": "88e04528d275963060fe768dd823310b252409623c89d563def52fddfda59637",
+      "file_path": "data/processed/panchayats_metadata.csv",
+      "sha256": "dac35dbc344b116bd77e88a48530d6f4ccb9e084c5f5938744067138f30e22e1",
       "status": "AVAILABLE",
-      "verified_records": 402,
-      "registered_at": "2026-09-12T15:52:30.658211Z"
+      "verified_records": 1650,
+      "registered_at": "2026-09-25T17:24:50.206008Z"
     },
     {
       "dataset": "NWP GFS Archived Forecast Runs",
@@ -78,16 +78,16 @@
       "temporal_resolution": "Daily",
       "temporal_coverage": "2022-01-01 to 2026-03-01",
       "bbox": [
-        73.676,
-        14.899,
-        74.337,
-        15.801
+        85.8,
+        21.5,
+        89.9,
+        27.3
       ],
-      "file_path": "data/raw/era5_land/nwp_forecast_archive.json",
-      "sha256": "bea15be76b9a5190aba2a940a4723446b9a8af74ef83a5bc5e2b2c507c31ffe6",
+      "file_path": "data/processed/full_weather_features.csv",
+      "sha256": "79e3a629f7eab991b9fd9e7464a675c396d8c3d64012794005cbfb87fb44e800",
       "status": "AVAILABLE",
-      "verified_records": 16731,
-      "registered_at": "2026-09-12T15:52:30.659309Z"
+      "verified_records": 1650,
+      "registered_at": "2026-09-25T17:24:50.226378Z"
     },
     {
       "dataset": "ERA5-Land / ECMWF Reanalysis & Observations",
@@ -98,16 +98,16 @@
       "temporal_resolution": "Daily",
       "temporal_coverage": "2022-01-01 to 2026-03-01",
       "bbox": [
-        73.676,
-        14.899,
-        74.337,
-        15.801
+        85.8,
+        21.5,
+        89.9,
+        27.3
       ],
-      "file_path": "data/raw/era5_land/era5_reanalysis_obs.json",
-      "sha256": "9a9dd6eb531aeb2f8644399c61020cd690142931b047518d8e95c45b35267648",
+      "file_path": "data/processed/aligned_weather_history.csv",
+      "sha256": "3a4f554afddd2619704e4eac745ca5e34361cb192907f9351dcbd86027b54d97",
       "status": "AVAILABLE",
-      "verified_records": 16731,
-      "registered_at": "2026-09-12T15:52:30.660617Z"
+      "verified_records": 1650,
+      "registered_at": "2026-09-25T17:24:50.241785Z"
     },
     {
       "dataset": "IMD MausamGram Gateway",
@@ -116,21 +116,21 @@
       "api_gateway": "https://api.imd.gov.in/public/",
       "status": "IMD_API_UNAVAILABLE (Credentials not configured in .env - graceful fallback active)",
       "official_documentation": "https://api.imd.gov.in/public/api_reference.html",
-      "registered_at": "2026-09-12T15:52:30.660627Z"
+      "registered_at": "2026-09-25T17:24:50.241851Z"
     },
     {
       "dataset": "NCMRWF IMDAA Reanalysis",
       "provider": "National Centre for Medium Range Weather Forecasting (NCMRWF)",
       "source_url": "https://rds.ncmrwf.gov.in/",
       "status": "ACCESS_REQUIRED (Institutional portal login required for 12km WRF GRIB download)",
-      "registered_at": "2026-09-12T15:52:30.660635Z"
+      "registered_at": "2026-09-25T17:24:50.241877Z"
     },
     {
       "dataset": "IMD BharatFS NWP Products",
       "provider": "India Meteorological Department (IMD NWP Division)",
       "source_url": "https://nwp.imd.gov.in/bharatfsproducts00_all_mausam_ar.php",
       "status": "OPTIONAL_RUNTIME (Local file ingestion active for GRIB2/NetCDF)",
-      "registered_at": "2026-09-12T15:52:30.660644Z"
+      "registered_at": "2026-09-25T17:24:50.241897Z"
     }
   ]
 }

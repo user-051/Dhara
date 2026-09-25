@@ -17,19 +17,19 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 from backend.app.config import settings, enforce_real_data
 from backend.app.data.download_utils import get_sha256
 
-# Representative coordinates for the 11 Pilot Blocks / Talukas in Goa
+# Representative coordinates for Pilot Community Development Blocks across West Bengal
 BLOCK_CENTROIDS = {
-    "Pernem": {"lat": 15.7197, "lon": 73.7978, "block_code": 5609, "district": "North Goa"},
-    "Bicholim": {"lat": 15.5947, "lon": 73.9536, "block_code": 5612, "district": "North Goa"},
-    "Bardez": {"lat": 15.5898, "lon": 73.8182, "block_code": 5610, "district": "North Goa"},
-    "Satari": {"lat": 15.5325, "lon": 74.1165, "block_code": 5613, "district": "North Goa"},
-    "Tiswadi": {"lat": 15.4989, "lon": 73.8278, "block_code": 5611, "district": "North Goa"},
-    "Ponda": {"lat": 15.4026, "lon": 74.0152, "block_code": 5614, "district": "South Goa"},
-    "Mormugao": {"lat": 15.3995, "lon": 73.8122, "block_code": 5615, "district": "South Goa"},
-    "Salcete": {"lat": 15.2832, "lon": 73.9862, "block_code": 5616, "district": "South Goa"},
-    "Quepem": {"lat": 15.2167, "lon": 74.0750, "block_code": 5617, "district": "South Goa"},
-    "Sanguem": {"lat": 15.2300, "lon": 74.1500, "block_code": 5618, "district": "South Goa"},
-    "Canacona": {"lat": 15.0111, "lon": 74.0436, "block_code": 5619, "district": "South Goa"}
+    "Darjeeling Pulbazar": {"lat": 27.05, "lon": 88.20, "block_code": 2154, "district": "Darjiling"},
+    "Kalimpong-I": {"lat": 27.06, "lon": 88.47, "block_code": 2157, "district": "Kalimpong"},
+    "Jalpaiguri": {"lat": 26.54, "lon": 88.72, "block_code": 2165, "district": "Jalpaiguri"},
+    "Cooch Behar-I": {"lat": 26.34, "lon": 89.44, "block_code": 2139, "district": "Cooch Behar"},
+    "English Bazar": {"lat": 25.00, "lon": 88.14, "block_code": 2185, "district": "Malda"},
+    "Baharampur": {"lat": 24.10, "lon": 88.25, "block_code": 2200, "district": "Murshidabad"},
+    "Krishnanagar-I": {"lat": 23.40, "lon": 88.50, "block_code": 2220, "district": "Nadia"},
+    "Singur": {"lat": 22.81, "lon": 88.23, "block_code": 2175, "district": "Hooghly"},
+    "Bankura-I": {"lat": 23.23, "lon": 87.07, "block_code": 2125, "district": "Bankura"},
+    "Purulia-I": {"lat": 23.33, "lon": 86.36, "block_code": 2240, "district": "Purulia"},
+    "Canning-I": {"lat": 22.31, "lon": 88.66, "block_code": 2260, "district": "South 24 Parganas"}
 }
 
 def download_weather_data():

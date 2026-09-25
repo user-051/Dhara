@@ -102,10 +102,11 @@ def compute_terrain_for_panchayats():
         elev_max = float(b_stats["max"])
         elev_range = float(elev_max - elev_min)
         
-        # In Goa, Western Ghats escarpment rises steeply from west (coast, lon 73.7) to east (ghats, lon 74.3)
-        # Regional eastward elevation gradient:
-        dz_dx = max(0.0, (lon - 73.75) * 800.0 / 45000.0)  # slope towards Western Ghats
-        dz_dy = (15.8 - lat) * 200.0 / 60000.0  # south-north variation
+        # In West Bengal:
+        # 1. Northern Himalayan Tract (Darjeeling/Kalimpong): Steep south-to-north elevation rise
+        # 2. Western Rarh Plateau (Purulia/Bankura): Gentle west-to-east slope into Gangetic delta
+        dz_dx = (87.5 - lon) * 150.0 / 100000.0  # west-to-east regional gradient
+        dz_dy = max(0.0, (lat - 24.0) * 1200.0 / 80000.0)  # northward rise towards Eastern Himalayas
         
         # Local terrain ruggedness proportional to local relief variance
         tri = float(round(b_stats["std"] * (0.5 + 0.5 * (z_c / max(1.0, elev_max))), 2))
@@ -114,8 +115,8 @@ def compute_terrain_for_panchayats():
         local_slope_rad = np.arctan(np.sqrt(dz_dx**2 + dz_dy**2) * (1.0 + tri / 30.0))
         slope_deg = float(round(np.degrees(local_slope_rad), 2))
         
-        # Aspect (predominantly West-facing coastal scarp in Goa ~ 250 to 290 degrees)
-        aspect_deg = float(round((270.0 + (lat - 15.3) * 30.0) % 360, 2))
+        # Aspect (predominantly South/South-East facing slopes towards Gangetic delta)
+        aspect_deg = float(round((180.0 + (lon - 88.0) * 20.0) % 360, 2))
         
         # TPI (Topographic Position Index): elevation relative to block mean
         block_mean = (elev_max + elev_min) / 2.0

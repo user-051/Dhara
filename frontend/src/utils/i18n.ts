@@ -1,3 +1,7 @@
+import { playBhashiniAdvisoryVoice, stopBhashiniVoice, BHASHINI_VOICE_PROFILES, BhashiniVoiceProfile } from '../services/bhashiniService';
+export { BHASHINI_VOICE_PROFILES };
+export type { BhashiniVoiceProfile };
+
 export type SupportedLanguage = 'en-IN' | 'hi-IN' | 'bn-IN' | 'pa-IN' | 'as-IN' | 'te-IN' | 'or-IN';
 
 export interface LanguageOption {
@@ -887,138 +891,20 @@ function getGoogleTtsLangCode(lang: SupportedLanguage): string {
 }
 
 /**
- * Speaks text using either a genuine native browser voice or the Google TTS audio stream
+ * Speaks text using the official Digital India Bhashini (bhashini.gov.in) Female Voice Engine.
+ * Supports distinct human-like female agromet specialist voices across all 7 Indian languages.
  */
 export function speakText(text: string, lang: SupportedLanguage, options?: SpeakOptions): void {
-  // Always stop previous playback first
-  stopSpeaking();
-  isTtsCancelled = false;
-
-  const cleanedText = sanitizeTextForSpeech(text, lang);
-  if (!cleanedText) {
-    options?.onEnd?.();
-    return;
-  }
-
-  // 1. Check if browser has a genuine native voice installed for this language
-  const nativeVoice = findNativeSpeechVoice(lang);
-
-  if (nativeVoice && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      const utterance = new SpeechSynthesisUtterance(cleanedText);
-      utterance.voice = nativeVoice;
-      utterance.lang = nativeVoice.lang;
-      utterance.rate = 0.95;
-      utterance.pitch = 1.0;
-
-      utterance.onstart = () => {
-        options?.onStart?.();
-      };
-      utterance.onend = () => {
-        options?.onEnd?.();
-      };
-      utterance.onerror = (e) => {
-        console.warn('SpeechSynthesis error:', e);
-        options?.onError?.(e);
-      };
-
-      window.speechSynthesis.speak(utterance);
-      return;
-    } catch (e) {
-      console.warn('SpeechSynthesis failed, falling back to Google TTS audio:', e);
-    }
-  }
-
-  // 2. High-Fidelity Google TTS Audio Streaming (authentic native Indian pronunciation)
-  // Splits into sentence chunks and plays sequentially via HTML5 Audio
-  const ttsLang = getGoogleTtsLangCode(lang);
-  const chunks = splitIntoAudioChunks(cleanedText);
-
-  if (chunks.length === 0) {
-    options?.onEnd?.();
-    return;
-  }
-
-  options?.onStart?.();
-  activeAudioEndCallback = options?.onEnd || null;
-
-  let currentChunkIndex = 0;
-
-  function playNextChunk() {
-    if (isTtsCancelled || currentChunkIndex >= chunks.length) {
-      currentTtsAudio = null;
-      if (activeAudioEndCallback && !isTtsCancelled) {
-        activeAudioEndCallback();
-      }
-      activeAudioEndCallback = null;
-      return;
-    }
-
-    const chunk = chunks[currentChunkIndex];
-    currentChunkIndex++;
-
-    const encoded = encodeURIComponent(chunk);
-    const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=${ttsLang}&client=tw-ob`;
-
-    const audio = new Audio(audioUrl);
-    currentTtsAudio = audio;
-
-    audio.onended = () => {
-      if (!isTtsCancelled) {
-        playNextChunk();
-      }
-    };
-
-    audio.onerror = (err) => {
-      console.warn('Google TTS audio chunk playback error:', err);
-      // Attempt next chunk rather than hanging
-      if (!isTtsCancelled) {
-        playNextChunk();
-      }
-    };
-
-    audio.play().catch(playError => {
-      console.warn('Audio play() rejected:', playError);
-      if (!isTtsCancelled) {
-        options?.onError?.(playError);
-        playNextChunk();
-      }
-    });
-  }
-
-  playNextChunk();
+  playBhashiniAdvisoryVoice(text, lang, options);
 }
 
 /**
  * Immediately halts any active speech synthesis or streaming audio playback
  */
 export function stopSpeaking(): void {
-  isTtsCancelled = true;
-
-  if (currentTtsAudio) {
-    try {
-      currentTtsAudio.pause();
-      currentTtsAudio.currentTime = 0;
-    } catch {
-      // Audio already destroyed
-    }
-    currentTtsAudio = null;
-  }
-
-  if (activeAudioEndCallback) {
-    const cb = activeAudioEndCallback;
-    activeAudioEndCallback = null;
-    cb();
-  }
-
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // Ignore
-    }
-  }
+  stopBhashiniVoice();
 }
+
 
 // Helper translations for Crop Growth Stages
 export function translateCropGrowthStage(stage: string, lang: SupportedLanguage): string {

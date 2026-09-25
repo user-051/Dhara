@@ -390,7 +390,7 @@ class ForecastDownscalingService:
             "lgd_code": lgd_code,
             "panchayat_name": p_row["panchayat_name"],
             "forecast_date": fc["forecast_date"],
-            "dominant_cropping_system": p_row.get("dominant_cropping_system", "Paddy, Cashew, Coconut"),
+            "dominant_cropping_system": p_row.get("dominant_cropping_system", "Aman Paddy, Jute, Mustard, Vegetables"),
             "action_windows": action_windows,
             "active_advisories": active_adv,
             "total_triggered": len(active_adv)

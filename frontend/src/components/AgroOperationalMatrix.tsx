@@ -299,7 +299,7 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
       const statusIcon = op.status === 'OPTIMAL' ? '✅' : op.status === 'CAUTION' ? '⚠️' : '⛔';
       text += `${statusIcon} *${getTranslation(language, op.titleKey)}*: ${op.windowText} (${op.actionAdvice})\n`;
     });
-    text += `\n_Issued under ICAR-CCARI & IMD GKMS Advisory Protocol_\n_DHARA Precision Agromet Downscaling_`;
+    text += `\n_Issued under ICAR-CRIJAF & IMD GKMS Advisory Protocol_\n_DHARA Precision Agromet Downscaling_`;
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };

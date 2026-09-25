@@ -239,9 +239,9 @@ export const ExplorerTab: React.FC<ExplorerTabProps> = ({
             <div>
               <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>BHUVAN SOIL & CROP</div>
               <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f8fafc' }}>
-                {selectedPanchayat.soil_type || 'Lateritic Gravelly'}
+                {selectedPanchayat.soil_type || 'Gangetic Alluvium'}
               </div>
-              <div style={{ fontSize: '0.7rem', color: '#64748b' }}>{selectedPanchayat.dominant_crop || 'Paddy, Cashew'}</div>
+              <div style={{ fontSize: '0.7rem', color: '#64748b' }}>{selectedPanchayat.dominant_crop || 'Aman Paddy, Jute'}</div>
             </div>
           </div>
 

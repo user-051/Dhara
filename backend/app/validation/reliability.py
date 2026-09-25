@@ -95,8 +95,8 @@ def detect_observation_gaps(panchayats_list: List[Dict[str, Any]]) -> List[Dict[
         dist_to_coast = p.get("dist_to_coast_km", 10.0)
         uncertainty = p.get("conformal_uncertainty_width", 5.0)
         
-        # In Goa, official IMD observatories are at Panaji (coastal) and Mormugao (coastal).
-        # Western Ghats foothills (Satari, Sanguem, Canacona) have high orographic rainfall but low station density.
+        # In West Bengal, principal IMD observatories are at Kolkata, Jalpaiguri, Siliguri, and coastal Digha.
+        # Sub-Himalayan Darjeeling-Kalimpong hill tracts and western Rarh plateau have high microclimatic variance with sparse AWS coverage.
         is_gap = (tri >= 10.0 or elev >= 150.0) and (dist_to_coast >= 20.0)
         
         if is_gap:

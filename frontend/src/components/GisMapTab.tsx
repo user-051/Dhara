@@ -283,15 +283,33 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // High-Resolution Esri World Imagery Satellite Tile Layer
+    // Dedicated Top-Level Labels Pane to ensure all cities, towns, and location names stay 100% visible above colored polygons
+    map.createPane('labelsPane');
+    const labelsPane = map.getPane('labelsPane');
+    if (labelsPane) {
+      labelsPane.style.zIndex = '650'; // On top of overlayPane (400) and markerPane (600)
+      labelsPane.style.pointerEvents = 'none'; // Critical: allow clicks and hovers to pass through to polygons
+    }
+
+    // High-Resolution Esri World Imagery Satellite Tile Layer (Bottom Base)
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       attribution: 'Satellite Imagery &copy; Esri, Maxar, Earthstar Geographics, Survey of India',
       maxZoom: 18
     }).addTo(map);
 
-    // Administrative Boundaries, Highways & Places Overlay
+    // Administrative Boundaries, Highways & Places Overlay (Rendered in top labelsPane above polygons)
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 18
+      pane: 'labelsPane',
+      maxZoom: 18,
+      opacity: 1.0
+    }).addTo(map);
+
+    // High-contrast English & Regional Location Labels (CartoDB Voyager Labels on top labelsPane)
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+      pane: 'labelsPane',
+      subdomains: 'abcd',
+      maxZoom: 18,
+      opacity: 1.0
     }).addTo(map);
 
     // Cleanly close any lingering tooltips on move or zoom
@@ -442,10 +460,10 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
           const fillColor = getFeatureColor(props, activeLayer);
           return {
             fillColor: fillColor,
-            weight: isDistMatch ? 1.5 : 0.8,
-            opacity: isDistMatch ? 0.9 : 0.3,
-            color: isDistMatch ? '#065f46' : '#334155',
-            fillOpacity: isDistMatch ? 0.70 : 0.20
+            weight: isDistMatch ? 1.6 : 0.8,
+            opacity: isDistMatch ? 0.95 : 0.35,
+            color: isDistMatch ? '#0f172a' : '#475569',
+            fillOpacity: isDistMatch ? 0.38 : 0.12
           };
         },
         onEachFeature: (feature, layer) => {
@@ -472,7 +490,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
               // Close any other open tooltip to prevent stacking
               safeCloseAllTooltips(map);
               const l = e.target;
-              l.setStyle({ weight: 2.8, color: '#ffffff', fillOpacity: 0.88 });
+              l.setStyle({ weight: 2.8, color: '#ffffff', fillOpacity: 0.58 });
               try { layer.openTooltip(); } catch {}
             },
             mouseout: (e) => {
@@ -550,10 +568,10 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
 
           return {
             fillColor: fillColor,
-            weight: isSelected ? 3.5 : 2.0,
-            opacity: 1.0,
+            weight: isSelected ? 3.0 : 1.8,
+            opacity: 0.95,
             color: isSelected ? '#facc15' : '#ffffff',
-            fillOpacity: isSelected ? 0.95 : 0.88
+            fillOpacity: isSelected ? 0.55 : 0.35
           };
         },
         onEachFeature: (feature, layer) => {
@@ -579,7 +597,7 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
             mouseover: (e) => {
               safeCloseAllTooltips(map);
               const l = e.target;
-              l.setStyle({ weight: 3.5, color: '#facc15', fillOpacity: 0.95 });
+              l.setStyle({ weight: 3.0, color: '#facc15', fillOpacity: 0.65 });
               try { layer.openTooltip(); } catch {}
             },
             mouseout: (e) => {

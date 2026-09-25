@@ -52,7 +52,7 @@ def run_all_pipeline():
     print(f"  * IMDAA Reanalysis: {imdaa_status['status']}")
     
     # 2. Ingest LGD Administrative Data
-    print("\n[Step 2/8] Ingesting Official LGD Boundaries (State 30 - Goa)...")
+    print("\n[Step 2/8] Ingesting Official LGD Boundaries (State 19 - West Bengal)...")
     lgd_res = download_lgd_data()
     print(f"  -> {lgd_res['total_panchayats']} verified village polygons processed.")
     

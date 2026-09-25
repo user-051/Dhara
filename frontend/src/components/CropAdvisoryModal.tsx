@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Volume2, Square, Sprout, Thermometer, Droplet, Wind, ShieldAlert, CheckCircle2, AlertTriangle, ExternalLink, Bug } from 'lucide-react';
+import { X, Volume2, Square, Sprout, Thermometer, Droplet, Wind, ShieldAlert, CheckCircle2, AlertTriangle, ExternalLink, Bug, Languages, Sparkles } from 'lucide-react';
 import { RegionalCropItem, calculateCropPestRisk } from './CropSidebar';
 import { SupportedLanguage, LANGUAGES, getTranslation, speakText, stopSpeaking } from '../utils/i18n';
+import { BHASHINI_VOICE_PROFILES, BhashiniVoiceProfile } from '../services/bhashiniService';
 import { LiveCurrentWeather } from '../api/openMeteo';
 import { PanchayatItem } from '../types';
 
@@ -164,6 +165,11 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
   selectedPanchayat
 }) => {
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
+  const [voiceLang, setVoiceLang] = useState<SupportedLanguage>(language);
+
+  useEffect(() => {
+    setVoiceLang(language);
+  }, [language]);
 
   useEffect(() => {
     // Stop speech synthesis when modal closes or crop changes
@@ -235,20 +241,99 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
     }
   }
 
-  const fullSpokenText = language === 'hi-IN'
-    ? `${translatedCropName} कृषि सलाह: तापमान ${temp} डिग्री सेल्सियस है, वर्षा की संभावना ${rainProb} प्रतिशत, हवा की गति ${wind} किलोमीटर प्रति घंटा है। ${advisoryBody} ${sprayRecommendation} कीट चेतावनी: ${pestManagement.pathogen}। ${pestManagement.preventiveAction}`
-    : language === 'bn-IN'
-    ? `${translatedCropName} কৃষি পরামর্শ: তাপমাত্রা ${temp} ডিগ্রি সেলসিয়াস, বৃষ্টির সম্ভাবনা ${rainProb} শতাংশ, বাতাসের গতি ${wind} কিলোমিটার প্রতি ঘণ্টা। ${advisoryBody} ${sprayRecommendation} বালাই সতর্কতা: ${pestManagement.pathogen}। ${pestManagement.preventiveAction}`
-    : language === 'pa-IN'
-    ? `${translatedCropName} ਖੇਤੀਬਾੜੀ ਸਲਾਹ: ਤਾਪਮਾਨ ${temp} ਡਿਗਰੀ ਸੈਲਸੀਅਸ ਹੈ, ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ${rainProb} ਪ੍ਰਤੀਸ਼ਤ, ਹਵਾ ਦੀ ਗਤੀ ${wind} ਕਿਲੋਮੀਟਰ ਪ੍ਰਤੀ ਘੰਟਾ ਹੈ। ${advisoryBody} ${sprayRecommendation}`
-    : `${translatedCropName} Advisory for ${currentWeather?.locationName || 'Local Panchayat'}. Temperature is ${temp} degrees Celsius, rain probability ${rainProb} percent, wind speed ${wind} kilometers per hour. ${advisoryBody} ${sprayRecommendation} Pest Alert: ${pestManagement.pathogen}. ${pestManagement.preventiveAction}`;
+  // Generate authentic conversational advisory text tailored to each Bhashini female voice
+  const buildSpokenAdvisoryForLanguage = (targetLang: SupportedLanguage): string => {
+    const cropName = getTranslation(targetLang, crop.key);
+    const pMgt = getCropPestManagement(crop.key, pestInfo.pestName, targetLang);
+    const locName = selectedPanchayat?.name || currentWeather?.locationName || 'West Bengal';
+
+    if (targetLang === 'bn-IN') {
+      let bodyText = '';
+      let sprayText = '';
+      if (rainProb >= 40) {
+        bodyText = `বৃষ্টির সম্ভাবনা বেশি, ${rainProb} শতাংশ। কীটনাশক বা ছত্রাকনাশক স্প্রে এবং সারের উপরি প্রয়োগ আপাতত স্থগিত রাখুন। জমিতে জল নিষ্কাশন নিশ্চিত করুন।`;
+        sprayText = `বৃষ্টির আশঙ্কায় স্প্রে করা অনুচিত।`;
+      } else if (temp >= 32) {
+        bodyText = `উচ্চ তাপমাত্রার সতর্কতা, ${temp} ডিগ্রি সেলসিয়াস। ফসলে আর্দ্রতার টান কমাতে ভোরে অথবা সন্ধ্যায় হালকা সেচ দিন।`;
+        sprayText = isSprayFavourable
+          ? `ভোরের স্প্রে করার জন্য অত্যন্ত অনুকূল সময়, বাতাসের গতিবেগ ${wind} কিলোমিটার প্রতি ঘণ্টা।`
+          : `স্প্রে করা অনুচিত, কারণ বাতাসের গতিবেগ বেশি।`;
+      } else {
+        bodyText = `${cropName} ফসলের জন্য বর্তমান আবহাওয়া অনুকূল। জমিতে প্রয়োজনীয় আর্দ্রতা বজায় রাখুন।`;
+        sprayText = `আজ সকালে স্প্রে করার জন্য শান্ত ও অনুকূল পরিবেশ রয়েছে।`;
+      }
+      return `${cropName} কৃষি পরামর্শ। ${locName} এলাকার আবহাওয়া পূর্বাভাস: তাপমাত্রা ${temp} ডিগ্রি সেলসিয়াস, বৃষ্টির সম্ভাবনা ${rainProb} শতাংশ, বাতাসের গতিবেগ ${wind} কিলোমিটার প্রতি ঘণ্টা। ${bodyText} ${sprayText} বালাই সতর্কতা: ${pMgt.pathogen}। সুরক্ষামূলক পরামর্শ: ${pMgt.preventiveAction}`;
+    }
+
+    if (targetLang === 'hi-IN') {
+      let bodyText = '';
+      let sprayText = '';
+      if (rainProb >= 40) {
+        bodyText = `वर्षा की संभावना अधिक है, ${rainProb} प्रतिशत। कीटनाशक छिड़काव और खाद का प्रयोग टालें। जल निकासी का ध्यान रखें।`;
+        sprayText = `बारिश के कारण छिड़काव के लिए प्रतिकूल समय है।`;
+      } else if (temp >= 32) {
+        bodyText = `उच्च तापमान चेतावनी, ${temp} डिग्री सेल्सियस। फसलों को नमी के तनाव से बचाने के लिए सुबह या शाम को हल्की सिंचाई करें।`;
+        sprayText = isSprayFavourable
+          ? `सुबह के समय छिड़काव के लिए अनुकूल मौसम है, हवा की गति ${wind} किलोमीटर प्रति घंटा है।`
+          : `हवा की गति अधिक होने के कारण छिड़काव टालें।`;
+      } else {
+        bodyText = `${cropName} फसल के लिए मौसम अनुकूल बना हुआ है। फसल की नियमित निगरानी रखें।`;
+        sprayText = `कीटनाशक छिड़काव के लिए आज का मौसम अनुकूल है।`;
+      }
+      return `${cropName} कृषि सलाह। ${locName} क्षेत्र का मौसम पूर्वानुमान: तापमान ${temp} डिग्री सेल्सियस, वर्षा की संभावना ${rainProb} प्रतिशत, हवा की गति ${wind} किलोमीटर प्रति घंटा। ${bodyText} ${sprayText} कीट चेतावनी: ${pMgt.pathogen}। अनुशंसित उपाय: ${pMgt.preventiveAction}`;
+    }
+
+    if (targetLang === 'pa-IN') {
+      let bodyText = rainProb >= 40
+        ? `ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ਜ਼ਿਆਦਾ ਹੈ (${rainProb} ਪ੍ਰਤੀਸ਼ਤ)। ਦਵਾਈ ਦਾ ਛਿੜਕਾਅ ਰੋਕੋ।`
+        : `ਮੌਸਮ ਫ਼ਸਲ ਲਈ ਅਨੁਕੂਲ ਹੈ। ਨਿਯਮਤ ਨਿਗਰਾਨੀ ਰੱਖੋ।`;
+      let sprayText = isSprayFavourable ? `ਛਿੜਕਾਅ ਲਈ ਸਵੇਰ ਦਾ ਸਮਾਂ ਵਧੀਆ ਹੈ।` : `ਤੇਜ਼ ਹਵਾ ਕਰਕੇ ਛਿੜਕਾਅ ਨਾ ਕਰੋ।`;
+      return `${cropName} ਖੇਤੀਬਾੜੀ ਸਲਾਹ। ${locName} ਖੇਤਰ: ਤਾਪਮਾਨ ${temp} ਡਿਗਰੀ ਸੈਲਸੀਅਸ, ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ${rainProb} ਪ੍ਰਤੀਸ਼ਤ, ਹਵਾ ਦੀ ਰਫ਼ਤਾਰ ${wind} ਕਿਲੋਮੀਟਰ। ${bodyText} ${sprayText} ਕੀਟ ਚਿਤਾਵਨੀ: ${pMgt.pathogen}।`;
+    }
+
+    if (targetLang === 'te-IN') {
+      let bodyText = rainProb >= 40
+        ? `వర్షం పడే అవకాశం ఎక్కువగా ఉంది (${rainProb} శాతం). మందుల పిచికారీని వాయిదా వేయండి.`
+        : `వాతావరణం అనుకూలంగా ఉంది. పంటను గమనిస్తూ ఉండండి.`;
+      let sprayText = isSprayFavourable ? `ఉదయం వేళ పిచికారీ చేయడానికి అనుకూలం.` : `గాలి వేగం ఎక్కువగా ఉన్నందున పిచికారీ చేయవద్దు.`;
+      return `${cropName} వ్యవసాయ సలహా. ${locName} ప్రాంతం: ఉష్ణోగ్రత ${temp} డిగ్రీల సెల్సియస్, వర్షం సంభావ్యత ${rainProb} శాతం, గాలి వేగం ${wind} కిలోమీటర్లు. ${bodyText} ${sprayText} తెగుళ్ల హెచ్చరిక: ${pMgt.pathogen}.`;
+    }
+
+    if (targetLang === 'as-IN') {
+      let bodyText = rainProb >= 40
+        ? `বৰষুণৰ সম্ভাৱনা বেছি (${rainProb} শতাংশ)। স্প্ৰে কৰা বন্ধ ৰাখক।`
+        : `বতৰ খেতিৰ বাবে অনুকূল। নিয়মীয়া যত্ন লওক।`;
+      let sprayText = isSprayFavourable ? `পুৱাৰ ভাগত স্প্ৰে কৰিবলৈ অনুকূল।` : `বতাহ বেছি হোৱাৰ বাবে স্প্ৰে কৰা অনুচিত।`;
+      return `${cropName} কৃষি পৰামৰ্শ। ${locName} অঞ্চল: উষ্ণতা ${temp} ডিগ্ৰী চেলচিয়াছ, বৰষুণৰ সম্ভাৱনা ${rainProb} শতাংশ, বতাহৰ গতি ${wind} কিলোমিটাৰ। ${bodyText} ${sprayText} সতৰ্কতা: ${pMgt.pathogen}।`;
+    }
+
+    if (targetLang === 'or-IN') {
+      let bodyText = rainProb >= 40
+        ? `ବର୍ଷା ସମ୍ଭାବନା ଅଧିକ ରହିଛି (${rainProb} ପ୍ରତିଶତ)। କୀଟନାଶକ ପ୍ରୟୋଗ ସ୍ଥଗିତ ରଖନ୍ତୁ।`
+        : `ପାଣିପାଗ ଅନୁକୂଳ ରହିଛି। ନିୟମିତ ତଦାରଖ କରନ୍ତୁ।`;
+      let sprayText = isSprayFavourable ? `ସକାଳ ସମୟରେ ସ୍ପ୍ରେ କରିବା ଅନୁକୂଳ।` : `ପବନର ବେଗ ଅଧିକ ଥିବାରୁ ସ୍ପ୍ରେ କରନ୍ତୁ ନାହିଁ।`;
+      return `${cropName} କୃଷି ପରାମର୍ଶ। ${locName} ଅଞ୍ଚଳ: ତାପମାତ୍ରା ${temp} ଡିଗ୍ରୀ ସେଲସିୟସ, ବର୍ଷା ସମ୍ଭାବନା ${rainProb} ପ୍ରତିଶତ, ପବନର ବେଗ ${wind} କିଲୋମିଟର। ${bodyText} ${sprayText} କୀଟ ସତର୍କତା: ${pMgt.pathogen}।`;
+    }
+
+    // Default English
+    let bodyText = rainProb >= 40
+      ? `Rain probability is high (${rainProb} percent). Postpone pesticide or fungicide application and top-dressing fertilizers. Ensure proper field drainage to prevent root rot.`
+      : temp >= 32
+      ? `High temperature alert (${temp} degrees Celsius). Provide light, frequent micro-irrigation during early morning or late evening to mitigate moisture stress.`
+      : `Microclimate conditions are optimal for ${crop.nameEn} during ${crop.growthStage}. Maintain standard soil moisture and monitor for localized pest emergence.`;
+    let sprayText = isSprayFavourable
+      ? `Favourable conditions for early morning spraying (07:00 AM to 10:00 AM). Wind speed ${wind} kilometers per hour is safe.`
+      : `Unfavourable for spraying. Wind speed ${wind} kilometers per hour exceeds the safe fifteen kilometer per hour threshold.`;
+    return `${crop.nameEn} Precision Agromet Advisory for ${locName}. Current forecast: temperature ${temp} degrees Celsius, rain probability ${rainProb} percent, wind speed ${wind} kilometers per hour. ${bodyText} ${sprayText} Pest Alert: ${pMgt.pathogen}. Recommended action: ${pMgt.preventiveAction}`;
+  };
 
   const handlePlayVoice = () => {
     if (isPlayingAudio) {
       stopSpeaking();
       setIsPlayingAudio(false);
     } else {
-      speakText(fullSpokenText, language, {
+      const textToSpeak = buildSpokenAdvisoryForLanguage(voiceLang);
+      speakText(textToSpeak, voiceLang, {
         onStart: () => setIsPlayingAudio(true),
         onEnd: () => setIsPlayingAudio(false),
         onError: () => setIsPlayingAudio(false)
@@ -306,7 +391,7 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
                   : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
               }`}>
                 <Sprout className="w-3 h-3 text-emerald-500" />
-                <span>ICAR-CCARI & IMD GKMS Advisory Protocol</span>
+                <span>ICAR-CRIJAF & IMD GKMS Advisory Protocol</span>
               </div>
               <h2 className={`text-2xl font-black ${
                 theme === 'light' ? 'text-slate-900' : 'text-white'
@@ -484,56 +569,142 @@ export const CropAdvisoryModal: React.FC<CropAdvisoryModalProps> = ({
 
         </div>
 
-        {/* Modal Footer with Voice Playback (TTS) & Close Button */}
-        <div className={`p-4 border-t flex items-center justify-between gap-3 ${
+        {/* Modal Footer with Bhashini Advisory Voice Controls & Close Button */}
+        <div className={`p-4 border-t flex flex-col gap-3.5 ${
           theme === 'light'
-            ? 'bg-slate-100 border-slate-200'
-            : 'bg-slate-950 border-slate-800'
+            ? 'bg-gradient-to-r from-slate-100 via-white to-slate-100 border-slate-200'
+            : 'bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-slate-800'
         }`}>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handlePlayVoice}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-md ${
-                isPlayingAudio
-                  ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                  : 'bg-emerald-600 hover:bg-emerald-500 text-white'
-              }`}
-            >
-              {isPlayingAudio ? (
-                <>
-                  <Square className="w-4 h-4 fill-current" />
-                  <span>{getTranslation(language, 'stop_audio')}</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-4 h-4" />
-                  <span>{getTranslation(language, 'listen_advisory')}</span>
-                </>
-              )}
-            </button>
-            {isPlayingAudio && (
-              <span className={`text-[11px] font-mono animate-pulse flex items-center gap-1 ${
-                theme === 'light' ? 'text-emerald-800 font-bold' : 'text-emerald-400'
-              }`}>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                Speaking ({LANGUAGES.find(l => l.code === language)?.nativeName || language})...
+          {/* Top Bhashini Gov Certification & Language Switcher Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-slate-200/80 dark:border-slate-800/80">
+            <div className="flex items-center gap-2">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 text-orange-700 dark:text-orange-400 border border-orange-500/20">
+                <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-ping" />
+                Digital India Bhashini
               </span>
-            )}
+              <a
+                href="https://bhashini.gov.in"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                title="MeitY National Language Translation Mission"
+              >
+                bhashini.gov.in
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <span className={`text-[11px] hidden sm:inline ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
+                • 100% Female Humanized Agromet Voices
+              </span>
+            </div>
+
+            {/* Language voice selection pill tabs */}
+            <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
+              <span className={`text-[11px] font-semibold flex items-center gap-1 ${theme === 'light' ? 'text-slate-700' : 'text-slate-300'}`}>
+                <Languages className="w-3.5 h-3.5 text-emerald-500" />
+                Voice:
+              </span>
+              {LANGUAGES.map(langItem => {
+                const profile = BHASHINI_VOICE_PROFILES[langItem.code];
+                const isSelected = voiceLang === langItem.code;
+                return (
+                  <button
+                    key={langItem.code}
+                    onClick={() => {
+                      if (isPlayingAudio) stopSpeaking();
+                      setVoiceLang(langItem.code);
+                    }}
+                    title={`${langItem.name} - ${profile?.voiceName || 'Female Voice'} (${profile?.roleTitle || ''})`}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all flex items-center gap-1 cursor-pointer border ${
+                      isSelected
+                        ? 'bg-emerald-600 border-emerald-500 text-white shadow-sm font-semibold'
+                        : theme === 'light'
+                        ? 'bg-white hover:bg-slate-200 border-slate-300 text-slate-700'
+                        : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
+                    }`}
+                  >
+                    <span>{langItem.nativeName}</span>
+                    <span className="text-[9px] opacity-80">
+                      ({profile?.voiceName.split(' ')[0] || 'Female'})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <button
-            onClick={() => {
-              handleStopVoice();
-              onClose();
-            }}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-              theme === 'light'
-                ? 'bg-white hover:bg-slate-200 border-slate-300 text-slate-800 shadow-sm'
-                : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-            }`}
-          >
-            {getTranslation(language, 'close', 'Close')}
-          </button>
+          {/* Active Voice Persona Banner & Playback Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handlePlayVoice}
+                className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 transition-all cursor-pointer shadow-md ${
+                  isPlayingAudio
+                    ? 'bg-amber-600 hover:bg-amber-500 text-white ring-2 ring-amber-400/50'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white ring-2 ring-emerald-500/20 hover:scale-[1.02]'
+                }`}
+              >
+                {isPlayingAudio ? (
+                  <>
+                    <Square className="w-4 h-4 fill-current" />
+                    <span>{getTranslation(voiceLang, 'stop_audio', 'Stop Voice')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-4 h-4" />
+                    <span>
+                      {getTranslation(voiceLang, 'listen_advisory', 'Listen Advisory (Voice)')}
+                    </span>
+                  </>
+                )}
+              </button>
+
+              {/* Active Voice Persona & Equalizer Waveform indicator */}
+              <div className="flex items-center gap-2">
+                {isPlayingAudio ? (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                    {/* Animated sound wave bars */}
+                    <div className="flex items-end gap-0.5 h-4">
+                      <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:0ms] h-3" />
+                      <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:150ms] h-4" />
+                      <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:300ms] h-2" />
+                      <span className="w-1 bg-emerald-500 rounded-full animate-bounce [animation-delay:450ms] h-3.5" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                        Speaking: {BHASHINI_VOICE_PROFILES[voiceLang]?.voiceName || 'Female Voice'} (Female)
+                      </span>
+                      <span className="text-[9px] text-slate-500 dark:text-slate-400 font-mono">
+                        {BHASHINI_VOICE_PROFILES[voiceLang]?.roleTitle || 'Agromet Advisory Specialist'}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className={`text-[11px] flex items-center gap-1.5 ${
+                    theme === 'light' ? 'text-slate-600' : 'text-slate-400'
+                  }`}>
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    <span>
+                      Active Voice: <strong className="text-slate-800 dark:text-slate-200">{BHASHINI_VOICE_PROFILES[voiceLang]?.voiceName || 'Female Voice'}</strong> (Female • {BHASHINI_VOICE_PROFILES[voiceLang]?.languageName})
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                handleStopVoice();
+                onClose();
+              }}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                theme === 'light'
+                  ? 'bg-white hover:bg-slate-200 border-slate-300 text-slate-800 shadow-sm'
+                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+              }`}
+            >
+              {getTranslation(language, 'close', 'Close')}
+            </button>
+          </div>
         </div>
 
       </div>

@@ -187,3 +187,10 @@ button, a, select, [role="button"] {
   cursor: pointer !important;
 }
 
+/* Leaflet Top-Level Labels Pane (Places, Cities & Districts rendered cleanly above polygon overlays) */
+.leaflet-pane.leaflet-labelsPane-pane {
+  z-index: 650 !important;
+  pointer-events: none !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.95)) contrast(1.2) brightness(1.08);
+}
+

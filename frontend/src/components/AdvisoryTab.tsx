@@ -38,13 +38,13 @@ export const AdvisoryTab: React.FC<AdvisoryTabProps> = ({ selectedPanchayat }) =
             Agro-Meteorological Advisory & Farm Action Windows
           </h1>
           <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-            Panchayat: <strong>{selectedPanchayat?.name || 'Selected GP'}</strong> ({selectedPanchayat?.lgd_code}) • Dominant System: <strong>{advisoryData?.dominant_cropping_system || 'Paddy, Cashew, Coconut'}</strong>
+            Panchayat: <strong>{selectedPanchayat?.name || 'Selected GP'}</strong> ({selectedPanchayat?.lgd_code}) • Dominant System: <strong>{advisoryData?.dominant_cropping_system || 'Aman Paddy, Jute, Mustard'}</strong>
           </p>
         </div>
 
         <div className="bio-card-elevated">
           <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>SCIENTIFIC BODIES</div>
-          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#34d399' }}>ICAR-CCARI & IMD GKMS</div>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#34d399' }}>ICAR-CRIJAF & IMD GKMS</div>
           <div style={{ fontSize: '0.7rem', color: '#64748b' }}>Verified Field Protocols</div>
         </div>
       </div>

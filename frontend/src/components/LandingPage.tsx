@@ -108,7 +108,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onSelectRole, pilotReg
               <div className="space-y-3 mb-8 text-xs text-slate-300">
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>402 Gram Panchayat Interactive Map (MoES Standard Palette)</span>
+                  <span>1,650 Gram Panchayat Cadastral Map (MoES Standard Palette)</span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -116,7 +116,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onSelectRole, pilotReg
                 </div>
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>ICAR-CCARI Pesticide Spray Windows & Crop Alerts</span>
+                  <span>ICAR-CRIJAF & IMD GKMS Advisory Windows & Crop Alerts</span>
                 </div>
               </div>
             </div>
