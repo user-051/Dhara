@@ -163,6 +163,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     // Agro-Operational Matrix (USP 4)
     op_matrix_title: 'Agro-Operational Windows (Today)',
     op_matrix_subtitle: 'Deterministic suitability windows calculated from microclimate thresholds & ICAR rules',
+    op_sowing: 'Sowing & Seedbed Preparation',
     op_spray: 'Pesticide & Foliar Spray',
     op_fertilizer: 'Fertilizer Top-Dressing',
     op_harvest: 'Harvesting & Sun Drying',
@@ -172,6 +173,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     status_restricted: 'RESTRICTED / POSTPONE',
     best_window: 'Recommended Window',
     listen_schedule: 'Listen Schedule (Voice)',
+    share_whatsapp: 'Share on WhatsApp',
+    sms_broadcast: 'Rural SMS Gateway',
+    aws_stations: 'IMD AWS Ground Stations',
 
     // Intra-Block Differential & Anomaly Engine (USPs 3 & 5)
     diff_engine_title: 'Intra-Block Differential & Anomaly Engine',
@@ -328,6 +332,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     // Agro-Operational Matrix (USP 4)
     op_matrix_title: 'कृषि कार्य अनुकूलता समय (आज)',
     op_matrix_subtitle: 'सूक्ष्म जलवायु मानकों एवं आईसीएआर नियमों पर आधारित सटीक कृषि समय सारिणी',
+    op_sowing: 'बुआई एवं बीज रोपण अनुकूलता',
     op_spray: 'कीटनाशक व पर्णीय छिड़काव',
     op_fertilizer: 'खाद की टॉप-ड्रेसिंग (यूरिया)',
     op_harvest: 'फसल कटाई व धूप में सुखाना',
@@ -337,6 +342,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     status_restricted: 'स्थगित रखें / प्रतिकूल',
     best_window: 'अनुशंसित समय',
     listen_schedule: 'समय सारिणी सुनें (आवाज)',
+    share_whatsapp: 'व्हाट्सएप पर भेजें',
+    sms_broadcast: 'ग्रामीण एसएमएस गेटवे',
+    aws_stations: 'आईएमडी एडब्ल्यूएस स्टेशन',
 
     // Intra-Block Differential & Anomaly Engine (USPs 3 & 5)
     diff_engine_title: 'प्रखंड स्तरीय सूक्ष्म जलवायु अंतर एवं विसंगति विश्लेषक',
@@ -493,6 +501,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     // Agro-Operational Matrix (USP 4)
     op_matrix_title: 'আজকের কৃষি কাজ উপযোগিতা সময়',
     op_matrix_subtitle: 'মাইক্রোক্লাইমেট মানদণ্ড ও আইসিএআর নিয়মের ভিত্তিতে নির্ধারিত সঠিক সময়',
+    op_sowing: 'বপন ও বীজতলা প্রস্তুতি',
     op_spray: 'কীটনাশক ও ফলিয়ার স্প্রে',
     op_fertilizer: 'সার উপরি-প্রয়োগ (ইউরিয়া)',
     op_harvest: 'ফসল তোলা ও রোদে শুকানো',
@@ -502,6 +511,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     status_restricted: 'স্থগিত রাখুন / প্রতিকূল',
     best_window: 'সুপারিশকৃত সময়',
     listen_schedule: 'সময়সূচি শুনুন (ভয়েস)',
+    share_whatsapp: 'হোয়াটসঅ্যাপে পাঠান',
+    sms_broadcast: 'গ্রামীণ এসএমএস গেটওয়ে',
+    aws_stations: 'আইএমডি এডব্লিউএস স্টেশন',
 
     // Intra-Block Differential & Anomaly Engine (USPs 3 & 5)
     diff_engine_title: 'ব্লক স্তরের মাইক্রোক্লাইমেট পার্থক্য ও অসঙ্গতি ইঞ্জিন',
@@ -1464,12 +1476,18 @@ export function formatDropdownOption(englishName: string, lang: SupportedLanguag
 // ============================================================================
 
 export function getOperationWindowText(
-  opId: 'spray' | 'fertilizer' | 'harvest' | 'irrigation',
+  opId: 'spray' | 'fertilizer' | 'harvest' | 'irrigation' | 'sowing',
   status: 'OPTIMAL' | 'CAUTION' | 'RESTRICTED',
   lang: SupportedLanguage
 ): string {
   if (lang === 'hi-IN') {
     switch (opId) {
+      case 'sowing':
+        return status === 'OPTIMAL'
+          ? 'अनुकूल बुआई समय (बीज अंकुरण हेतु पर्याप्त नमी)'
+          : status === 'CAUTION'
+          ? 'सतर्कता बरतें (हल्की सिंचाई के साथ बीज बोएं)'
+          : 'बुआई स्थगित रखें (भारी वर्षा से बीज बहने व सड़ने का खतरा)';
       case 'spray':
         return status === 'OPTIMAL'
           ? 'सुबह 07:00 - 10:00 बजे (शांत सुबह)'
@@ -1499,6 +1517,12 @@ export function getOperationWindowText(
 
   if (lang === 'bn-IN') {
     switch (opId) {
+      case 'sowing':
+        return status === 'OPTIMAL'
+          ? 'অনুকূল বপন সময় (বীজ অঙ্কুরোদগমের সেরা আর্দ্রতা)'
+          : status === 'CAUTION'
+          ? 'সতর্কতা অবলম্বন করুন (হালকা সেচ দিয়ে বীজ বপন করুন)'
+          : 'বপন স্থগিত রাখুন (ভারী বৃষ্টিতে বীজ ভেসে যাওয়া ও পচনের ঝুঁকি)';
       case 'spray':
         return status === 'OPTIMAL'
           ? 'সকাল ০৭:০০ - ১০:০০ টা (শান্ত সকাল)'
@@ -1528,6 +1552,12 @@ export function getOperationWindowText(
 
   // English default
   switch (opId) {
+    case 'sowing':
+      return status === 'OPTIMAL'
+        ? 'Optimal Sowing Window (Favourable Germination Moisture)'
+        : status === 'CAUTION'
+        ? 'Moderate Window (Pre-irrigate before seed drill)'
+        : 'Hold Sowing (Heavy Rain Runoff & Seed Rot Hazard)';
     case 'spray':
       return status === 'OPTIMAL'
         ? '07:00 AM - 10:00 AM (Calm Morning)'
@@ -1556,12 +1586,14 @@ export function getOperationWindowText(
 }
 
 export function getActionAdviceText(
-  opId: 'spray' | 'fertilizer' | 'harvest' | 'irrigation',
+  opId: 'spray' | 'fertilizer' | 'harvest' | 'irrigation' | 'sowing',
   status: 'OPTIMAL' | 'CAUTION' | 'RESTRICTED',
   lang: SupportedLanguage
 ): string {
   if (lang === 'hi-IN') {
     switch (opId) {
+      case 'sowing':
+        return status === 'OPTIMAL' ? 'बुआई उत्तम' : status === 'CAUTION' ? 'हल्की सिंचाई करें' : 'बुआई टालें';
       case 'spray':
         return status === 'OPTIMAL' ? 'छिड़काव सुरक्षित' : status === 'CAUTION' ? 'शांत घंटों में करें' : 'छिड़काव टालें';
       case 'fertilizer':
@@ -1575,6 +1607,8 @@ export function getActionAdviceText(
 
   if (lang === 'bn-IN') {
     switch (opId) {
+      case 'sowing':
+        return status === 'OPTIMAL' ? 'বপনের জন্য আদর্শ' : status === 'CAUTION' ? 'হালকা সেচ দিন' : 'বপন স্থগিত রাখুন';
       case 'spray':
         return status === 'OPTIMAL' ? 'স্প্রে করা নিরাপদ' : status === 'CAUTION' ? 'শান্ত সময়ে করুন' : 'স্প্রে স্থগিত রাখুন';
       case 'fertilizer':
@@ -1587,6 +1621,8 @@ export function getActionAdviceText(
   }
 
   switch (opId) {
+    case 'sowing':
+      return status === 'OPTIMAL' ? 'Ideal for sowing' : status === 'CAUTION' ? 'Pre-soak seedbed' : 'Delay sowing';
     case 'spray':
       return status === 'OPTIMAL' ? 'Safe to proceed' : status === 'CAUTION' ? 'Observe calm hours' : 'Delay application';
     case 'fertilizer':
@@ -1610,6 +1646,9 @@ export function getTriggerLabel(labelKey: string, lang: SupportedLanguage): stri
       case 'Humidity': return 'आर्द्रता';
       case 'Temp': return 'तापमान';
       case 'Evap Loss': return 'वाष्पीकरण हानि';
+      case 'Soil Moisture': return 'मृदा नमी';
+      case 'Seed Rot Risk': return 'बीज सड़न जोखिम';
+      case 'Germination': return 'अंकुरण स्थिति';
       default: return labelKey;
     }
   }
@@ -1625,6 +1664,9 @@ export function getTriggerLabel(labelKey: string, lang: SupportedLanguage): stri
       case 'Humidity': return 'আর্দ্রতা';
       case 'Temp': return 'তাপমাত্রা';
       case 'Evap Loss': return 'বাষ্পীভবন ক্ষতি';
+      case 'Soil Moisture': return 'মাটির আর্দ্রতা';
+      case 'Seed Rot Risk': return 'বীজ পচনের ঝুঁকি';
+      case 'Germination': return 'অঙ্কুরোদগম অবস্থা';
       default: return labelKey;
     }
   }

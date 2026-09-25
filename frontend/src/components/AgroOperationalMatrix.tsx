@@ -1,6 +1,7 @@
 import {
   CheckCircle2, AlertTriangle, XCircle, Clock, Loader2,
-  Droplets, Wind, Sun, Sprout, ShieldAlert, Sparkles, HelpCircle
+  Droplets, Wind, Sun, Sprout, ShieldAlert, Sparkles, HelpCircle,
+  Share2
 } from 'lucide-react';
 import {
   SupportedLanguage,
@@ -24,7 +25,7 @@ interface AgroOperationalMatrixProps {
 export type OperationStatus = 'OPTIMAL' | 'CAUTION' | 'RESTRICTED';
 
 interface OperationItem {
-  id: 'spray' | 'fertilizer' | 'harvest' | 'irrigation';
+  id: 'spray' | 'fertilizer' | 'harvest' | 'irrigation' | 'sowing';
   titleKey: string;
   icon: React.ElementType;
   status: OperationStatus;
@@ -116,6 +117,25 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
   const humidity = currentWeather.humidity;
   const precipSum = forecast7Day[0]?.precipitationSum ?? 0.0;
 
+  // 0. Sowing & Seedbed Preparation Calculation (ICAR / CRIDA Agromet Rule)
+  const isSowingHold = rainProb >= 65 || precipSum >= 12.0;
+  const isSowingOptimal = (rainProb >= 20 && rainProb <= 55 && temp >= 22 && temp <= 32) || (precipSum >= 1.0 && precipSum <= 6.0);
+  const sowingStatus: OperationStatus = isSowingHold ? 'RESTRICTED' : isSowingOptimal ? 'OPTIMAL' : 'CAUTION';
+
+  const sowingWindow = getOperationWindowText('sowing', sowingStatus, language);
+
+  const sowingReason = sowingStatus === 'OPTIMAL'
+    ? (language === 'hi-IN' ? 'जड़ क्षेत्र में पर्याप्त नमी और 22-32°C तापमान। बीज अंकुरण एवं रोपण के लिए सर्वोत्तम स्थिति।'
+       : language === 'bn-IN' ? 'মাটিতে পরিমিত আর্দ্রতা এবং ২২-৩২°সে তাপমাত্রা। বীজ অঙ্কুরোদগম ও রোপণের জন্য সেরা পরিবেশ।'
+       : 'Optimal seed-zone moisture and 22-32°C temperature. Excellent conditions for germination.')
+    : sowingStatus === 'CAUTION'
+    ? (language === 'hi-IN' ? 'मध्यम शुष्क स्थिति। बीज बोने से पहले क्यारी में हल्की पलेवा (सिंचाई) करें।'
+       : language === 'bn-IN' ? 'স্বল্প আর্দ্রতার অবস্থা। বীজ বপনের পূর্বে জমিতে হালকা রস নিশ্চিত করুন।'
+       : 'Moderate moisture deficit. Pre-irrigate seedbed prior to seed drilling.')
+    : (language === 'hi-IN' ? `भारी बारिश (${rainProb}%, ${precipSum} मिमी) से खेत में जलभराव एवं बीज बहने/सड़ने का गंभीर खतरा।`
+       : language === 'bn-IN' ? `ভারী বৃষ্টির আশঙ্কায় (${rainProb}%, ${precipSum} মিমি) জমিতে জল জমে বীজ পচা ও ভেসে যাওয়ার ঝুঁকি।`
+       : `Heavy rain risk (${rainProb}%, ${precipSum}mm). Severe risk of seed wash-off, soil crusting, and rot.`);
+
   // 1. Pesticide / Fungicide Spray Window Calculation
   const isSprayOptimal = wind <= 14 && rainProb < 25 && precipSum < 1.0;
   const isSprayCaution = wind <= 18 && rainProb < 45 && precipSum < 3.0;
@@ -194,6 +214,20 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
 
   const operations: OperationItem[] = [
     {
+      id: 'sowing',
+      titleKey: 'op_sowing',
+      icon: Sprout,
+      status: sowingStatus,
+      windowText: sowingWindow,
+      scientificReason: sowingReason,
+      triggers: [
+        { label: getTriggerLabel('Soil Moisture', language), value: getTriggerValue(sowingStatus === 'OPTIMAL' ? 'Optimal' : sowingStatus === 'RESTRICTED' ? 'High Risk' : 'Low', language), isWarning: sowingStatus === 'RESTRICTED' },
+        { label: getTriggerLabel('Seed Rot Risk', language), value: getTriggerValue(sowingStatus === 'RESTRICTED' ? 'High Risk' : 'Low', language), isWarning: sowingStatus === 'RESTRICTED' },
+        { label: getTriggerLabel('Threshold', language), value: language === 'hi-IN' ? 'वर्षा < 12 मिमी, 22-32°C' : language === 'bn-IN' ? 'বৃষ্টি < ১২ মিমি, ২২-৩২°সে' : 'Rain < 12mm, 22-32°C' }
+      ],
+      actionAdvice: getActionAdviceText('sowing', sowingStatus, language)
+    },
+    {
       id: 'spray',
       titleKey: 'op_spray',
       icon: Droplets,
@@ -215,7 +249,7 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
       windowText: fertWindow,
       scientificReason: fertReason,
       triggers: [
-        { label: getTriggerLabel('Precipitation', language), value: `${precipSum} ${language === 'hi-IN' ? 'मिमी' : language === 'bn-IN' ? 'মিমি' : 'mm'}`, isWarning: precipSum >= 5.0 },
+        { label: getTriggerLabel('Precipitation', language), value: `${precipSum} ${language === 'hi-IN' ? 'मिमी' : language === 'bn-IN' ? 'मिমি' : 'mm'}`, isWarning: precipSum >= 5.0 },
         { label: getTriggerLabel('Soil Leaching', language), value: getTriggerValue(fertStatus === 'RESTRICTED' ? 'High Risk' : 'Low', language), isWarning: fertStatus === 'RESTRICTED' },
         { label: getTriggerLabel('Threshold', language), value: language === 'hi-IN' ? 'वर्षा < 2.0 मिमी' : language === 'bn-IN' ? 'বৃষ্টি < ২.০ মিমি' : 'Rain < 2.0 mm' }
       ],
@@ -250,6 +284,22 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
       actionAdvice: getActionAdviceText('irrigation', irrigStatus, language)
     }
   ];
+
+  const handleShareWhatsApp = () => {
+    const dateStr = new Date().toLocaleDateString(language === 'bn-IN' ? 'bn-BD' : language === 'hi-IN' ? 'hi-IN' : 'en-IN', {
+      weekday: 'short', day: 'numeric', month: 'short'
+    });
+    
+    let text = `🌱 *DHARA AGROMET ADVISORY SCHEDULE*\n📍 *${panchayatName}*\n📅 ${dateStr} | 🌡️ ${temp}°C | 🌧️ ${rainProb}%\n\n`;
+    text += `*TODAY'S 5-OPERATION SCHEDULE:*\n`;
+    operations.forEach(op => {
+      const statusIcon = op.status === 'OPTIMAL' ? '✅' : op.status === 'CAUTION' ? '⚠️' : '⛔';
+      text += `${statusIcon} *${getTranslation(language, op.titleKey)}*: ${op.windowText} (${op.actionAdvice})\n`;
+    });
+    text += `\n_Issued under ICAR-CCARI & IMD GKMS Advisory Protocol_\n_DHARA Precision Agromet Downscaling_`;
+
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+  };
 
   const getStatusBadge = (status: OperationStatus) => {
     switch (status) {
@@ -298,10 +348,22 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
             </p>
           </div>
         </div>
+
+        {/* WhatsApp & Multi-Channel Action */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleShareWhatsApp}
+            title={getTranslation(language, 'share_whatsapp')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all active:scale-95 cursor-pointer"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>{getTranslation(language, 'share_whatsapp')}</span>
+          </button>
+        </div>
       </div>
 
-      {/* 4 Operations Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      {/* 5 Operations Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {operations.map((op) => {
           const Icon = op.icon;
           return (
