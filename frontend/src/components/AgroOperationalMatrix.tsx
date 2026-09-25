@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import {
   CheckCircle2, AlertTriangle, XCircle, Clock, Loader2,
   Droplets, Wind, Sun, Sprout, ShieldAlert, Sparkles, HelpCircle,
@@ -43,6 +44,8 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
   panchayatName = 'Local Panchayat',
   isLoading = false
 }) => {
+  const [expandedWindows, setExpandedWindows] = useState<Record<string, boolean>>({});
+
   // If loading or live telemetry not ready, render dedicated animated skeleton
   if (isLoading || !currentWeather || forecast7Day.length === 0) {
     return (
@@ -397,17 +400,32 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
                   {getStatusBadge(op.status)}
                 </div>
 
-                {/* Recommended Time Window Banner */}
-                <div className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold mb-2.5 flex items-center gap-2 ${
-                  op.status === 'OPTIMAL'
-                    ? (theme === 'light' ? 'bg-emerald-100 text-emerald-900' : 'bg-emerald-950 text-emerald-300')
-                    : op.status === 'CAUTION'
-                    ? (theme === 'light' ? 'bg-amber-100 text-amber-900' : 'bg-amber-950 text-amber-300')
-                    : (theme === 'light' ? 'bg-rose-100 text-rose-900' : 'bg-rose-950 text-rose-300')
-                }`}>
-                  <Clock className="w-3.5 h-3.5 opacity-75 shrink-0" />
-                  <span className="truncate">{op.windowText}</span>
-                </div>
+                {/* Recommended Time Window Banner - Expandable on hover or click */}
+                {(() => {
+                  const isExpanded = Boolean(expandedWindows[op.id]);
+                  return (
+                    <div
+                      onClick={() => setExpandedWindows(prev => ({ ...prev, [op.id]: !prev[op.id] }))}
+                      title={`${op.windowText} (Click to toggle expansion)`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold mb-2.5 flex items-start gap-2 cursor-pointer transition-all duration-200 select-none group/banner ${
+                        op.status === 'OPTIMAL'
+                          ? (theme === 'light' ? 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200/90' : 'bg-emerald-950 text-emerald-300 hover:bg-emerald-900/70')
+                          : op.status === 'CAUTION'
+                          ? (theme === 'light' ? 'bg-amber-100 text-amber-900 hover:bg-amber-200/90' : 'bg-amber-950 text-amber-300 hover:bg-amber-900/70')
+                          : (theme === 'light' ? 'bg-rose-100 text-rose-900 hover:bg-rose-200/90' : 'bg-rose-950 text-rose-300 hover:bg-rose-900/70')
+                      }`}
+                    >
+                      <Clock className="w-3.5 h-3.5 opacity-75 shrink-0 mt-0.5" />
+                      <span className={`transition-all duration-200 ${
+                        isExpanded
+                          ? 'whitespace-normal break-words leading-tight'
+                          : 'truncate group-hover/banner:whitespace-normal group-hover/banner:break-words group-hover/banner:leading-tight'
+                      }`}>
+                        {op.windowText}
+                      </span>
+                    </div>
+                  );
+                })()}
 
                 {/* Scientific Reason */}
                 <p className={`text-[11px] leading-relaxed mb-3 font-medium ${

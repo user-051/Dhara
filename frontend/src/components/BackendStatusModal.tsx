@@ -29,11 +29,13 @@ export const BackendStatusModal: React.FC<BackendStatusModalProps> = ({
   const health = telemetry?.healthData;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 backdrop-blur-md animate-in fade-in duration-200 ${
+      theme === 'light' ? 'bg-slate-900/40' : 'bg-black/80'
+    }`}>
       <div className={`relative w-full max-w-xl rounded-2xl border shadow-2xl overflow-hidden transition-all ${
         theme === 'light'
-          ? 'bg-white border-slate-200 text-slate-800'
-          : 'bg-slate-900 border-slate-700/80 text-white'
+          ? 'bg-white border-slate-200 text-slate-800 shadow-slate-900/10'
+          : 'bg-slate-900 border-slate-700/80 text-white shadow-black/80'
       }`}>
         {/* Header Ribbon */}
         <div className={`flex items-center justify-between px-5 py-4 border-b ${
@@ -69,7 +71,12 @@ export const BackendStatusModal: React.FC<BackendStatusModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors cursor-pointer"
+            aria-label="Close"
+            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+              theme === 'light'
+                ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+            }`}
           >
             <X className="w-5 h-5" />
           </button>
@@ -133,7 +140,7 @@ export const BackendStatusModal: React.FC<BackendStatusModalProps> = ({
             <div className="space-y-2 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
               <p>
                 <strong>1. क्या मॉडल असली है या डेमो?</strong><br />
-                <strong>XGBoost मॉडल 100% असली (Real) है।</strong> Python बैकएंड में 5 ट्रेंड मॉडल्स (<code className="font-mono text-emerald-400">temperature_max</code>, <code className="font-mono text-emerald-400">rainfall</code>, <code className="font-mono text-emerald-400">humidity</code>, <code className="font-mono text-emerald-400">wind_speed</code>, <code className="font-mono text-emerald-400">temperature_min</code>) लोड हैं। यह मॉडल 27 पर्यावरण व स्थलाकृतिक फीचर्स (SRTM 30m ऊंचाई, ढलान, समुद्र से दूरी, भुवन LULC वनस्पति घनत्व) के आधार पर आधिकारिक मौसम पूर्वानुमान को पंचायत स्तर पर डाउनस्केल करता है।
+                <strong>XGBoost मॉडल 100% असली (Real) है।</strong> Python बैकएंड में 5 ट्रेंड मॉडल्स (<code className="font-mono text-emerald-500 dark:text-emerald-400">temperature_max</code>, <code className="font-mono text-emerald-500 dark:text-emerald-400">rainfall</code>, <code className="font-mono text-emerald-500 dark:text-emerald-400">humidity</code>, <code className="font-mono text-emerald-500 dark:text-emerald-400">wind_speed</code>, <code className="font-mono text-emerald-500 dark:text-emerald-400">temperature_min</code>) लोड हैं। यह मॉडल 27 पर्यावरण व स्थलाकृतिक फीचर्स (SRTM 30m ऊंचाई, ढलान, समुद्र से दूरी, भुवन LULC वनस्पति घनत्व) के आधार पर आधिकारिक मौसम पूर्वानुमान को पंचायत स्तर पर डाउनस्केल करता है।
               </p>
               <p>
                 <strong>2. फिर डेमो/कैश कब काम करता है?</strong><br />
@@ -153,25 +160,35 @@ export const BackendStatusModal: React.FC<BackendStatusModalProps> = ({
               </h4>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[11px]">
-                <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
+                <div className={`p-2.5 rounded-lg border ${
+                  theme === 'light' ? 'bg-white border-slate-200 text-slate-800 shadow-xs' : 'bg-slate-900/60 border-slate-800 text-slate-200'
+                }`}>
                   <div className="text-[10px] text-slate-500 font-sans">App Name</div>
-                  <div className="font-bold text-slate-200 mt-0.5">{health.app_name}</div>
+                  <div className={`font-bold mt-0.5 ${theme === 'light' ? 'text-slate-900' : 'text-slate-200'}`}>{health.app_name}</div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
+                <div className={`p-2.5 rounded-lg border ${
+                  theme === 'light' ? 'bg-white border-slate-200 text-slate-800 shadow-xs' : 'bg-slate-900/60 border-slate-800 text-slate-200'
+                }`}>
                   <div className="text-[10px] text-slate-500 font-sans">Pilot Region</div>
-                  <div className="font-bold text-slate-200 mt-0.5">{health.pilot_region}</div>
+                  <div className={`font-bold mt-0.5 ${theme === 'light' ? 'text-slate-900' : 'text-slate-200'}`}>{health.pilot_region}</div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
+                <div className={`p-2.5 rounded-lg border ${
+                  theme === 'light' ? 'bg-white border-slate-200 text-slate-800 shadow-xs' : 'bg-slate-900/60 border-slate-800 text-slate-200'
+                }`}>
                   <div className="text-[10px] text-slate-500 font-sans">Database Count</div>
-                  <div className="font-bold text-emerald-400 mt-0.5">{health.total_panchayats} Panchayats</div>
+                  <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{health.total_panchayats} Panchayats</div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
+                <div className={`p-2.5 rounded-lg border ${
+                  theme === 'light' ? 'bg-white border-slate-200 text-slate-800 shadow-xs' : 'bg-slate-900/60 border-slate-800 text-slate-200'
+                }`}>
                   <div className="text-[10px] text-slate-500 font-sans">Data Integrity</div>
-                  <div className="font-bold text-sky-400 mt-0.5">{health.data_integrity_check}</div>
+                  <div className="font-bold text-sky-600 dark:text-sky-400 mt-0.5">{health.data_integrity_check}</div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 col-span-2">
+                <div className={`p-2.5 rounded-lg border col-span-2 ${
+                  theme === 'light' ? 'bg-white border-slate-200 text-slate-800 shadow-xs' : 'bg-slate-900/60 border-slate-800 text-slate-200'
+                }`}>
                   <div className="text-[10px] text-slate-500 font-sans">Active Machine Learning Models</div>
-                  <div className="font-bold text-emerald-400 mt-0.5 text-[10px]">
+                  <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 text-[10px]">
                     {health.active_models && health.active_models.length > 0
                       ? health.active_models.join(', ')
                       : 'XGBoost_Residual_v1.0.0 (All 5 Loaded)'}
@@ -183,7 +200,9 @@ export const BackendStatusModal: React.FC<BackendStatusModalProps> = ({
 
           {/* Render Cold Start Hint */}
           {isWakingUp && (
-            <div className="p-3.5 rounded-xl border bg-amber-950/20 border-amber-800/40 text-amber-200 flex items-start gap-2.5">
+            <div className={`p-3.5 rounded-xl border flex items-start gap-2.5 ${
+              theme === 'light' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-amber-950/20 border-amber-800/40 text-amber-200'
+            }`}>
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 animate-pulse" />
               <div className="text-[11px] leading-relaxed">
                 <strong>Render सर्वर अभी स्टार्ट हो रहा है (Cold Boot):</strong><br />

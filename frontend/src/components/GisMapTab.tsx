@@ -269,10 +269,10 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
-    // Pan-India coverage centered on [22.8, 82.5] with full national bounds
+    // Default view zoomed in to West Bengal with full national India satellite bounds
     const map = L.map(mapContainerRef.current, {
-      center: [22.8, 82.5],
-      zoom: 5.5,
+      center: [23.5, 87.8],
+      zoom: 7.5,
       minZoom: 4,
       maxZoom: 18,
       maxBounds: [[5.0, 65.0], [38.5, 100.0]], // Full territorial envelope of India

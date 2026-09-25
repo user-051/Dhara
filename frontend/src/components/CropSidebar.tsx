@@ -141,7 +141,7 @@ export const CropSidebar: React.FC<CropSidebarProps> = ({
   }, [dominantCropStr]);
 
   return (
-    <div className="w-full flex flex-col gap-3 font-sans">
+    <div className="w-full flex flex-col gap-3 font-sans h-full">
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <Sprout className="w-4 h-4 text-emerald-500" />
@@ -168,8 +168,8 @@ export const CropSidebar: React.FC<CropSidebarProps> = ({
         {getTranslation(language, 'click_for_advisory')}
       </p>
 
-      {/* Scrollable list of crops */}
-      <div className="flex flex-col gap-2 max-h-[620px] overflow-y-auto pr-1">
+      {/* Scrollable list of crops expanded to fill available height */}
+      <div className="flex flex-col gap-2 flex-1 overflow-y-auto pr-1">
         {sortedCrops.map((crop) => {
           const isSelected = selectedCropId === crop.id;
           const isLocal = isCropLocalStaple(crop.key, dominantCropStr);

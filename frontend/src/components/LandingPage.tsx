@@ -40,7 +40,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onSelectRole, pilotReg
                   DHA<span className="text-[#0284c7]">R</span><span className="text-[#059669]">A</span>
                 </span>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 font-mono">
-                  SIH26074 • NATIONAL GATEWAY
+                  NATIONAL AGROMET GATEWAY
                 </span>
               </div>
               <p className="text-[11px] font-bold tracking-[0.18em] text-slate-400 uppercase">

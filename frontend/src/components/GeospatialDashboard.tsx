@@ -530,12 +530,13 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
         </div>
       )}
 
-      {/* TWO-COLUMN LAYOUT: Left Column (Crop Sidebar) & Center/Main Column */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
+      {/* TWO-COLUMN TOP SECTION: Left Column (Crop Sidebar) & Right Column (Weather + Operational Matrix) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full items-stretch">
         
         {/* ================= LEFT COLUMN: REGIONAL CROP SIDEBAR (4 cols) ================= */}
-        <div className="lg:col-span-4 flex flex-col gap-4">
-          <div className={`rounded-2xl p-4 border shadow-xl backdrop-blur-xl ${
+        {/* Expands vertically to match the height down till Agro-Operational Windows */}
+        <div className="lg:col-span-4 flex flex-col h-full">
+          <div className={`rounded-2xl p-4 border shadow-xl backdrop-blur-xl h-full flex flex-col ${
             theme === 'light' ? 'bg-white/95 border-slate-200 shadow-slate-200/50' : 'bg-slate-900/95 border-slate-800 shadow-black/50'
           }`}>
             <CropSidebar
@@ -657,9 +658,15 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
             panchayatName={selectedPanchayat?.name || selectedPanchayat?.panchayat_name || curr?.locationName || 'Local Panchayat'}
             isLoading={isLoadingWeather || !curr}
           />
+        </div>
+      </div>
 
-          {/* ================= MICROCLIMATE & SOIL PROFILE CARD ================= */}
-          <div className={`rounded-2xl p-5 border shadow-xl backdrop-blur-xl ${
+      {/* ================= FULL-WIDTH BOTTOM SECTION: SOIL & TERRAIN PROFILE + 7-DAY SUMMARY ================= */}
+      {/* Fills the full width across the dashboard, eliminating the empty left void */}
+      <div className="w-full flex flex-col gap-5">
+
+        {/* ================= MICROCLIMATE & SOIL PROFILE CARD ================= */}
+        <div className={`rounded-2xl p-5 border shadow-xl backdrop-blur-xl w-full ${
             theme === 'light' ? 'bg-white/95 border-slate-200 shadow-slate-200/50' : 'bg-slate-900/95 border-slate-800 shadow-black/50'
           }`}>
             <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/80 pb-3 mb-4">
@@ -884,8 +891,6 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
           </div>
 
         </div>
-
-      </div>
 
       {/* CROP ADVISORY MODAL WITH TTS AUDIO PLAYBACK */}
       {selectedCrop && (

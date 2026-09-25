@@ -183,15 +183,6 @@ export const IntraBlockDifferentialCard: React.FC<IntraBlockDifferentialCardProp
           </div>
         </div>
 
-        {/* Intra-Block Thermal Spread Badge */}
-        <div className={`px-3 py-1.5 rounded-xl border flex items-center gap-2 font-mono text-xs font-bold ${
-          maxSpread >= 1.5
-            ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400'
-            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-        }`}>
-          <TrendingUp className="w-4 h-4" />
-          <span>ΔT Spread: <strong>{maxSpread}°C</strong> ({minTemp}°C - {maxTemp}°C)</span>
-        </div>
       </div>
 
       {/* 2-Part Grid: Left (Biophysical Drivers) & Right (Micro-Hazard Anomalies) */}

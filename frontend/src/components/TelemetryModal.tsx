@@ -139,7 +139,9 @@ export const TelemetryModal: React.FC<TelemetryModalProps> = ({
     : '94.2';
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-150 font-sans">
+    <div className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 backdrop-blur-md animate-in fade-in duration-150 font-sans ${
+      isLight ? 'bg-slate-900/40' : 'bg-slate-950/80'
+    }`}>
       <div className={`relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl p-6 border shadow-2xl transition-colors ${
         isLight
           ? 'bg-white border-slate-200 text-slate-900 shadow-slate-300/60'
