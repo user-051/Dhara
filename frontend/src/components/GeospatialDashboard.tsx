@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Thermometer, Droplet, Wind, Sprout,
   Sun, CloudRain, CloudSun, CheckCircle2, ShieldAlert, Calendar, AlertTriangle, Flame,
-  MapPin, Navigation, Compass, ChevronDown, Loader2, X, Radio
+  MapPin, Navigation, Compass, ChevronDown, Loader2, X
 } from 'lucide-react';
 import { PanchayatItem } from '../types';
 import {
@@ -22,7 +22,6 @@ import { fetchAllPanchayatsList } from '../api/client';
 import { CropSidebar, RegionalCropItem } from './CropSidebar';
 import { CropAdvisoryModal } from './CropAdvisoryModal';
 import { AgroOperationalMatrix } from './AgroOperationalMatrix';
-import { AdvisoryDeliveryModal } from './AdvisoryDeliveryModal';
 
 interface GeospatialDashboardProps {
   selectedPanchayat: PanchayatItem | null;
@@ -54,7 +53,6 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
   const [selectedPanchayatCode, setSelectedPanchayatCode] = useState<string>('');
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [isAlertDismissed, setIsAlertDismissed] = useState<boolean>(false);
-  const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState<boolean>(false);
 
   const curr = liveWeather?.current;
   const forecast7Day: DailyForecastItem[] = liveWeather?.forecast7Day || [];
@@ -446,9 +444,8 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
               </div>
             </div>
 
-            {/* Action Buttons: 2 equal-width columns on mobile, flex on desktop */}
-            <div className="grid grid-cols-2 gap-2.5 w-full sm:w-auto sm:flex sm:items-center shrink-0">
-              {/* 4. GPS Auto-Detect Button */}
+            {/* GPS Auto-Detect Button */}
+            <div className="w-full sm:w-auto shrink-0 flex items-center">
               <button
                 onClick={handleGpsLocate}
                 disabled={isLocating}
@@ -461,16 +458,6 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
                   <Navigation className="w-3.5 h-3.5" />
                 )}
                 <span className="truncate">{isLocating ? (language === 'hi-IN' ? 'स्थान खोज रहे...' : language === 'bn-IN' ? 'অনুসন্ধান...' : 'Detecting...') : getTranslation(language, 'auto_detect_gps')}</span>
-              </button>
-
-              {/* 5. Multi-Channel Advisory Broadcast Trigger */}
-              <button
-                onClick={() => setIsDeliveryModalOpen(true)}
-                className="w-full sm:w-auto px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0 border border-emerald-400/30 active:scale-95"
-                title="Broadcast precision agromet advisory via WhatsApp, rural SMS gateway (mKisan), or emergency alert"
-              >
-                <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-200 shrink-0" />
-                <span className="truncate">{language === 'hi-IN' ? 'सलाह प्रसारण' : language === 'bn-IN' ? 'পরামর্শ প্রচার' : 'Advisory Gateway'}</span>
               </button>
             </div>
           </div>
@@ -916,17 +903,6 @@ export const GeospatialDashboard: React.FC<GeospatialDashboardProps> = ({
           selectedPanchayat={selectedPanchayat}
         />
       )}
-
-      {/* MULTI-CHANNEL ADVISORY BROADCAST MODAL (WHATSAPP, RURAL SMS, DISASTER MGMT) */}
-      <AdvisoryDeliveryModal
-        isOpen={isDeliveryModalOpen}
-        onClose={() => setIsDeliveryModalOpen(false)}
-        panchayatName={selectedPanchayat?.name || selectedPanchayat?.panchayat_name || curr?.locationName || 'Local Panchayat'}
-        currentWeather={curr || null}
-        forecast7Day={forecast7Day}
-        language={language}
-        theme={theme}
-      />
 
     </div>
   );

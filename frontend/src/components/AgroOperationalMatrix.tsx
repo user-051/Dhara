@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2, AlertTriangle, XCircle, Clock, Loader2,
-  Droplets, Wind, Sun, Sprout, ShieldAlert, Sparkles, HelpCircle,
-  Share2
+  Droplets, Wind, Sun, Sprout, ShieldAlert, Sparkles, HelpCircle
 } from 'lucide-react';
 import {
   SupportedLanguage,
@@ -288,22 +287,6 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
     }
   ];
 
-  const handleShareWhatsApp = () => {
-    const dateStr = new Date().toLocaleDateString(language === 'bn-IN' ? 'bn-BD' : language === 'hi-IN' ? 'hi-IN' : 'en-IN', {
-      weekday: 'short', day: 'numeric', month: 'short'
-    });
-    
-    let text = `🌱 *DHARA AGROMET ADVISORY SCHEDULE*\n📍 *${panchayatName}*\n📅 ${dateStr} | 🌡️ ${temp}°C | 🌧️ ${rainProb}%\n\n`;
-    text += `*TODAY'S 5-OPERATION SCHEDULE:*\n`;
-    operations.forEach(op => {
-      const statusIcon = op.status === 'OPTIMAL' ? '✅' : op.status === 'CAUTION' ? '⚠️' : '⛔';
-      text += `${statusIcon} *${getTranslation(language, op.titleKey)}*: ${op.windowText} (${op.actionAdvice})\n`;
-    });
-    text += `\n_Issued under ICAR-CRIJAF & IMD GKMS Advisory Protocol_\n_DHARA Precision Agromet Downscaling_`;
-
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
-  };
-
   const getStatusBadge = (status: OperationStatus) => {
     switch (status) {
       case 'OPTIMAL':
@@ -352,17 +335,6 @@ export const AgroOperationalMatrix: React.FC<AgroOperationalMatrixProps> = ({
           </div>
         </div>
 
-        {/* WhatsApp & Multi-Channel Action */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleShareWhatsApp}
-            title={getTranslation(language, 'share_whatsapp')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all active:scale-95 cursor-pointer"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>{getTranslation(language, 'share_whatsapp')}</span>
-          </button>
-        </div>
       </div>
 
       {/* 5 Operations Grid */}

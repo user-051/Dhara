@@ -266,7 +266,7 @@ export const AdvisoryDeliveryModal: React.FC<AdvisoryDeliveryModalProps> = ({
                   className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#25D366] hover:bg-[#20ba59] text-black shadow-lg shadow-[#25D366]/20 transition-all cursor-pointer active:scale-95"
                 >
                   <Send className="w-4 h-4 text-black" />
-                  <span>{language === 'hi-IN' ? 'व्हाट्सएप पर तुरंत भेजें' : 'Broadcast via WhatsApp'}</span>
+                  <span>{language === 'hi-IN' ? 'सलाह साझा करें' : language === 'bn-IN' ? 'পরামর্শ শেয়ার করুন' : 'Share Advisory'}</span>
                 </button>
               </div>
             </div>

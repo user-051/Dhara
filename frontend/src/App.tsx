@@ -128,6 +128,8 @@ export const App: React.FC = () => {
               onSelectPanchayat={handleSelectPanchayat}
               language={language}
               theme={theme}
+              liveWeather={liveWeather}
+              selectedPanchayat={selectedPanchayat}
             />
           )}
         </ErrorBoundary>

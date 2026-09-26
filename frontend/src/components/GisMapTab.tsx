@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
-import { Layers, MapPin, Info, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders, Flame, Snowflake, Waves, Sprout } from 'lucide-react';
+import { Layers, MapPin, Info, Compass, ShieldCheck, ArrowLeft, ZoomIn, Activity, ChevronRight, BarChart2, ChevronDown, ChevronUp, Search, Sliders, Flame, Snowflake, Waves, Sprout, Radio } from 'lucide-react';
 import { PanchayatItem } from '../types';
 import { fetchBlocksGeoJson, fetchPanchayatsGeoJson } from '../api/client';
+import { LiveWeatherResponse } from '../api/openMeteo';
 import { TelemetryModal } from './TelemetryModal';
+import { AdvisoryDeliveryModal } from './AdvisoryDeliveryModal';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SupportedLanguage, getTranslation, getLayerMeaning, formatDropdownOption, localizeSoilType, localizeDominantCrops } from '../utils/i18n';
 import { IntraBlockDifferentialCard } from './IntraBlockDifferentialCard';
@@ -30,9 +32,17 @@ export interface GisMapTabProps {
   onSelectPanchayat: (p: PanchayatItem) => void;
   language?: SupportedLanguage;
   theme?: 'light' | 'dark';
+  liveWeather?: LiveWeatherResponse | null;
+  selectedPanchayat?: PanchayatItem | null;
 }
 
-export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, language = 'en-IN', theme = 'dark' }) => {
+export const GisMapTab: React.FC<GisMapTabProps> = ({
+  onSelectPanchayat,
+  language = 'en-IN',
+  theme = 'dark',
+  liveWeather,
+  selectedPanchayat
+}) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const blocksLayerRef = useRef<L.GeoJSON | null>(null);
@@ -59,6 +69,9 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
   // Administrative Live Data Drawer State
   const [showDataDrawer, setShowDataDrawer] = useState<boolean>(false);
   const [dataSearchTerm, setDataSearchTerm] = useState<string>('');
+
+  // Multi-Channel Advisory Broadcast Modal State
+  const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState<boolean>(false);
 
   const hierarchyLevelRef = useRef<'BLOCK' | 'PANCHAYAT'>('BLOCK');
   const selectedBlockNameRef = useRef<string | null>(null);
@@ -925,6 +938,16 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
               <span>{showDataDrawer ? getTranslation(language, 'btn_hide_data') : getTranslation(language, 'btn_compare_data')}</span>
               {showDataDrawer ? <ChevronUp className="w-3.5 h-3.5 ml-0.5" /> : <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
             </button>
+
+            {/* Multi-Channel Advisory Broadcast Trigger */}
+            <button
+              onClick={() => setIsDeliveryModalOpen(true)}
+              className="px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0 border border-emerald-400/30 active:scale-95"
+              title="Broadcast precision agromet advisory via WhatsApp, rural SMS gateway (mKisan), or emergency alert"
+            >
+              <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-200 shrink-0" />
+              <span>{language === 'hi-IN' ? 'सलाह प्रसारण' : language === 'bn-IN' ? 'পরামর্শ প্রচার' : 'Advisory Gateway'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1389,6 +1412,21 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({ onSelectPanchayat, languag
           />
         </ErrorBoundary>
       )}
+
+      {/* Multi-Channel Advisory Broadcast Modal (WhatsApp, Rural SMS, Disaster Mgmt) */}
+      <AdvisoryDeliveryModal
+        isOpen={isDeliveryModalOpen}
+        onClose={() => setIsDeliveryModalOpen(false)}
+        panchayatName={
+          selectedFeature?.panchayat_name
+            ? `${selectedFeature.panchayat_name} GP`
+            : (selectedPanchayat?.name || selectedPanchayat?.panchayat_name || liveWeather?.current.locationName || 'West Bengal Command Center')
+        }
+        currentWeather={liveWeather?.current || null}
+        forecast7Day={liveWeather?.forecast7Day || []}
+        language={language}
+        theme={theme}
+      />
 
     </div>
   );
