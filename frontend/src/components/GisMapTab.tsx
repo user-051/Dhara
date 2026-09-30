@@ -573,7 +573,6 @@ export const GisMapTab: React.FC<GisMapTabProps> = ({
               <div style="font-weight: 800; color: #34d399; font-size: 13px; margin-bottom: 2px;">${props.panchayat_name} GP</div>
               <div style="color: #cbd5e1; font-size: 10.5px;">${getTranslation(language, 'village_label')} <span style="color: #ffffff; font-weight: 600;">${props.village_name || props.panchayat_name}</span></div>
               <div style="font-size: 11px; color: #38bdf8; font-weight: 700; margin-top: 3px;">${getTranslation(language, 'ai_refined_label')} ${(props.refined_tmax || 30.5).toFixed(1)}°C</div>
-              <div style="font-size: 10px; color: #a7f3d0; font-weight: 600; margin-top: 3px;">${getTranslation(language, 'tooltip_click_telemetry')}</div>
             </div>
           `, {
             permanent: false,

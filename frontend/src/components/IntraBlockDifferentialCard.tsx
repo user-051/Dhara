@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Compass, Flame, Snowflake, Waves, Mountain, TreePine, AlertTriangle,
   ArrowRight, ShieldCheck, TrendingUp, Layers, ChevronRight, CheckCircle2
@@ -36,13 +36,31 @@ export const IntraBlockDifferentialCard: React.FC<IntraBlockDifferentialCardProp
   language,
   theme
 }) => {
-  // If no panchayats, provide an informative state
-  if (!panchayats || panchayats.length === 0) {
-    return null;
-  }
+  // Track pinned (stay open on click) and hovered guidance for each hotspot
+  const [pinnedGuidance, setPinnedGuidance] = useState<Record<string, boolean>>({});
+  const [hoveredGuidance, setHoveredGuidance] = useState<string | null>(null);
+
+  const togglePinGuidance = (key: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setPinnedGuidance(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }));
+  };
 
   // Calculate synthetic biophysical microclimate differentials across the block's Panchayats
   const { blockMeanTemp, maxSpread, minTemp, maxTemp, minElev, maxElev, anomalies } = useMemo(() => {
+    if (!panchayats || panchayats.length === 0) {
+      return {
+        blockMeanTemp: 31.8,
+        maxSpread: 0,
+        minTemp: 31.8,
+        maxTemp: 31.8,
+        minElev: 15,
+        maxElev: 15,
+        anomalies: []
+      };
+    }
     // Deterministic pseudo-temperatures based on actual SRTM elevation and coastal/river distance
     const temps = panchayats.map((p, idx) => {
       const elev = p.elevation_m ?? (15 + (idx % 8) * 3);
@@ -150,6 +168,11 @@ export const IntraBlockDifferentialCard: React.FC<IntraBlockDifferentialCardProp
       anomalies: detectedAnomalies.slice(0, 4)
     };
   }, [panchayats, language]);
+
+  // If no panchayats, return null after all hooks have executed unconditionally
+  if (!panchayats || panchayats.length === 0) {
+    return null;
+  }
 
   return (
     <div className={`w-full rounded-2xl p-5 border shadow-xl backdrop-blur-xl transition-all ${
@@ -279,12 +302,22 @@ export const IntraBlockDifferentialCard: React.FC<IntraBlockDifferentialCardProp
             ) : (
               <div className="space-y-2.5">
                 {anomalies.map((anom, idx) => {
+                  const key = anom.panchayat.lgd_code || `anom-${idx}`;
                   const isSelected = selectedPanchayat?.lgd_code === anom.panchayat.lgd_code;
+                  const isStayed = Boolean(pinnedGuidance[key]) || isSelected;
+                  const isHovered = hoveredGuidance === key;
+                  const isExpanded = isStayed || isHovered;
+
                   return (
                     <div
                       key={idx}
-                      onClick={() => onSelectPanchayat(anom.panchayat)}
-                      className={`p-3 rounded-lg border transition-all cursor-pointer ${
+                      onClick={() => {
+                        onSelectPanchayat(anom.panchayat);
+                        togglePinGuidance(key);
+                      }}
+                      onMouseEnter={() => setHoveredGuidance(key)}
+                      onMouseLeave={() => setHoveredGuidance(null)}
+                      className={`group p-3 rounded-lg border transition-all cursor-pointer ${
                         isSelected
                           ? 'border-emerald-500 ring-2 ring-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/30'
                           : theme === 'light'
@@ -326,13 +359,34 @@ export const IntraBlockDifferentialCard: React.FC<IntraBlockDifferentialCardProp
                         {anom.reason}
                       </p>
 
-                      <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 pt-1.5 border-t border-slate-200/50 dark:border-slate-800/50">
-                        <span className="truncate max-w-[80%] italic text-emerald-700 dark:text-emerald-400">
+                      <div 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          togglePinGuidance(key);
+                          onSelectPanchayat(anom.panchayat);
+                        }}
+                        title={isStayed ? "Pinned open. Click to collapse." : "Click to pin recommendation open"}
+                        className={`flex items-start justify-between gap-2 text-[10px] font-mono pt-1.5 border-t border-slate-200/50 dark:border-slate-800/50 transition-all rounded px-1 -mx-1 ${
+                          isStayed ? 'bg-emerald-500/10' : 'hover:bg-emerald-500/5'
+                        }`}
+                      >
+                        <span className={`italic text-emerald-700 dark:text-emerald-400 transition-all duration-150 flex-1 ${
+                          isExpanded 
+                            ? 'whitespace-normal break-words leading-relaxed' 
+                            : 'truncate max-w-[80%]'
+                        }`}>
                           👉 {anom.actionGuidance}
                         </span>
-                        <span className="flex items-center gap-0.5 font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                          Inspect <ChevronRight className="w-3 h-3" />
-                        </span>
+                        <div className="flex items-center gap-1 shrink-0 pt-0.5">
+                          {isStayed && (
+                            <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-sans font-semibold">
+                              Stay
+                            </span>
+                          )}
+                          <span className="flex items-center gap-0.5 font-bold text-emerald-600 dark:text-emerald-400">
+                            Inspect <ChevronRight className="w-3 h-3" />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   );

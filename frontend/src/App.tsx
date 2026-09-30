@@ -165,14 +165,6 @@ export const App: React.FC = () => {
                 Operational physical-statistical microclimate downscaling service delivering localized weather intelligence and actionable crop advisories to India's Gram Panchayats.
               </p>
 
-              <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
-                theme === 'light'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 shadow-xs'
-                  : 'bg-emerald-950/80 border-emerald-800/60 text-emerald-300'
-              }`}>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>MoES Alert Standard • Live Open-Meteo</span>
-              </div>
             </div>
 
             {/* Column 2: Institutional Framework */}
@@ -206,10 +198,6 @@ export const App: React.FC = () => {
                 Scientific Architecture
               </div>
               <ul className="flex flex-col gap-2 text-xs text-slate-500">
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">•</span>
-                  <span>MoES Verified 3-Color Alert Palette Standard</span>
-                </li>
                 <li className="flex items-center gap-2">
                   <span className="text-emerald-500">•</span>
                   <span>Two-Stage Conservative Residual Physics</span>
